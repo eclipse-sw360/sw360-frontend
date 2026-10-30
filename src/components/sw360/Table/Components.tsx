@@ -489,7 +489,7 @@ export function FilterComponent({
             className='filter-button'
             show={show === id}
             onToggle={() => setShow(show === id ? undefined : id)}
-            autoClose={false}
+            autoClose='outside'
         >
             <Dropdown.Item
                 href='#'
