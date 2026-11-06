@@ -48,8 +48,10 @@ import DownloadLicenseInfoModal from './DownloadLicenseInfoModal'
 import LicenseInfoDownloadConfirmationModal from './LicenseInfoDownloadConfirmation'
 import {
     applyAttachmentToggle,
+    applySubprojectSelection,
     clearExcludedLicenses,
     createStoreFromAttachmentUsages,
+    isKeyInSubproject,
     isLicenseExcluded,
     type License,
     LicenseDetailLoader,
@@ -172,6 +174,7 @@ const extractLinkedProjectsAndTheirLinkedReleases = (
                 entity: p,
             },
             children: extractLinkedProjectsAndTheirLinkedReleases(releasesById, licenses, p, projectPath),
+            projectPath: projectPath.join(':'),
         }
         projectPath.pop()
         if (nodeProject.children && nodeProject.children.length !== 0) {
@@ -262,6 +265,7 @@ const buildTable = (
             },
             // adding releases and attachments of > 1st level linked projects
             children: extractLinkedProjectsAndTheirLinkedReleases(releasesById, licenses, project, projectPath),
+            projectPath: projectPath.join(':'),
         }
         projectPath.pop()
         if (nodeProject.children && nodeProject.children.length !== 0) {
@@ -472,6 +476,7 @@ function GenerateLicenseInfo({
         isAsc: true,
     })
     const [expandedState, setExpandedState] = useState<ExpandedState>({})
+    const [loadingSubprojectPath, setLoadingSubprojectPath] = useState<string>()
     const hasExpandedInitialDataRef = useRef(false)
     const [showProcessing, setShowProcessing] = useState(true)
     const [metadataLoaded, setMetadataLoaded] = useState(false)
@@ -661,6 +666,44 @@ function GenerateLicenseInfo({
             const attEl = attachmentInputRefs.current.get(attKey)
             if (attEl) attEl.checked = attachmentSelectedAfter
             if (attachmentSelectedAfter !== attachmentSelectedBefore) updateSelectAllHeader()
+        },
+        [
+            updateSelectAllHeader,
+        ],
+    )
+
+    const handleUseSubprojectSelection = useCallback(
+        async (subprojectPath: string) => {
+            const subprojectId = subprojectPath.split(':').at(-1) ?? ''
+            setLoadingSubprojectPath(subprojectPath)
+            try {
+                const response = await ApiUtils.GET(
+                    `projects/${subprojectId}/attachmentUsage?transitive=true&filter=withCliAttachment`,
+                )
+                if (response.status !== StatusCodes.OK) {
+                    throw new ApiError(`Request failed with status ${response.status}`, {
+                        status: response.status,
+                    })
+                }
+                const usages = (await response.json()) as AttachmentUsages
+                const store = storeRef.current
+                applySubprojectSelection(store, subprojectPath, usages)
+
+                for (const [key, el] of attachmentInputRefs.current) {
+                    if (isKeyInSubproject(key, subprojectPath)) el.checked = key in store
+                }
+                for (const [attKey, licenseMap] of licenseInputRefs.current) {
+                    if (!isKeyInSubproject(attKey, subprojectPath)) continue
+                    for (const [name, el] of licenseMap) {
+                        el.checked = attKey in store && !isLicenseExcluded(store, attKey, name)
+                    }
+                }
+                updateSelectAllHeader()
+            } catch (error) {
+                ApiUtils.reportError(error)
+            } finally {
+                setLoadingSubprojectPath(undefined)
+            }
         },
         [
             updateSelectAllHeader,
@@ -872,13 +915,39 @@ function GenerateLicenseInfo({
                         )
                     } else if (row.original.node.type === 'project') {
                         const { name, version, id } = row.original.node.entity
+                        const subprojectPath = row.original.projectPath ?? ''
                         return (
-                            <Link
-                                className='text-link'
-                                href={`/projects/detail/${id}`}
-                            >
-                                {name} {!CommonUtils.isNullEmptyOrUndefinedString(version) && `(${version})`}
-                            </Link>
+                            <div>
+                                <Link
+                                    className='text-link'
+                                    href={`/projects/detail/${id}`}
+                                >
+                                    {name} {!CommonUtils.isNullEmptyOrUndefinedString(version) && `(${version})`}
+                                </Link>
+                                {subprojectPath !== '' && (
+                                    <div className='d-flex flex-wrap align-items-center mt-1'>
+                                        <Button
+                                            variant='secondary'
+                                            size='sm'
+                                            className='me-2'
+                                            disabled={loadingSubprojectPath !== undefined}
+                                            onClick={() => void handleUseSubprojectSelection(subprojectPath)}
+                                        >
+                                            {t('Use selection of this subproject')}
+                                            {loadingSubprojectPath === subprojectPath && (
+                                                <Spinner
+                                                    size='sm'
+                                                    className='ms-2'
+                                                />
+                                            )}
+                                        </Button>
+                                        <span className='text-danger'>
+                                            <i className='fa fa-exclamation-triangle me-1' />
+                                            {t('Current selection will be overwritten!')}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
                         )
                     } else {
                         const { name } = row.original.node.entity
@@ -887,6 +956,7 @@ function GenerateLicenseInfo({
                 },
                 meta: {
                     width: '30%',
+                    unrestrictedRowHeight: true,
                 },
             },
             {
@@ -1052,6 +1122,8 @@ function GenerateLicenseInfo({
             handleToggleAllAttachments,
             handleToggleAttachment,
             handleToggleLicense,
+            handleUseSubprojectSelection,
+            loadingSubprojectPath,
             registerAttachmentInput,
             registerLicenseInput,
         ],
