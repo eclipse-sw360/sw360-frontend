@@ -8,12 +8,14 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
-import { type JSX, ReactNode, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { type JSX } from 'react'
+import { OverlayTrigger, Popover, Tooltip } from 'react-bootstrap'
+import { BsInfoCircle } from 'react-icons/bs'
 import { VerificationStateInfo } from '@/object-types'
 
 interface Props {
-    verificationStateInfos: Array<VerificationStateInfo>
-    children: ReactNode
+    verificationStateInfos?: Array<VerificationStateInfo>
 }
 
 const VerificationStateFormater = ({ stateInfo }: { stateInfo: VerificationStateInfo }) => {
@@ -41,31 +43,46 @@ const VerificationStateFormater = ({ stateInfo }: { stateInfo: VerificationState
     )
 }
 
-const VerificationTooltip = ({ verificationStateInfos, children }: Props): JSX.Element => {
-    const [show, setShow] = useState(false)
-    return (
-        <div
-            className='tooltip'
-            onMouseOver={() => setShow(true)}
-            onMouseLeave={() => setShow(false)}
+const VerificationTooltip = ({ verificationStateInfos = [] }: Props): JSX.Element => {
+    const t = useTranslations('default')
+    const hasHistory = verificationStateInfos.length > 0
+
+    const overlay = hasHistory ? (
+        <Popover
+            id='verification-history-popover'
+            className='verification-tooltip-content'
         >
-            {show && (
-                <div className='tooltip-content'>
-                    <ol
-                        className='formatedMessageForVul'
-                        reversed
-                    >
-                        {Object.entries(verificationStateInfos.slice().reverse()).map(([index, info]) => (
+            <Popover.Body className='p-1'>
+                <ol
+                    className='formatedMessageForVul mb-0 ps-3'
+                    reversed
+                >
+                    {verificationStateInfos
+                        .slice()
+                        .reverse()
+                        .map((info, index) => (
                             <VerificationStateFormater
                                 key={index}
                                 stateInfo={info}
                             />
                         ))}
-                    </ol>
-                </div>
-            )}
-            {children}
-        </div>
+                </ol>
+            </Popover.Body>
+        </Popover>
+    ) : (
+        <Tooltip id='verification-not-checked-tooltip'>{t('Not Checked yet')}</Tooltip>
+    )
+
+    return (
+        <OverlayTrigger
+            placement='top'
+            overlay={overlay}
+        >
+            <span className='d-inline-flex align-items-center'>
+                <BsInfoCircle className='verification-tooltip-icon' />
+                {hasHistory ? verificationStateInfos.at(-1)?.verificationState : t('Not Checked')}
+            </span>
+        </OverlayTrigger>
     )
 }
 
