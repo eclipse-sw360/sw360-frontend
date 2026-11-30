@@ -9,6 +9,7 @@
     "ignoreUnknown": false,
     "includes": [
       "src/**",
+      "!src/assets/**",
       "messages/*.json",
       "Dockerfile",
       "tsconfig.json",
