@@ -87,7 +87,7 @@ const typeFilterOptions: FilterOption[] = [
     },
     {
         tag: 'COTS Trusted Supplier',
-        value: 'COTS_TRUESTED_SUPPLIER',
+        value: 'COTS_TRUSTED_SUPPLIER',
     },
 ]
 
