@@ -11,8 +11,10 @@
 'use client'
 
 import { MD5 } from 'crypto-js'
-import { type JSX, useCallback, useEffect } from 'react'
-import { Form, Image } from 'react-bootstrap'
+import { StatusCodes } from 'http-status-codes'
+import { useTranslations } from 'next-intl'
+import { type JSX, useEffect, useEffectEvent, useState } from 'react'
+import { Alert, Form, Image } from 'react-bootstrap'
 import { BsArrowCounterclockwise } from 'react-icons/bs'
 
 import sw360ProfileIcon from '@/assets/images/profile.svg'
@@ -20,42 +22,56 @@ import sw360ProfileIcon from '@/assets/images/profile.svg'
 import { useLocalStorage } from '@/hooks'
 
 function Gravatar({ email }: { email: string }): JSX.Element {
-    const [gravatarImage, setGravatarImage] = useLocalStorage<string | undefined | null>('gravatarImage', null)
+    const t = useTranslations('default')
+    const [gravatarImage, setGravatarImage] = useLocalStorage<string | null>('gravatarImage', null)
     const [useGravatar, setUseGravatar] = useLocalStorage<boolean>('useGravatar', false)
+    const [alert, setAlert] = useState<'not-found' | 'error' | null>(null)
+    const [refreshCount, setRefreshCount] = useState(0)
+    const gravatarUrl = `https://www.gravatar.com/avatar/${MD5(email).toString()}?d=404`
+    const showGravatar = useGravatar && gravatarImage === gravatarUrl
 
-    function handleCheckboxChange() {
-        setUseGravatar((prevValue: boolean) => {
-            const newValue = !prevValue
-            return newValue
-        })
-    }
-
-    const downloadGravatarImage = useCallback(() => {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        const gravatarUrl = `https://www.gravatar.com/avatar/${MD5(email)}?d=404`
-
-        fetch(gravatarUrl)
-            .then((response) => response.blob())
-            .then((blob) => {
-                setGravatarImage(gravatarUrl)
-            })
-            .catch((error) => console.error('Error downloading Gravatar image:', error))
-    }, [
-        email,
-        setGravatarImage,
-    ])
+    const applyResult = useEffectEvent((image: string | null, error: typeof alert) => {
+        setGravatarImage(image)
+        setAlert(error)
+    })
 
     useEffect(() => {
-        if (useGravatar) {
-            if (gravatarImage === null) {
-                downloadGravatarImage()
+        setAlert(null)
+        if (!useGravatar) {
+            return
+        }
+
+        const controller = new AbortController()
+        const { signal } = controller
+
+        async function downloadGravatarImage() {
+            try {
+                const response = await fetch(gravatarUrl, {
+                    signal,
+                })
+                if (signal.aborted) {
+                    return
+                }
+
+                if (response.ok) {
+                    applyResult(gravatarUrl, null)
+                } else {
+                    applyResult(null, response.status === StatusCodes.NOT_FOUND ? 'not-found' : 'error')
+                }
+            } catch (error) {
+                if (!signal.aborted) {
+                    console.error('Error downloading Gravatar image:', error)
+                    applyResult(null, 'error')
+                }
             }
         }
+
+        void downloadGravatarImage()
+        return () => controller.abort()
     }, [
         useGravatar,
-        gravatarImage,
-        setGravatarImage,
-        downloadGravatarImage,
+        gravatarUrl,
+        refreshCount,
     ])
 
     const iconSize = 64
@@ -68,26 +84,44 @@ function Gravatar({ email }: { email: string }): JSX.Element {
                         type='checkbox'
                         checked={useGravatar}
                         id='gravatar'
-                        onChange={handleCheckboxChange}
+                        onChange={(event) => setUseGravatar(event.target.checked)}
                         label='Use Gravatar Profile Images'
                     />
                 </div>
                 <div className='gap-2 d-flex align-items-center justify-contents-end'>
                     <Image
-                        src={useGravatar ? (gravatarImage ?? '') : (sw360ProfileIcon.src as string)}
+                        src={showGravatar ? gravatarUrl : (sw360ProfileIcon.src as string)}
                         width={iconSize}
                         height={iconSize}
                         alt='Gravatar'
                         roundedCircle
+                        onError={() => {
+                            if (showGravatar) {
+                                setGravatarImage(null)
+                                setAlert((currentAlert) => currentAlert ?? 'error')
+                            }
+                        }}
                     />
                     {useGravatar && (
                         <BsArrowCounterclockwise
                             size={20}
-                            onClick={downloadGravatarImage}
+                            onClick={() => setRefreshCount((count) => count + 1)}
                         />
                     )}
                 </div>
             </div>
+            {useGravatar && alert && (
+                <Alert
+                    variant={alert === 'not-found' ? 'warning' : 'danger'}
+                    className='mt-2 mb-0'
+                    onClose={() => setAlert(null)}
+                    dismissible
+                >
+                    {alert === 'not-found'
+                        ? t('Gravatar returned 404 falling back to default profile icon')
+                        : t('Failed to fetch Gravatar image falling back to default profile icon')}
+                </Alert>
+            )}
         </>
     )
 }
