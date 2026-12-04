@@ -43,34 +43,50 @@ async function loginAsRole(
     // 1. Navigate to root — middleware will redirect to locale-prefixed route
     await page.goto('/')
 
-    // 2. Wait for the welcome page to load (locale redirect may happen)
-    await expect(page.locator('#portlet_sw360_portlet_welcome')).toBeVisible({ timeout: 30000 })
+    // 2. Handle direct Keycloak redirects first.
+    const keycloakUsername = page.locator('#username')
+    try {
+        await keycloakUsername.waitFor({ state: 'visible', timeout: 30000 })
+    } catch {
+        // 3. Legacy deployment: wait for the welcome page and open Sign In.
+        await expect(page.locator('#portlet_sw360_portlet_welcome')).toBeVisible({ timeout: 30000 })
 
-    // 3. Click "Sign In" button to open the login modal
-    await page.getByRole('button', { name: 'Sign In' }).click()
+        const signInButton = page.getByRole('button', { name: 'Sign In' })
+        if (await signInButton.isVisible().catch(() => false)) {
+            await signInButton.click()
+        }
 
-    // 4. Wait for the login modal to be visible
-    await expect(page.locator('.login-modal')).toBeVisible()
+        try {
+            await keycloakUsername.waitFor({ state: 'visible', timeout: 30000 })
+        } catch {
+            // 4. Wait for the legacy login modal.
+            await expect(page.locator('.login-modal')).toBeVisible()
 
-    // 5. Fill email — clear the default @sw360.org and type full email
-    const emailInput = page.locator('.login-modal input[type="email"]')
-    await emailInput.clear()
-    await emailInput.fill(email)
+            const emailInput = page.locator('.login-modal input[type="email"]')
+            await emailInput.clear()
+            await emailInput.fill(email)
+            await page.locator('.login-modal input[type="password"]').fill(password)
+            await page.locator('.login-btn').click()
 
-    // 6. Fill password
-    const passwordInput = page.locator('.login-modal input[type="password"]')
-    await passwordInput.fill(password)
+            await page.waitForURL('**/home', { timeout: timeoutMs })
+            await expect(page).toHaveTitle(/Home|SW360/)
+            await page.context().storageState({ path: authFile })
+            return
+        }
+    }
 
-    // 7. Click the login button
-    await page.locator('.login-btn').click()
+    // 5. Submit the Keycloak login form.
+    await keycloakUsername.fill(email)
+    await page.locator('#password').fill(password)
+    await page.locator('#kc-login').click()
 
-    // 8. Wait for successful login — must reach /home before saving state
+    // 6. Wait for successful login — must reach /home before saving state
     await page.waitForURL('**/home', { timeout: timeoutMs })
 
-    // 9. Verify we're on the home page
+    // 7. Verify we're on the home page
     await expect(page).toHaveTitle(/Home|SW360/)
 
-    // 10. Save authentication state (cookies + localStorage)
+    // 8. Save authentication state (cookies + localStorage)
     await page.context().storageState({ path: authFile })
 }
 
@@ -117,28 +133,22 @@ setup('authenticate as admin', async ({ page }) => {
 // Enable these after running 'create test users in couchdb' setup
 // ============================================================================
 setup('authenticate as user', async ({ page }) => {
+    if (process.env.ENABLE_ROLE_TESTS !== 'true') return
+
     setup.setTimeout(120000)
-    await tryLoginAsRole(
-        page,
-        testUsers.user.email,
-        testUsers.user.password,
-        config.authFiles.user,
-        'USER',
-    )
+    await tryLoginAsRole(page, testUsers.user.email, testUsers.user.password, config.authFiles.user, 'USER')
 })
 
 setup('authenticate as viewer', async ({ page }) => {
+    if (process.env.ENABLE_ROLE_TESTS !== 'true') return
+
     setup.setTimeout(120000)
-    await tryLoginAsRole(
-        page,
-        testUsers.viewer.email,
-        testUsers.viewer.password,
-        config.authFiles.viewer,
-        'VIEWER',
-    )
+    await tryLoginAsRole(page, testUsers.viewer.email, testUsers.viewer.password, config.authFiles.viewer, 'VIEWER')
 })
 
 setup('authenticate as clearingAdmin', async ({ page }) => {
+    if (process.env.ENABLE_ROLE_TESTS !== 'true') return
+
     setup.setTimeout(120000)
     await tryLoginAsRole(
         page,
