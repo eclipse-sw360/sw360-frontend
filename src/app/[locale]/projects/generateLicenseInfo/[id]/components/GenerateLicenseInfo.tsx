@@ -48,6 +48,7 @@ import DownloadLicenseInfoModal from './DownloadLicenseInfoModal'
 import LicenseInfoDownloadConfirmationModal from './LicenseInfoDownloadConfirmation'
 import {
     applyAttachmentToggle,
+    applyReadmeOssDefaults,
     clearExcludedLicenses,
     createStoreFromAttachmentUsages,
     isLicenseExcluded,
@@ -449,6 +450,7 @@ function GenerateLicenseInfo({
     const [project, setProject] = useState<Project>()
     const params = useSearchParams()
     const withSubProjects = params.get('withSubProjects')
+    const isDisclosure = (params.get('variant') ?? 'DISCLOSURE') === 'DISCLOSURE'
 
     const storeRef = useRef<{
         [key: string]: AttachmentUsage
@@ -458,8 +460,10 @@ function GenerateLicenseInfo({
     const licenseInputRefs = useRef(new Map<string, Map<string, HTMLInputElement>>())
     const selectAllRef = useRef<HTMLInputElement | null>(null)
     const attachmentSelectionKeysRef = useRef<string[]>([])
+    const pendingReadmeDefaults = useRef(new Map<string, Set<string>>())
 
     const [show, setShow] = useState(false)
+    const [preparingDownload, setPreparingDownload] = useState(false)
     const [downloadPayload, setDownloadPayload] = useState<AttachmentUsage[]>([])
     const [hideWithUsage, setHideWithUsage] = useState(false)
     const [key, setKey] = useState<string>('show_all')
@@ -483,43 +487,130 @@ function GenerateLicenseInfo({
     const detailStatuses = useRef(new Map<string, 'loading' | 'loaded' | 'error'>())
     const [isLoadingLicenseDetails, setIsLoadingLicenseDetails] = useState(false)
     const [detailErrors, setDetailErrors] = useState<Set<string>>(new Set())
-    const loadLicenses = useCallback(async (releaseId: string, attachmentId: string, retry = false) => {
-        const loader = detailLoader.current
-        const key = `${releaseId}_${attachmentId}`
-        if (
-            !releaseId ||
-            !attachmentId ||
-            !loader ||
-            loader.signal.aborted ||
-            (!retry && detailStatuses.current.has(key))
-        )
-            return
-        setIsLoadingLicenseDetails(true)
-        detailStatuses.current.set(key, 'loading')
-        setDetailErrors((previous) => {
-            const next = new Set(previous)
-            next.delete(key)
-            return next
-        })
-        try {
-            const result = await loader.load(releaseId, attachmentId)
-            if (loader.signal.aborted) return
-            detailStatuses.current.set(key, 'loaded')
-            setLicenses((previous) => ({
-                ...previous,
-                [key]: result,
-            }))
-        } catch (error) {
-            if (loader.signal.aborted) return
-            detailStatuses.current.set(key, 'error')
-            setDetailErrors((previous) => new Set(previous).add(key))
-            ApiUtils.reportError(error)
-        } finally {
-            setIsLoadingLicenseDetails(
-                Array.from(detailStatuses.current.values()).some((status) => status === 'loading'),
-            )
-        }
+    const clearPendingDefaults = useCallback((key: string) => {
+        const [attachmentId, releaseId] = JSON.parse(key) as string[]
+        const detailKey = JSON.stringify([
+            releaseId,
+            attachmentId,
+        ])
+        const pending = pendingReadmeDefaults.current.get(detailKey)
+        pending?.delete(key)
+        if (pending?.size === 0) pendingReadmeDefaults.current.delete(detailKey)
     }, [])
+
+    const applyPendingDefaults = useCallback((releaseId: string, attachmentId: string, details: License[]) => {
+        const detailKey = JSON.stringify([
+            releaseId,
+            attachmentId,
+        ])
+        const pending = pendingReadmeDefaults.current.get(detailKey)
+        if (!pending) return
+        for (const key of pending) {
+            applyReadmeOssDefaults(storeRef.current, key, details)
+            const inputs = licenseInputRefs.current.get(key)
+            if (inputs) {
+                for (const [name, input] of inputs) {
+                    input.checked = key in storeRef.current && !isLicenseExcluded(storeRef.current, key, name)
+                }
+            }
+        }
+        pendingReadmeDefaults.current.delete(detailKey)
+    }, [])
+
+    const initializeAttachmentDefaults = useCallback(
+        (key: string) => {
+            if (!isDisclosure) return
+            const [attachmentId, releaseId] = JSON.parse(key) as string[]
+            const detailKey = JSON.stringify([
+                releaseId,
+                attachmentId,
+            ])
+            let pending = pendingReadmeDefaults.current.get(detailKey)
+            if (!pending) {
+                pending = new Set()
+                pendingReadmeDefaults.current.set(detailKey, pending)
+            }
+            pending.add(key)
+            const details = licenses[`${releaseId}_${attachmentId}`]
+            if (details) applyPendingDefaults(releaseId, attachmentId, details)
+        },
+        [
+            isDisclosure,
+            licenses,
+            applyPendingDefaults,
+        ],
+    )
+
+    const loadLicenses = useCallback(
+        async (releaseId: string, attachmentId: string, retry = false) => {
+            const loader = detailLoader.current
+            const key = `${releaseId}_${attachmentId}`
+            if (
+                !releaseId ||
+                !attachmentId ||
+                !loader ||
+                loader.signal.aborted ||
+                (!retry && detailStatuses.current.has(key))
+            )
+                return
+            setIsLoadingLicenseDetails(true)
+            detailStatuses.current.set(key, 'loading')
+            setDetailErrors((previous) => {
+                const next = new Set(previous)
+                next.delete(key)
+                return next
+            })
+            try {
+                const result = await loader.load(releaseId, attachmentId)
+                if (loader.signal.aborted) return
+                applyPendingDefaults(releaseId, attachmentId, result)
+                detailStatuses.current.set(key, 'loaded')
+                setLicenses((previous) => ({
+                    ...previous,
+                    [key]: result,
+                }))
+            } catch (error) {
+                if (loader.signal.aborted) return
+                detailStatuses.current.set(key, 'error')
+                setDetailErrors((previous) => new Set(previous).add(key))
+                ApiUtils.reportError(error)
+            } finally {
+                setIsLoadingLicenseDetails(
+                    Array.from(detailStatuses.current.values()).some((status) => status === 'loading'),
+                )
+            }
+        },
+        [
+            applyPendingDefaults,
+        ],
+    )
+
+    const prepareDownload = async () => {
+        const loader = detailLoader.current
+        if (!loader || loader.signal.aborted) return
+        setPreparingDownload(true)
+        try {
+            while (pendingReadmeDefaults.current.size > 0) {
+                await Promise.all(
+                    [
+                        ...pendingReadmeDefaults.current.keys(),
+                    ].map(async (key) => {
+                        const [releaseId, attachmentId] = JSON.parse(key) as string[]
+                        const details = await loader.load(releaseId, attachmentId)
+                        loader.signal.throwIfAborted()
+                        applyPendingDefaults(releaseId, attachmentId, details)
+                    }),
+                )
+            }
+            loader.signal.throwIfAborted()
+            setDownloadPayload(payloadFromStore(storeRef.current))
+            setShow(true)
+        } catch (error) {
+            if (!loader.signal.aborted) ApiUtils.reportError(error)
+        } finally {
+            setPreparingDownload(false)
+        }
+    }
     const tableData = useMemo(
         () => (attachmentUsages ? buildTable(projectId, attachmentUsages, linkedProjects, licenses, sort) : []),
         [
@@ -618,20 +709,26 @@ function GenerateLicenseInfo({
                 if (checked) {
                     if (!(key in store)) applyAttachmentToggle(store, key)
                     else clearExcludedLicenses(store, key)
+                    initializeAttachmentDefaults(key)
                 } else {
                     if (key in store) applyAttachmentToggle(store, key)
+                    clearPendingDefaults(key)
                 }
                 const attEl = attachmentInputRefs.current.get(key)
                 if (attEl) attEl.checked = checked
                 const licenseMap = licenseInputRefs.current.get(key)
                 if (licenseMap) {
-                    for (const el of licenseMap.values()) el.checked = checked
+                    for (const [name, el] of licenseMap) {
+                        el.checked = checked && !isLicenseExcluded(store, key, name)
+                    }
                 }
             }
             updateSelectAllHeader()
         },
         [
             updateSelectAllHeader,
+            initializeAttachmentDefaults,
+            clearPendingDefaults,
         ],
     )
 
@@ -639,6 +736,8 @@ function GenerateLicenseInfo({
         (key: string) => {
             const store = storeRef.current
             const nowSelected = applyAttachmentToggle(store, key)
+            if (nowSelected) initializeAttachmentDefaults(key)
+            else clearPendingDefaults(key)
             const licenseMap = licenseInputRefs.current.get(key)
             if (licenseMap) {
                 for (const [name, el] of licenseMap) {
@@ -649,6 +748,8 @@ function GenerateLicenseInfo({
         },
         [
             updateSelectAllHeader,
+            initializeAttachmentDefaults,
+            clearPendingDefaults,
         ],
     )
 
@@ -657,6 +758,7 @@ function GenerateLicenseInfo({
             const store = storeRef.current
             const attachmentSelectedBefore = attKey in store
             const attachmentSelectedAfter = toggleLicenseInStore(store, attKey, licenseName, siblingLicenses)
+            clearPendingDefaults(attKey)
 
             const attEl = attachmentInputRefs.current.get(attKey)
             if (attEl) attEl.checked = attachmentSelectedAfter
@@ -664,6 +766,7 @@ function GenerateLicenseInfo({
         },
         [
             updateSelectAllHeader,
+            clearPendingDefaults,
         ],
     )
 
@@ -1178,6 +1281,7 @@ function GenerateLicenseInfo({
         setMetadataLoaded(false)
         setAttachmentUsages(undefined)
         storeRef.current = {}
+        pendingReadmeDefaults.current.clear()
         attachmentInputRefs.current.clear()
         licenseInputRefs.current.clear()
 
@@ -1289,11 +1393,13 @@ function GenerateLicenseInfo({
                                             <Button
                                                 variant='primary'
                                                 className='me-2 py-2 col-auto'
-                                                disabled={!metadataLoaded || showProcessing || isLoadingLicenseDetails}
-                                                onClick={() => {
-                                                    setDownloadPayload(payloadFromStore(storeRef.current))
-                                                    setShow(true)
-                                                }}
+                                                disabled={
+                                                    !metadataLoaded ||
+                                                    showProcessing ||
+                                                    isLoadingLicenseDetails ||
+                                                    preparingDownload
+                                                }
+                                                onClick={() => void prepareDownload()}
                                             >
                                                 {t('Download')}{' '}
                                             </Button>

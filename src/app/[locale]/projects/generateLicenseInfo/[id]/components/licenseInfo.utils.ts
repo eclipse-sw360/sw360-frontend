@@ -12,6 +12,7 @@ import type { AttachmentUsage, AttachmentUsages } from '@/object-types'
 export interface License {
     name: string
     text: string
+    tags?: string
 }
 
 type AttachmentId = string
@@ -36,6 +37,24 @@ export const isLicenseExcluded = (
 export const clearExcludedLicenses = (store: Record<string, AttachmentUsage>, key: string): void => {
     const licenseInfo = store[key]?.usageData?.licenseInfo
     if (licenseInfo) licenseInfo.excludedLicenseIds = []
+}
+
+export const applyReadmeOssDefaults = (
+    store: Record<string, AttachmentUsage>,
+    key: string,
+    licenses: License[],
+): void => {
+    const licenseInfo = store[key]?.usageData?.licenseInfo
+    if (!licenseInfo) return
+    const excluded = new Set(licenseInfo.excludedLicenseIds)
+    for (const license of licenses) {
+        if (license.tags?.split(',').some((tag) => tag.trim().toUpperCase() === 'NOT_README_OSS')) {
+            excluded.add(license.name)
+        }
+    }
+    licenseInfo.excludedLicenseIds = [
+        ...excluded,
+    ]
 }
 
 export const createStoreFromAttachmentUsages = (

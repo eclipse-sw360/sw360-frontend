@@ -15,6 +15,19 @@ For new contributors, please read the [contributing guideline](./CONTRIBUTING.md
 For instructions on running SW360 Frontend with Docker or Podman, see
 [README_DOCKER.md](README_DOCKER.md).
 
+## CLI tags in Readme OSS
+
+When selecting a new CLI attachment for a DISCLOSURE, licenses tagged
+`NOT_README_OSS` are initially excluded. Expand the attachment and check a license
+to include it explicitly. Previously saved selections are preserved; deselect and
+reselect an attachment to initialize the tag defaults again. REPORT selections
+are not automatically filtered by this tag.
+
+The backend must return the optional comma-separated `tags` field from
+`releases/{releaseId}/licenseData/{attachmentId}`. Defaults for selected, collapsed
+attachments are loaded before opening the download dialog, using the same bounded
+request cache as expanded license details.
+
 
 ## SW360 Frontend — Playwright UI Tests
 
@@ -64,4 +77,3 @@ For more detailed instructions on running SW360 Frontend testcases, see
 The project Eclipse SW360 supports internationalization. Found translation
 missing? A bug? Or want to add your language? Checkout our Project at Weblate
 [![Translation status](https://hosted.weblate.org/widget/sw360-frontend/sw360-frontend/open-graph.png)](https://hosted.weblate.org/engage/sw360-frontend/)
-
