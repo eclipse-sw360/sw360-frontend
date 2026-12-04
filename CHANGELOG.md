@@ -6,6 +6,100 @@ the first project location:
 
 https://github.com/eclipse-sw360/sw360/releases
 
+## v1.1.0-rc.2
+
+This is the second release candidate for SW360-Frontend in the line of next minor
+release version 1.1.0 of SW360-Frontend project. The candidate includes corrections 
+and improvements over the previous release candidate
+[v1.1.0-rc.1](https://github.com/eclipse-sw360/sw360-frontend/releases/tag/v1.1.0-rc.1)
+
+This release candidate servers as a preview of the upcoming minor version 1.1.0
+for testing and should not be used in production environmens.
+
+Major highlights since last release:
+* Confirmation dialogue for unlinking of projects and packages
+* Multiple UI fixes
+* Project owner handling while duplicating project
+* Fixes in report download
+* Added quick filter at ECC page
+
+
+### Credits
+
+The following GitHub users have contributed to the source code since the last release (in alphabetical order):
+
+```
+> Dearsh Oberoi <oberoidearsh@gmail.com>
+> dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+> Farooq Fateh Aftab <farooq-fateh.aftab@siemens.com>
+> github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+> Manthan Sharma <manthansharma795@gmail.com>
+> Mitul-47 <mithulchoudhary0088@gmail.com>
+> Nikesh Kumar <kumar.nikesh@siemens.com>
+> Shivani m <shivani.m@siemens.com>
+> smitbarvaliya <smitbarvaliya@gmail.com>
+```
+
+### Features
+
+* `d4e4780c` feat(Project): Add confirmation dialogs for unlinking packages and projects
+
+### Corrections
+
+* `4a18c87d` fix(assets): Remove images and svgs from biome lint check
+* `c1b2326e` fix(duplicateproject): Set owner correctly on duplicating a project
+* `1313ca55` fix(release): Detach vendor when removed on release edit
+* `6b01e883` fix(loop): Stop report download page from retrying on failure
+* `e579dbee` fix(licenses): handle missing embedded license types
+* `ad98ca0d` fix(Project): Preserve scroll position when deleting a linked release
+* `2bbc5fd8` fix(UI): remove unused EnumValueWIthToolTip component
+* `a681bde5` fix(ecc): Wire quick filter search to ECC results
+* `218ad319` fix(md): Remove markdown files from biome lint check
+* `74ca9c91` fix(home): handle empty recent releases response
+* `f65e30de` fix(ReleaseOverview): Change release version sort order to descending
+
+### Infrastructure
+
+* `a120c68e` chore: Update biome schema to match CLI version
+* `0608ac25` chore(deps-dev): bump @biomejs/biome from 2.6.8 to 2.6.9
+* `8faec6cd` chore(deps): bump library/postgres from 18.6-alpine to 19.0-alpine
+* `91d00c8b` chore(deps): bump eclipse-sw360/sw360/keycloak from 26.7.0 to 26.8.2
+* `394af398` chore(deps): bump preact from 10.29.8 to 11.2.0
+* `0cac3683` chore(deps): bump library/nginx from 1.31.6-trixie to 1.31.10-trixie
+* `d29c5e69` chore(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5
+* `28140de1` chore(deps): bump step-security/harden-runner from 2.22.4 to 2.23.0
+* `a80f87bc` chore(deps): bump sigstore/cosign-installer from 4.1.3 to 4.1.4
+* `bc6524a7` chore(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5
+* `83edb630` chore(deps): bump ossf/scorecard-action from 2.5.0 to 2.6.0
+* `62227d74` chore(deps): bump next-intl from 4.15.1 to 4.16.2
+* `8819c494` chore(deps): bump next from 16.4.5 to 16.4.6
+* `123e51e2` chore: Update biome schema to match CLI version
+* `c3f56e14` chore(deps-dev): bump @biomejs/biome from 2.6.6 to 2.6.8
+* `36eae8bf` chore(deps): bump actions/dependency-review-action from 5.0.0 to 5.0.1
+* `7dda173a` chore(deps-dev): bump @commitlint/cli from 21.2.3 to 21.2.4
+* `7a500747` chore(deps-dev): bump lint-staged from 17.6.0 to 17.6.1
+* `d3c0816b` chore(deps): bump next-intl from 4.14.9 to 4.15.1
+* `7c8db02d` chore(deps): bump next from 16.4.1 to 16.4.5
+* `befc66ba` chore(deps): bump react from 19.3.0 to 19.3.1
+* `9a7d48b0` chore(deps): bump softprops/action-gh-release from 3.0.3 to 3.0.4
+* `532b0e5a` chore(deps): bump docker/login-action from 4.7.0 to 4.8.0
+* `e4dbdc2a` chore: Update biome schema to match CLI version
+* `fff2a1a7` chore(deps-dev): bump @biomejs/biome from 2.6.3 to 2.6.6
+* `e13fa77e` chore(deps): bump step-security/harden-runner from 2.22.3 to 2.22.4
+* `7516693d` chore(deps-dev): bump systeminformation from 5.33.16 to 5.33.19
+* `b39cc64b` chore(deps-dev): bump cypress from 16.2.0 to 16.3.0
+* `2b7c7643` chore: Update biome schema to match CLI version
+* `e0840e11` chore(deps-dev): bump @biomejs/biome from 2.5.14 to 2.6.3
+* `eeada7ee` chore(deps): bump flag-icons from 7.5.0 to 7.6.0
+* `0b363ae5` chore(deps): bump dotenv from 18.0.3 to 18.0.9
+* `7c27f1d1` chore(deps): bump sigstore/cosign-installer from 4.1.2 to 4.1.3
+* `720517f0` chore(deps): bump pnpm/action-setup from 6.1.0 to 6.1.1
+* `8c5e6f24` chore(deps): bump github/codeql-action/upload-sarif
+* `bc9ddea1` chore(deps): bump github/codeql-action/analyze from 4.39.1 to 4.39.3
+* `76578516` chore(deps): bump github/codeql-action/init from 4.39.1 to 4.39.3
+
+**Full Changelog**: https://github.com/eclipse-sw360/sw360-frontend/compare/v1.1.0-rc.1...v1.1.0-rc.2
+
 ## v1.1.0-rc.1
 
 This is the first release candidate for SW360-Frontend in the line of next minor
