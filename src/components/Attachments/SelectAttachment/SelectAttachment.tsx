@@ -56,44 +56,49 @@ function SelectAttachment({ show, setShow, attachmentsData, setAttachmentsData }
 
     const handleUploadFiles = async () => {
         setUploading(true)
-        const formData = new FormData()
+        try {
+            const formData = new FormData()
 
-        for (const iterator of files) {
-            formData.append('files', iterator)
-        }
-        const uploadAttachmentResponse = await ApiUtils.POST('attachments', formData)
-        if (uploadAttachmentResponse.status === StatusCodes.UNAUTHORIZED) {
-            MessageService.error(t('Session has expired'))
-            return dispatchSessionExpiredEvent()
-        }
+            for (const iterator of files) {
+                formData.append('files', iterator)
+            }
+            const uploadAttachmentResponse = await ApiUtils.POST('attachments', formData)
+            if (uploadAttachmentResponse.status === StatusCodes.UNAUTHORIZED) {
+                MessageService.error(t('Session has expired'))
+                return dispatchSessionExpiredEvent()
+            }
 
-        if (uploadAttachmentResponse.status !== StatusCodes.OK) {
-            MessageService.error(t('Something went wrong'))
-            return
-        }
+            if (uploadAttachmentResponse.status !== StatusCodes.OK) {
+                MessageService.error(t('Something went wrong'))
+                return
+            }
 
-        const uploadedAttachment = (await uploadAttachmentResponse.json()) as EmbeddedAttachments
+            const uploadedAttachment = (await uploadAttachmentResponse.json()) as EmbeddedAttachments
 
-        uploadedAttachment._embedded['sw360:attachments'].forEach((attachment) => {
-            attachmentsData.push({
-                attachmentContentId: CommonUtils.getIdFromUrl(attachment._links?.self.href),
-                filename: attachment.filename,
-                attachmentType: 'SOURCE',
-                createdComment: attachment.createdComment,
-                createdTeam: attachment.createdTeam,
-                createdBy: attachment.createdBy,
-                createdOn: attachment.createdOn,
-                checkedComment: '',
-                checkedTeam: '',
-                checkedBy: '',
-                checkedOn: '',
+            uploadedAttachment._embedded['sw360:attachments'].forEach((attachment) => {
+                attachmentsData.push({
+                    attachmentContentId: CommonUtils.getIdFromUrl(attachment._links?.self.href),
+                    filename: attachment.filename,
+                    attachmentType: 'SOURCE',
+                    createdComment: attachment.createdComment,
+                    createdTeam: attachment.createdTeam,
+                    createdBy: attachment.createdBy,
+                    createdOn: attachment.createdOn,
+                    checkedComment: '',
+                    checkedTeam: '',
+                    checkedBy: '',
+                    checkedOn: '',
+                })
             })
-        })
-        setAttachmentsData([
-            ...attachmentsData,
-        ])
-        handleCloseDialog()
-        setUploading(false)
+            setAttachmentsData([
+                ...attachmentsData,
+            ])
+            handleCloseDialog()
+        } catch (error: unknown) {
+            ApiUtils.reportError(error)
+        } finally {
+            setUploading(false)
+        }
     }
 
     const handleRemoveClick = (index: number) => {
