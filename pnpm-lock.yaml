@@ -37,7 +37,7 @@ importers:
         version: 2.0.0
       html-react-parser:
         specifier: ^6.1.9
-        version: 6.1.9(@types/react@19.3.0)(react@19.3.1)
+        version: 6.1.9(@types/react@19.3.3)(react@19.3.1)
       http-status-codes:
         specifier: ^2.3.0
         version: 2.3.0
@@ -52,7 +52,7 @@ importers:
         version: 4.24.15(next@16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1))(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
       next-intl:
         specifier: ^4.16.2
-        version: 4.16.2(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 4.16.2(@swc/helpers@0.5.23)(@types/react@19.3.3)(next@16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
@@ -67,10 +67,10 @@ importers:
         version: 19.3.1
       react-bootstrap:
         specifier: ^2.10.10
-        version: 2.10.10(@types/react@19.3.0)(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
+        version: 2.10.10(@types/react@19.3.3)(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
       react-cookie:
         specifier: ^8.1.2
-        version: 8.1.2(@types/react@19.3.0)(react@19.3.1)
+        version: 8.1.2(@types/react@19.3.3)(react@19.3.1)
       react-datepicker:
         specifier: ^9.1.0
         version: 9.1.0(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
@@ -106,11 +106,11 @@ importers:
         specifier: ^26.6.5
         version: 26.6.5
       '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
+        specifier: 19.3.3
+        version: 19.3.3
       '@types/react-dom':
         specifier: 19.2.7
-        version: 19.2.7(@types/react@19.3.0)
+        version: 19.2.7(@types/react@19.3.3)
       bootstrap:
         specifier: ^5.3.8
         version: 5.3.8(@popperjs/core@2.11.8)
@@ -971,8 +971,8 @@ packages:
     peerDependencies:
       '@types/react': '*'
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+  '@types/react@19.3.3':
+    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
   '@types/sinonjs__fake-timers@8.1.1':
     resolution: {integrity: sha512-0kSuKjAS0TrGLJ0M/+8MaFkGsQhZpB6pxOmvS3K8FYI72K//YmdfoW9X2qPsAKh1mkwxGD5zib9s1FIFed6E8g==}
@@ -3307,9 +3307,9 @@ snapshots:
 
   '@types/he@1.2.3': {}
 
-  '@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0)':
+  '@types/hoist-non-react-statics@3.3.7(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       hoist-non-react-statics: 3.3.2
 
   '@types/node@26.6.5':
@@ -3318,15 +3318,15 @@ snapshots:
 
   '@types/prop-types@15.7.15': {}
 
-  '@types/react-dom@19.2.7(@types/react@19.3.0)':
+  '@types/react-dom@19.2.7(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
-  '@types/react-transition-group@4.4.12(@types/react@19.3.0)':
+  '@types/react-transition-group@4.4.12(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
-  '@types/react@19.3.0':
+  '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.3
 
@@ -3934,7 +3934,7 @@ snapshots:
       domhandler: 6.0.1
       htmlparser2: 12.0.0
 
-  html-react-parser@6.1.9(@types/react@19.3.0)(react@19.3.1):
+  html-react-parser@6.1.9(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       domhandler: 6.0.1
       html-dom-parser: 8.0.2
@@ -3942,7 +3942,7 @@ snapshots:
       react-property: 2.0.2
       style-to-js: 2.0.2
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
   htmlparser2@12.0.0:
     dependencies:
@@ -4178,7 +4178,7 @@ snapshots:
 
   next-intl-swc-plugin-extractor@4.15.1: {}
 
-  next-intl@4.16.2(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  next-intl@4.16.2(@swc/helpers@0.5.23)(@types/react@19.3.3)(next@16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       '@eloqnt/config': 0.1.2
       '@eloqnt/extractor': 0.1.0(@swc/helpers@0.5.23)
@@ -4193,9 +4193,9 @@ snapshots:
       next: 16.4.6(@playwright/test@1.64.1)(@types/node@26.6.5)(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
       next-intl-swc-plugin-extractor: 4.15.1
       react: 19.3.1
-      use-intl: 4.15.1(@types/react@19.3.0)(react@19.3.1)
+      use-intl: 4.15.1(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
     transitivePeerDependencies:
       - '@swc/helpers'
 
@@ -4378,13 +4378,13 @@ snapshots:
       react-stately: 3.46.0(react@19.3.1)
       use-sync-external-store: 1.6.0(react@19.3.1)
 
-  react-bootstrap@2.10.10(@types/react@19.3.0)(react-dom@19.2.8(react@19.3.1))(react@19.3.1):
+  react-bootstrap@2.10.10(@types/react@19.3.3)(react-dom@19.2.8(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.2
       '@restart/hooks': 0.4.16(react@19.3.1)
       '@restart/ui': 1.9.4(react-dom@19.2.8(react@19.3.1))(react@19.3.1)
       '@types/prop-types': 15.7.15
-      '@types/react-transition-group': 4.4.12(@types/react@19.3.0)
+      '@types/react-transition-group': 4.4.12(@types/react@19.3.3)
       classnames: 2.5.1
       dom-helpers: 5.2.1
       invariant: 2.2.4
@@ -4396,11 +4396,11 @@ snapshots:
       uncontrollable: 7.2.1(react@19.3.1)
       warning: 4.0.3
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
-  react-cookie@8.1.2(@types/react@19.3.0)(react@19.3.1):
+  react-cookie@8.1.2(@types/react@19.3.3)(react@19.3.1):
     dependencies:
-      '@types/hoist-non-react-statics': 3.3.7(@types/react@19.3.0)
+      '@types/hoist-non-react-statics': 3.3.7(@types/react@19.3.3)
       hoist-non-react-statics: 3.3.2
       react: 19.3.1
       universal-cookie: 8.1.2
@@ -4718,7 +4718,7 @@ snapshots:
   uncontrollable@7.2.1(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.7
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       invariant: 2.2.4
       react: 19.3.1
       react-lifecycles-compat: 3.0.4
@@ -4739,7 +4739,7 @@ snapshots:
 
   untildify@4.0.0: {}
 
-  use-intl@4.15.1(@types/react@19.3.0)(react@19.3.1):
+  use-intl@4.15.1(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       '@formatjs/fast-memoize': 3.1.7
       '@schummar/icu-type-parser': 1.21.5
@@ -4747,7 +4747,7 @@ snapshots:
       intl-messageformat: 11.2.14
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
   use-sync-external-store@1.6.0(react@19.3.1):
     dependencies:
