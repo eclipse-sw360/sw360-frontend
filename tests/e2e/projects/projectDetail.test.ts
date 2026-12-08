@@ -8,6 +8,7 @@
 // License-Filename: LICENSE
 
 import { expect, test } from '@playwright/test'
+import { config } from '../../config'
 import { selectors } from './selectors'
 import { clickDetailTab, createProjectApi, deleteProjectApi, waitForProjectPageLoad } from './utils'
 
@@ -249,5 +250,168 @@ test.describe('Projects - Detail Page', () => {
         if (await linkBtn.isVisible()) {
             await expect(linkBtn).toBeEnabled()
         }
+    })
+})
+
+test.describe('Projects - Link moderation', () => {
+    test.use({ storageState: config.authFiles.user })
+
+    test('requests a comment only when required and reports other bad requests accurately', async ({ page }) => {
+        const patches: { id: string; body: Record<string, unknown> }[] = []
+        const validatedIds: string[] = []
+        let directAlreadyLinked = false
+        await page.route('**/resource/api/**', async (route) => {
+            const request = route.request()
+            const url = new URL(request.url())
+            const path = url.pathname
+            const method = request.method()
+            if (path === '/resource/api/moderationrequest/validate' && method === 'POST') {
+                validatedIds.push(url.searchParams.get('entityId') ?? '')
+                await route.fulfill({ status: url.searchParams.get('entityId') === 'direct-target' ? 200 : 202 })
+            } else if (path === '/resource/api/projects' && method === 'GET') {
+                await route.fulfill({
+                    json: {
+                        _embedded: {
+                            'sw360:projects': ['direct', 'moderated', 'cyclic'].map((id) => ({
+                                name: `${id[0].toUpperCase()}${id.slice(1)} target`,
+                                version: '1',
+                                _links: { self: { href: `/resource/api/projects/${id}-target` } },
+                            })),
+                        },
+                        page: { size: 10, totalElements: 3, totalPages: 1, number: 0 },
+                    },
+                })
+            } else if (path === '/resource/api/projects/source-project/linkedProjects') {
+                await route.fulfill({
+                    json: {
+                        _embedded: {
+                            'sw360:projects': [
+                                {
+                                    name: 'Child',
+                                    version: '1',
+                                    _links: { self: { href: '/resource/api/projects/child' } },
+                                    _embedded: {
+                                        'sw360:linkedProjects': [
+                                            {
+                                                name: 'Cyclic target',
+                                                version: '1',
+                                                _links: { self: { href: '/resource/api/projects/cyclic-target' } },
+                                            },
+                                        ],
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                })
+            } else if (/\/projects\/(direct|moderated|cyclic)-target$/.test(path)) {
+                if (method === 'PATCH') {
+                    const id = path.split('/').at(-1) ?? ''
+                    patches.push({ id, body: request.postDataJSON() as Record<string, unknown> })
+                    if (id === 'direct-target' && patches.filter((patch) => patch.id === id).length === 1) {
+                        await route.fulfill({ status: 400, json: { message: 'Invalid project data' } })
+                    } else if (id === 'moderated-target' && patches.filter((patch) => patch.id === id).length === 1) {
+                        await route.fulfill({ status: 400, json: { message: 'Moderation failed' } })
+                    } else {
+                        await route.fulfill({ status: id === 'moderated-target' ? 202 : 200 })
+                    }
+                } else {
+                    await route.fulfill({
+                        json: {
+                            linkedProjects: [
+                                { project: '/resource/api/projects/existing', relation: 'CONTAINED', enableSvm: 'true' },
+                                ...(directAlreadyLinked && path.endsWith('/direct-target')
+                                    ? [{ project: '/resource/api/projects/source-project', relation: 'CONTAINED', enableSvm: 'false' }]
+                                    : []),
+                            ],
+                        },
+                    })
+                }
+            } else if (path.startsWith('/resource/api/projects/source-project')) {
+                if (path.endsWith('/tabCounts')) {
+                    await route.fulfill({
+                        json: {
+                            obligationCount: 0, obligationNonOpenCount: 0, eccClassifiedCount: 0, eccOpenCount: 0,
+                            vulnerabilityCount: 0, vulnerabilityRatedCount: 0,
+                        },
+                    })
+                } else if (path.endsWith('/clearingDetailsCount')) {
+                    await route.fulfill({ json: {} })
+                } else {
+                    await route.fulfill({
+                        json: {
+                            id: 'source-project', name: 'Source project', version: '1', visibility: 'EVERYONE',
+                            _embedded: { 'sw360:projects': [] },
+                        },
+                    })
+                }
+            } else if (method !== 'GET') {
+                await route.abort()
+            } else {
+                await route.continue()
+            }
+        })
+
+        await page.goto('/projects/detail/source-project')
+        await expect(page.getByText('Source project').first()).toBeVisible()
+        await page.getByRole('button', { name: 'Link to Projects' }).click()
+        const linkDialog = page.getByRole('dialog', { name: 'Link Projects' })
+        await linkDialog.getByRole('button', { name: 'Search' }).click()
+        await linkDialog.getByRole('row', { name: /Direct target/ }).getByRole('checkbox').check()
+        await linkDialog.getByRole('row', { name: /Moderated target/ }).getByRole('checkbox').check()
+        await linkDialog.getByRole('button', { name: 'Link Projects' }).click()
+
+        await expect(linkDialog.getByText('Invalid project data')).toBeVisible()
+        await expect(linkDialog.getByText('Click here to raise a moderation request to update project Moderated target.')).toBeVisible()
+        expect(patches.map((patch) => patch.id)).toEqual(['direct-target'])
+
+        await linkDialog.getByRole('button', { name: 'here' }).click()
+        const moderationDialog = page.getByRole('dialog', { name: 'Create moderation request' })
+        const sendButton = moderationDialog.getByRole('button', { name: 'Send moderation request' })
+        await moderationDialog.getByLabel('Please comment your changes').fill('   ')
+        await expect(sendButton).toBeDisabled()
+        await moderationDialog.getByRole('button', { name: 'Close' }).last().click()
+        expect(patches).toHaveLength(1)
+        await linkDialog.getByRole('button', { name: 'here' }).click()
+        await moderationDialog.getByLabel('Please comment your changes').fill('Linking this project')
+        await sendButton.click()
+        await expect(moderationDialog.getByText('Moderation failed')).toBeVisible()
+        await moderationDialog.getByRole('button', { name: 'Close' }).last().click()
+        await linkDialog.getByRole('button', { name: 'here' }).click()
+        await moderationDialog.getByLabel('Please comment your changes').fill('Linking this project')
+        await sendButton.click()
+        await expect(moderationDialog).toBeHidden()
+        expect(patches[1]).toMatchObject({
+            id: 'moderated-target',
+            body: {
+                comment: 'Linking this project',
+                linkedProjects: {
+                    existing: { enableSvm: true },
+                    'source-project': { projectRelationship: 'CONTAINED' },
+                },
+            },
+        })
+        await linkDialog.getByRole('button', { name: 'Link Projects' }).click()
+        await expect(linkDialog.getByText(/has been successfully linked/)).toBeVisible()
+        expect(patches.map((patch) => patch.id)).toEqual([
+            'direct-target', 'moderated-target', 'moderated-target', 'direct-target',
+        ])
+        directAlreadyLinked = true
+        await linkDialog.getByRole('row', { name: /Direct target/ }).getByRole('checkbox').check()
+        await linkDialog.getByRole('button', { name: 'Link Projects' }).click()
+        await expect(linkDialog.getByText(/is already linked to the target project/)).toBeVisible()
+        expect(patches).toHaveLength(4)
+
+        await linkDialog.getByRole('row', { name: /Direct target/ }).getByRole('checkbox').uncheck()
+        await linkDialog.getByRole('row', { name: /Cyclic target/ }).getByRole('checkbox').check()
+        await linkDialog.getByRole('button', { name: 'Link Projects' }).click()
+        await expect(
+            linkDialog.getByText(
+                'Cannot link projects because this would create a cyclic link: Cyclic target (1) -> Source project (1) -> Child (1) -> Cyclic target (1)',
+            ),
+        ).toBeVisible()
+        await expect(linkDialog.getByRole('button', { name: 'here' })).toBeHidden()
+        expect(validatedIds).not.toContain('cyclic-target')
+        expect(patches).toHaveLength(4)
     })
 })

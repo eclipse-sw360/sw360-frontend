@@ -1069,6 +1069,8 @@
     "Phaseout": "Loại bỏ dần",
     "Platforms": "Nền tảng",
     "Please choose exactly one release which is not the release itself": "Vui lòng chọn chính xác một bản phát hành, bản thân nó không phải là bản phát hành!",
+    "Cyclic project link": "Kh?ng th? li?n k?t d? ?n v? s? t?o li?n k?t v?ng: {path}",
+    "Raise project link moderation request": "Nh?p v?o <link>??y</link> ?? t?o y?u c?u ki?m duy?t c?p nh?t d? ?n {name}.",
     "Please comment your changes": "Hãy bình luận những thay đổi của bạn",
     "Please enter a token name": "Vui lòng nhập tên mã thông báo",
     "Please enter a valid URL": "Vui lòng nhập một URL hợp lệ",

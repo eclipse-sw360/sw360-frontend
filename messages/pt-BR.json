@@ -1069,6 +1069,8 @@
     "Phaseout": "Eliminação gradual",
     "Platforms": "Plataformas",
     "Please choose exactly one release which is not the release itself": "Escolha exatamente um lançamento, que não seja o lançamento em si!",
+    "Cyclic project link": "N?o ? poss?vel vincular os projetos porque isso criaria um v?nculo c?clico: {path}",
+    "Raise project link moderation request": "Clique <link>aqui</link> para solicitar a modera??o da atualiza??o do projeto {name}.",
     "Please comment your changes": "Comente as suas alterações",
     "Please enter a token name": "Insira um nome de token",
     "Please enter a valid URL": "Insira um URL válido",
