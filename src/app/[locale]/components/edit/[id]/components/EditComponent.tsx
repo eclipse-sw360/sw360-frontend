@@ -28,6 +28,7 @@ import {
     ComponentPayload,
     ErrorDetails,
     InputKeyValue,
+    MessageOptions,
     Vendor,
 } from '@/object-types'
 import MessageService from '@/services/message.service'
@@ -191,8 +192,22 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
             MessageService.success(t('Moderation request is created'))
             router.push('/components/detail/' + componentId)
         } else {
-            const data = await response.json()
-            MessageService.error(data.message)
+            const error = (await response.json().catch(() => ({}))) as Partial<ErrorDetails>
+            const componentIds = error.details?.componentIds
+            const options: MessageOptions = {}
+            if (
+                response.status === StatusCodes.CONFLICT &&
+                Array.isArray(componentIds) &&
+                componentIds.length === 1 &&
+                typeof componentIds[0] === 'string'
+            ) {
+                options.link = {
+                    href: `/components/detail/${encodeURIComponent(componentIds[0])}`,
+                    label: t('View conflicting component'),
+                }
+                options.autoClose = false
+            }
+            MessageService.error(error.message ?? t('Error while processing'), options)
         }
     }
 

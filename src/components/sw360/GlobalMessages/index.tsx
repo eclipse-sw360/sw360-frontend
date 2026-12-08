@@ -10,6 +10,7 @@
 
 'use client'
 
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { type JSX, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-bootstrap'
@@ -105,6 +106,18 @@ function GlobalMessages({ id = 'default-message' }: Props): JSX.Element {
                     <span>
                         <MessageIcon messageType={message.type} /> <strong>{message.lead}: </strong>
                         {message.text}
+                        {message.link && (
+                            <>
+                                {' '}
+                                <Link
+                                    href={message.link.href}
+                                    className='alert-link'
+                                    onClick={() => removeMessage(message)}
+                                >
+                                    {message.link.label}
+                                </Link>
+                            </>
+                        )}
                     </span>
                 </Alert>
             ))}

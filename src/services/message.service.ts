@@ -50,6 +50,7 @@ function showMessage(type: string, text: string, lead: string, options?: Message
         type: type,
         lead: lead,
         text: text,
+        link: options?.link,
         autoClose: options?.autoClose !== undefined ? options.autoClose : true,
         keepAfterRouteChange: options?.keepAfterRouteChange ?? true,
     }

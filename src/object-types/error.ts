@@ -12,4 +12,5 @@ export default interface ErrorDetails {
     status: number
     error: string
     message: string
+    details?: Record<string, unknown>
 }
