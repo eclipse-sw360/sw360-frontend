@@ -83,6 +83,9 @@ const ReleaseSummary = ({
     const operatingSystemSuggestions = useConfigValue(UIConfigKeys.UI_OPERATING_SYSTEMS) as string[] | null
     const languagesSuggestions = useConfigValue(UIConfigKeys.UI_PROGRAMMING_LANGUAGES) as string[] | null
     const platformSuggestions = useConfigValue(UIConfigKeys.UI_SOFTWARE_PLATFORMS) as string[] | null
+    const manualReleaseLicenseEditingEnabled =
+        useConfigValue(UIConfigKeys.UI_ENABLE_MANUAL_LICENSE_EDITING_ON_RELEASE_EDIT_PAGE) !== false
+    const canEditReleaseLicenses = actionType !== ActionType.EDIT || manualReleaseLicenseEditingEnabled
 
     useEffect(() => {
         setSourceCodeDownloadUrlInput(releasePayload.sourceCodeDownloadurl ?? '')
@@ -456,16 +459,15 @@ const ReleaseSummary = ({
                                 </label>
                                 <input
                                     type='text'
-                                    className='form-control cursor-pointer'
-                                    data-bs-toggle='modal'
-                                    data-bs-target='#search_mainLicense_modal'
-                                    placeholder={t('Click to set Licenses')}
+                                    className='form-control'
+                                    placeholder={canEditReleaseLicenses ? t('Click to set Licenses') : ''}
                                     id='mainLicenseIds'
                                     aria-describedby='MainLicense'
                                     readOnly={true}
+                                    disabled={!canEditReleaseLicenses}
                                     name='mainLicenseIds'
                                     value={(releasePayload.mainLicenseIds ?? []).join(', ')}
-                                    onClick={handleClickSearchMainLicenses}
+                                    onClick={canEditReleaseLicenses ? handleClickSearchMainLicenses : undefined}
                                 />
                                 <LicensesDialog
                                     show={dialogOpenMainLicenses}
@@ -485,15 +487,14 @@ const ReleaseSummary = ({
                                 </label>
                                 <input
                                     type='text'
-                                    className='form-control cursor-pointer'
-                                    data-bs-toggle='modal'
-                                    data-bs-target='#search_licenses_modal'
-                                    placeholder={t('Click to set Licenses')}
+                                    className='form-control'
+                                    placeholder={canEditReleaseLicenses ? t('Click to set Licenses') : ''}
                                     id='otherLicenseIds'
                                     aria-describedby='License'
                                     readOnly={true}
+                                    disabled={!canEditReleaseLicenses}
                                     name='otherLicenseIds'
-                                    onClick={handleClickSearchOtherLicenses}
+                                    onClick={canEditReleaseLicenses ? handleClickSearchOtherLicenses : undefined}
                                     value={(releasePayload.otherLicenseIds ?? []).join(', ')}
                                 />
                                 <LicensesDialog
