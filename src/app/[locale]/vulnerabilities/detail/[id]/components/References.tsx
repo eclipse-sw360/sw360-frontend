@@ -11,6 +11,7 @@
 
 import { useTranslations } from 'next-intl'
 import { ReactNode } from 'react'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { Vulnerability } from '@/object-types'
 
 export default function References({ summaryData }: { summaryData: Vulnerability }): ReactNode {
@@ -31,7 +32,7 @@ export default function References({ summaryData }: { summaryData: Vulnerability
                                 {summaryData.references?.map((elem, i) => {
                                     return (
                                         <li key={i}>
-                                            <a href={elem}>{elem}</a>
+                                            <SafeExternalLink href={elem}>{elem}</SafeExternalLink>
                                         </li>
                                     )
                                 })}
