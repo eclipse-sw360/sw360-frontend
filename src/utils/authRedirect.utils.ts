@@ -41,6 +41,30 @@ const normalizeInternalPath = (pathname: string, locale: string): string => {
     return `/${locale}${pathname}`
 }
 
+const DUMMY_ORIGIN = 'http://sw360.internal'
+
+const hasControlCharacters = (value: string): boolean => {
+    for (let i = 0; i < value.length; i++) {
+        const code = value.charCodeAt(i)
+        if (code <= 0x1f || code === 0x7f) {
+            return true
+        }
+    }
+    return false
+}
+
+const isSafeRelativePath = (value: string): boolean => {
+    if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
+        return false
+    }
+    try {
+        const parsed = new URL(value, DUMMY_ORIGIN)
+        return parsed.origin === DUMMY_ORIGIN && !parsed.pathname.startsWith('//')
+    } catch {
+        return false
+    }
+}
+
 export const resolveAuthCallbackUrl = (
     rawCallbackUrl: string | null | undefined,
     locale: string,
@@ -52,8 +76,13 @@ export const resolveAuthCallbackUrl = (
         return fallbackPath
     }
 
-    if (rawCallbackUrl.startsWith('/') && !rawCallbackUrl.startsWith('//')) {
-        return normalizeInternalPath(rawCallbackUrl, locale)
+    const trimmed = rawCallbackUrl.trim()
+    if (!trimmed || hasControlCharacters(trimmed)) {
+        return fallbackPath
+    }
+
+    if (trimmed.startsWith('/')) {
+        return isSafeRelativePath(trimmed) ? normalizeInternalPath(trimmed, locale) : fallbackPath
     }
 
     if (!origin) {
@@ -62,14 +91,19 @@ export const resolveAuthCallbackUrl = (
 
     try {
         const currentOrigin = new URL(origin)
-        const callbackUrl = new URL(rawCallbackUrl)
+        const callbackUrl = new URL(trimmed)
 
-        if (callbackUrl.origin !== currentOrigin.origin) {
+        if (
+            currentOrigin.origin === 'null' ||
+            callbackUrl.origin !== currentOrigin.origin ||
+            callbackUrl.username !== '' ||
+            callbackUrl.password !== ''
+        ) {
             return fallbackPath
         }
 
         const internalPath = toInternalPath(callbackUrl)
-        return normalizeInternalPath(internalPath, locale)
+        return isSafeRelativePath(internalPath) ? normalizeInternalPath(internalPath, locale) : fallbackPath
     } catch {
         return fallbackPath
     }
