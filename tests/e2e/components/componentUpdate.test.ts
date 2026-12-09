@@ -24,6 +24,7 @@ const ts = Date.now().toString(36)
  * Components Update — Tests for the edit page and update flow.
  */
 test.describe.configure({ mode: 'serial' })
+test.setTimeout(60000)
 test.describe('Components - Update', () => {
     let componentId: string
     const originalName = `PW Comp Update ${ts}`
@@ -175,5 +176,64 @@ test.describe('Components - Update', () => {
         await page.waitForURL(`**/components/detail/${componentId}**`, { timeout: 30000 })
         // Verify on detail page
         await expect(page.getByText('https://updated-homepage.example.com').first()).toBeVisible({ timeout: 15000 })
+    })
+
+    test('TC45-DUP: Delete only selected duplicate attachment', async ({ page }) => {
+        await page.route(`**/resource/api/components/${componentId}*`, async (route) => {
+            if (route.request().method() === 'PATCH') {
+                await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+                return
+            }
+
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    id: componentId,
+                    name: originalName,
+                    componentType: 'OSS',
+                    categories: ['Library'],
+                    description: 'Duplicate attachment regression fixture',
+                    _embedded: {
+                        'sw360:attachments': [
+                            {
+                                attachmentContentId: 'shared-content-id',
+                                filename: 'duplicate.txt',
+                                sha1: 'shared-sha1',
+                                attachmentType: 'DOCUMENT',
+                                checkStatus: 'NOTCHECKED',
+                            },
+                            {
+                                attachmentContentId: 'shared-content-id',
+                                filename: 'duplicate.txt',
+                                sha1: 'shared-sha1',
+                                attachmentType: 'DOCUMENT',
+                                checkStatus: 'NOTCHECKED',
+                            },
+                        ],
+                    },
+                }),
+            })
+        })
+
+        await page.goto(`/components/edit/${componentId}`)
+        await waitForComponentPageLoad(page)
+        await page.getByRole('tab', { name: 'Attachments' }).first().click()
+
+        await expect(page.locator('[data-testid^="delete-attachment-"]')).toHaveCount(2)
+        await page.getByTestId('delete-attachment-0').click()
+        await expect(page.locator('.modal.show')).toBeVisible()
+        await page.locator('.modal.show button.btn-danger:has-text("Delete Attachment")').click()
+
+        await expect(page.locator('[data-testid^="delete-attachment-"]')).toHaveCount(1)
+
+        const patchRequest = page.waitForRequest((request) =>
+            request.method() === 'PATCH' && request.url().includes(`/components/${componentId}`),
+        )
+        await clickButtonPreventingLink(page.locator(selectors.actions.updateComponent))
+        const request = await patchRequest
+        const patchAttachments = request.postDataJSON()?.attachments as Array<{ attachmentContentId?: string }>
+        expect(patchAttachments).toHaveLength(1)
+        expect(patchAttachments[0]?.attachmentContentId).toBe('shared-content-id')
     })
 })
