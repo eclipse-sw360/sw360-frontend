@@ -17,7 +17,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsInfoCircle } from 'react-icons/bs'
 import icons from '@/assets/icons/icons.svg'
 import { Embedded, ErrorDetails, PageableQueryParam, PaginationMeta, SearchResult } from '@/object-types'
-import { ApiError, CommonUtils } from '@/utils'
+import { ApiError } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 
 interface SEARCH_STATE {
@@ -230,7 +230,18 @@ function KeywordSearch({
             const queryUrl = `search?${params.toString()}`
 
             const response = await ApiUtils.GET(queryUrl)
-            if (response.status !== StatusCodes.OK && response.status !== StatusCodes.NO_CONTENT) {
+            if (response.status === StatusCodes.NO_CONTENT) {
+                setData([])
+                setPaginationMeta({
+                    size: pageableQueryParam.page_entries,
+                    totalElements: 0,
+                    totalPages: 0,
+                    number: 0,
+                })
+                return
+            }
+
+            if (response.status !== StatusCodes.OK) {
                 const err = (await response.json()) as ErrorDetails
                 throw new ApiError(err.message, {
                     status: response.status,
@@ -238,10 +249,9 @@ function KeywordSearch({
             }
 
             const data = (await response.json()) as EmbeddedSearchResults
-            if (!CommonUtils.isNullOrUndefined(data['_embedded']['sw360:searchResults'])) {
-                setData(data['_embedded']['sw360:searchResults'])
-                setPaginationMeta(data.page)
-            }
+            const results = data?._embedded?.['sw360:searchResults'] ?? []
+            setData(results)
+            setPaginationMeta(data.page)
         } catch (error) {
             ApiUtils.reportError(error)
         } finally {
@@ -273,7 +283,14 @@ function KeywordSearch({
                             value={searchText}
                             placeholder={t('Keyword Search')}
                             onChange={(e) => setSearchText(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    setPageableQueryParam((prev) => ({
+                                        ...prev,
+                                        page: 0,
+                                    }))
+                                }
+                            }}
                         />
                         <div className='row mt-2 header-1 border-bottom'>
                             <h6 className='col-lg-10 fw-bold'>{t('RESTRICT TO TYPE')}</h6>
