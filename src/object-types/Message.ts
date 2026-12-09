@@ -8,10 +8,16 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
+export interface MessageLink {
+    href: string
+    label: string
+}
+
 export interface MessageOptions {
     id?: string
     autoClose?: boolean
     keepAfterRouteChange?: false
+    link?: MessageLink
 }
 
 export interface Message {
@@ -20,6 +26,7 @@ export interface Message {
     type?: string
     lead?: string
     text?: string
+    link?: MessageLink
     autoClose?: boolean
     keepAfterRouteChange?: boolean
 }

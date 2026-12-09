@@ -311,6 +311,7 @@
     "Component Type Filter": "Komponententypfilter",
     "Component Visibility Restriction Feature": "Einschränkung der Komponenten -Sichtbarkeitsfunktion",
     "Component is Duplicate": "Komponenten sind Duplicate",
+    "View conflicting component": "Konflikt verursachende Komponente anzeigen",
     "Component is created": "Komponente wird erstellt",
     "Components": "Komponenten",
     "Components Only": "Nur Komponenten",
