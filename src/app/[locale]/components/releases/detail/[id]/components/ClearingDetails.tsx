@@ -13,11 +13,11 @@
 
 import { StaticImport } from 'next/dist/shared/lib/get-img-props'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { FossologyClearing } from 'next-sw360'
 import { ReactNode, useState } from 'react'
 import fossologyIcon from '@/assets/images/fossology.svg'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { Attachment, ReleaseDetail } from '@/object-types'
 import AssessmentSummaryInfo from './AssessmentSummaryInfo'
 import ClearingInformationStatus from './ClearingInformationStatus'
@@ -227,9 +227,9 @@ const ClearingDetails = ({ release, releaseId, embeddedAttachments }: Props): Re
                         <td>{t('External URL')}:</td>
                         <td>
                             {release.clearingInformation && release.clearingInformation.externalUrl !== undefined && (
-                                <Link href={release.clearingInformation.externalUrl}>
+                                <SafeExternalLink href={release.clearingInformation.externalUrl}>
                                     {release.clearingInformation.externalUrl}
-                                </Link>
+                                </SafeExternalLink>
                             )}
                         </td>
                     </tr>
