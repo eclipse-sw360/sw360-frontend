@@ -1584,6 +1584,32 @@ input[checked] + .slider:before {
     max-height: calc(2 * 1lh); /* clamp to at most 2 lines, but shrink to content */
 }
 
+/* Tooltip with the full text, shown to the left of a clamped table cell on hover */
+.sw360-table td:has(.hover-full-text) {
+    position: relative;
+}
+
+.hover-full-text:not([data-full-text='']):hover::after {
+    content: attr(data-full-text);
+    position: absolute;
+    top: 0;
+    right: 100%;
+    z-index: 1070;
+    width: max-content;
+    max-width: 400px;
+    margin-right: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #fff;
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    text-align: left;
+    white-space: pre-line;
+    pointer-events: none;
+    user-select: none;
+}
+
 .table-text-link {
     text-decoration: none;
     color: var(--sw360-primary-color);
