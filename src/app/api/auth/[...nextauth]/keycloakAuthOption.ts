@@ -106,6 +106,8 @@ function getUserGroup(tokenDetails: { userGroup?: string[] }): UserGroupType[] {
         ? tokenDetails.userGroup.map((elem) => {
               if (elem === '/ADMIN') {
                   return UserGroupType.ADMIN
+              } else if (elem === '/SUPER_ADMIN') {
+                  return UserGroupType.SUPER_ADMIN
               } else if (elem === '/CLEARING_ADMIN') {
                   return UserGroupType.CLEARING_ADMIN
               } else if (elem === '/ECC_ADMIN') {

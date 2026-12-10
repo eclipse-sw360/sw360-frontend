@@ -43,6 +43,95 @@ code {
     font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
+.ui-customization-target > .ui-customization-controls {
+    visibility: hidden;
+}
+
+.ui-customization-readonly .form-control,
+.ui-customization-readonly .form-select {
+    background-color: var(--bs-secondary-bg);
+}
+
+.ui-customization-readonly .form-check-input:disabled ~ .form-check-label {
+    opacity: 1;
+}
+
+.ui-customization-readonly .form-text > svg,
+.ui-customization-readonly .btn-icon {
+    opacity: 0.5;
+}
+
+.ui-customization-locked {
+    display: inline-flex;
+    position: relative;
+    vertical-align: middle;
+}
+
+.ui-customization-locked > [inert] {
+    display: inline-flex;
+    opacity: 0.6;
+}
+
+.ui-customization-lock-indicator {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    pointer-events: none;
+}
+
+.ui-customization-icon-target {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+.ui-customization-icon-controls {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ui-customization-icon-controls > .btn,
+.ui-customization-icon-restore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.ui-customization-icon-controls > .btn {
+    width: 22px;
+    height: 22px;
+}
+
+.ui-customization-icon-restore {
+    width: 28px;
+    height: 28px;
+}
+
+.ui-customization-target:focus-within {
+    outline: 2px solid var(--sw360-primary-background-color);
+    outline-offset: 2px;
+}
+
+.ui-customization-target:focus-within > .ui-customization-controls {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .ui-customization-target:hover {
+        outline: 2px solid var(--sw360-primary-background-color);
+        outline-offset: 2px;
+    }
+
+    .ui-customization-target:hover > .ui-customization-controls {
+        visibility: visible;
+    }
+}
+
 .textarea-summary {
     height: 120px;
 }
@@ -1582,6 +1671,19 @@ input[checked] + .slider:before {
     overflow: hidden;
 
     max-height: calc(2 * 1lh); /* clamp to at most 2 lines, but shrink to content */
+}
+
+.restrict-row-height:has(.ui-customization-icon-target, .ui-customization-icon-restore) {
+    display: block;
+    overflow: visible;
+    max-height: none;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+}
+
+.restrict-row-height:has(.ui-customization-icon-target:hover, .ui-customization-icon-target:focus-within) {
+    position: relative;
+    z-index: 2;
 }
 
 .table-text-link {

@@ -447,6 +447,10 @@ export default function UserAdminstration(): JSX.Element {
                     text: t('SW360_ADMIN'),
                 },
                 {
+                    key: 'SUPER_ADMIN',
+                    text: t('SUPER_ADMIN'),
+                },
+                {
                     key: 'SECURITY_USER',
                     text: t('SECURITY_USER'),
                 },

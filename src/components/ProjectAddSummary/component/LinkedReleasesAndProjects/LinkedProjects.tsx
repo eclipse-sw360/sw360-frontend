@@ -17,16 +17,25 @@ import { FaTrashAlt } from 'react-icons/fa'
 import DeleteProjectLinkConfirmationModal from '@/app/[locale]/projects/components/UnlinkProjectDialog'
 import { SW360Table } from '@/components/sw360'
 import LinkProjectsModal from '@/components/sw360/LinkedProjectsModal/LinkProjectsModal'
+import {
+    LinkedTableAction,
+    useLinkedTableCustomization,
+} from '@/components/sw360/UiCustomization/LinkedTableCustomization'
+import { useUiCustomization } from '@/contexts'
 import { LinkedProjectData, ProjectPayload, ProjectRelationship } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
 interface Props {
+    header?: string
     projectPayload: ProjectPayload
     setProjectPayload: React.Dispatch<React.SetStateAction<ProjectPayload>>
 }
 
-export default function LinkedProjects({ projectPayload, setProjectPayload }: Props): JSX.Element {
+export default function LinkedProjects({ projectPayload, setProjectPayload, header }: Props): JSX.Element {
     const t = useTranslations('default')
+    const { customizations, isCustomizing, columnVisible, columnHeader, columnField, columnAction } =
+        useLinkedTableCustomization('linked-projects')
+    const { isHidden, isLocked, isReadOnly } = useUiCustomization()
     const [showLinkedProjectsModal, setShowLinkedProjectsModal] = useState(false)
     const [sorting, setSorting] = useState<SortingState>([
         {
@@ -113,7 +122,7 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
         () => [
             {
                 id: 'name',
-                header: t('Name'),
+                header: () => columnHeader('name', t('Name')),
                 accessorFn: (row) => row[1].name,
                 cell: ({ row }) => <>{row.original[1].name}</>,
                 meta: {
@@ -122,7 +131,7 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             },
             {
                 id: 'version',
-                header: t('Version'),
+                header: () => columnHeader('version', t('Version')),
                 cell: ({ row }) => <>{row.original[1].version}</>,
                 meta: {
                     width: '20%',
@@ -130,9 +139,11 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             },
             {
                 id: 'projectRelationship',
-                header: t('Project Relationship'),
+                header: () => columnHeader('projectRelationship', t('Project Relationship'), true),
                 cell: ({ row }) => {
-                    return (
+                    return columnField(
+                        'projectRelationship',
+                        t('Project Relationship'),
                         <div className='form-dropdown'>
                             <select
                                 className='form-select'
@@ -163,7 +174,7 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
                                     )
                                 })}
                             </select>
-                        </div>
+                        </div>,
                     )
                 },
                 meta: {
@@ -172,9 +183,11 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             },
             {
                 id: 'enableSvm',
-                header: t('Enable SVM'),
+                header: () => columnHeader('enableSvm', t('Enable SVM'), true),
                 cell: ({ row }) => {
-                    return (
+                    return columnField(
+                        'enableSvm',
+                        t('Enable SVM'),
                         <div className='text-center'>
                             <div className='form-check d-flex justify-content-center'>
                                 <input
@@ -184,7 +197,7 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
                                     onChange={() => handleEnableSvm(row.original[0])}
                                 />
                             </div>
-                        </div>
+                        </div>,
                     )
                 },
                 meta: {
@@ -193,22 +206,24 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             },
             {
                 id: 'actions',
-                header: '',
+                header: () => columnHeader('actions', t('Delete'), true),
                 cell: ({ row }) => (
                     <div className='d-flex justify-content-center'>
-                        <button
-                            type='button'
-                            className='btn btn-secondary'
-                            style={{
-                                border: 'none',
-                                minWidth: 'fit-content',
-                            }}
-                            onClick={() => setProjectToBeDeleted(row.original)}
-                            title={t('Delete')}
-                            aria-label={t('Delete linked project')}
-                        >
-                            <FaTrashAlt />
-                        </button>
+                        {columnAction('actions', 'delete', t('Delete'), (label) => (
+                            <button
+                                type='button'
+                                className='btn btn-secondary'
+                                style={{
+                                    border: 'none',
+                                    minWidth: 'fit-content',
+                                }}
+                                onClick={() => setProjectToBeDeleted(row.original)}
+                                title={label}
+                                aria-label={t('Delete linked project')}
+                            >
+                                <FaTrashAlt />
+                            </button>
+                        ))}
                     </div>
                 ),
                 meta: {
@@ -220,6 +235,8 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             t,
             updateProjectData,
             handleEnableSvm,
+            customizations,
+            isCustomizing,
         ],
     )
 
@@ -230,12 +247,20 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
         ],
     )
 
+    const visibleColumns = useMemo(
+        () => columns.filter((column) => columnVisible(column.id ?? '')),
+        [
+            columns,
+            customizations,
+            isCustomizing,
+        ],
+    )
     const table = useReactTable({
         state: {
             sorting,
         },
         data: memoizedData,
-        columns,
+        columns: visibleColumns,
         getCoreRowModel: getCoreRowModel(),
         onSortingChange: setSorting,
         getSortedRowModel: getSortedRowModel(),
@@ -246,12 +271,23 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
             <LinkProjectsModal
                 projectPayload={projectPayload}
                 setProjectPayload={setProjectPayload}
-                show={showLinkedProjectsModal}
+                show={
+                    showLinkedProjectsModal &&
+                    !isHidden('projects.linked-projects.actions.add') &&
+                    !isLocked('projects.linked-projects.actions.add')
+                }
                 setShow={setShowLinkedProjectsModal}
                 mode='SET'
             />
             <DeleteProjectLinkConfirmationModal
-                project={projectToBeDeleted}
+                project={
+                    isHidden('projects.linked-projects.actions.delete') ||
+                    isLocked('projects.linked-projects.actions.delete') ||
+                    isHidden('projects.linked-projects.columns.actions') ||
+                    isReadOnly('projects.linked-projects.columns.actions')
+                        ? undefined
+                        : projectToBeDeleted
+                }
                 setProject={setProjectToBeDeleted}
                 setProjectPayload={setProjectPayload}
             />
@@ -264,7 +300,7 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
                             paddingLeft: '0px',
                         }}
                     >
-                        {t('LINKED PROJECTS')}
+                        {header ?? t('LINKED PROJECTS')}
                         <hr
                             className='my-2 mb-2'
                             style={{
@@ -292,13 +328,21 @@ export default function LinkedProjects({ projectPayload, setProjectPayload }: Pr
                     }}
                 >
                     <div className='col-lg-4'>
-                        <button
-                            type='button'
-                            className='btn btn-secondary'
-                            onClick={() => setShowLinkedProjectsModal(true)}
+                        <LinkedTableAction
+                            table='linked-projects'
+                            action='add'
+                            label={t('Add Projects')}
                         >
-                            {t('Add Projects')}
-                        </button>
+                            {(label) => (
+                                <button
+                                    type='button'
+                                    className='btn btn-secondary'
+                                    onClick={() => setShowLinkedProjectsModal(true)}
+                                >
+                                    {label}
+                                </button>
+                            )}
+                        </LinkedTableAction>
                     </div>
                 </div>
             </div>

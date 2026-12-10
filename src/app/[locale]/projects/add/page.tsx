@@ -21,14 +21,24 @@ import Administration from '@/components/ProjectAddSummary/Administration'
 import LinkedPackages from '@/components/ProjectAddSummary/LinkedPackages'
 import LinkedReleasesAndProjects from '@/components/ProjectAddSummary/LinkedReleasesAndProjects'
 import Summary from '@/components/ProjectAddSummary/Summary'
-import { useConfigKeyValue } from '@/contexts'
-import { ConfigKeys, InputKeyValue, Project, ProjectPayload, UserGroupType, Vendor } from '@/object-types'
+import { UiActionGuard } from '@/components/sw360/UiCustomization/UiCustomization'
+import { useConfigKeyValue, useUiCustomization } from '@/contexts'
+import {
+    ConfigKeys,
+    InputKeyValue,
+    PROJECT_UI_CUSTOMIZATION_IDS,
+    Project,
+    ProjectPayload,
+    UserGroupType,
+    Vendor,
+} from '@/object-types'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 
 function AddProjects(): JSX.Element {
     const router = useRouter()
     const t = useTranslations('default')
+    const { filterProjectFields } = useUiCustomization()
     const [vendor, setVendor] = useState<Vendor>({
         id: '',
         fullName: '',
@@ -123,7 +133,7 @@ function AddProjects(): JSX.Element {
     const createProject = async () => {
         const createUrl = isDependencyNetworkFeatureEnabled === true ? `projects/network` : 'projects'
         try {
-            const response = await ApiUtils.POST(createUrl, projectPayload)
+            const response = await ApiUtils.POST(createUrl, filterProjectFields(projectPayload, true))
 
             if (response.status == StatusCodes.CREATED) {
                 const data = (await response.json()) as Project
@@ -237,6 +247,7 @@ function AddProjects(): JSX.Element {
                                     <Tab.Content>
                                         <Tab.Pane eventKey='summary'>
                                             <Summary
+                                                isNewProject={true}
                                                 vendor={vendor}
                                                 setVendor={setVendor}
                                                 externalUrls={externalUrls}
@@ -266,6 +277,7 @@ function AddProjects(): JSX.Element {
                                         </Tab.Pane>
                                         <Tab.Pane eventKey='administration'>
                                             <Administration
+                                                isNewProject={true}
                                                 projectPayload={projectPayload}
                                                 setProjectPayload={setProjectPayload}
                                             />
@@ -297,6 +309,12 @@ function AddProjects(): JSX.Element {
 }
 
 // Pass notAllowedUserGroups to AccessControl to restrict access
-export default AccessControl(AddProjects, [
+const GuardedAddProjects = (): JSX.Element => (
+    <UiActionGuard id={PROJECT_UI_CUSTOMIZATION_IDS.list.addProject}>
+        <AddProjects />
+    </UiActionGuard>
+)
+
+export default AccessControl(GuardedAddProjects, [
     UserGroupType.SECURITY_USER,
 ])

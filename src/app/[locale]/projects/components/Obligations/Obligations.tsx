@@ -14,6 +14,8 @@ import { useTranslations } from 'next-intl'
 import { Dispatch, type JSX, SetStateAction, useState } from 'react'
 import { Button, Dropdown, Nav, Spinner, Tab } from 'react-bootstrap'
 import { AccessControl } from '@/components/AccessControl/AccessControl'
+import { UiCustomizationTarget } from '@/components/sw360/UiCustomization/UiCustomization'
+import { useUiCustomization } from '@/contexts'
 import { ActionType, ObligationEntry, UserGroupType } from '@/object-types'
 import DownloadService from '@/services/download.service'
 import ObligationView from './ObligationsView/ObligationsView'
@@ -29,7 +31,15 @@ interface Props {
 function Obligations({ projectId, actionType, payload, setPayload }: Props): JSX.Element {
     const router = useRouter()
     const t = useTranslations('default')
+    const { isHidden } = useUiCustomization()
     const [key, setKey] = useState('obligations-view')
+    const viewId = (view: string) => `projects.obligations.view.${view}`
+    const activeKey = !isHidden(viewId(key))
+        ? key
+        : ([
+              'obligations-view',
+              'release-view',
+          ].find((view) => !isHidden(viewId(view))) ?? '')
     const [exportingObligations, setExportingObligations] = useState<boolean>(false)
 
     const generateLicenseInfo = (withSubProjects: boolean) => {
@@ -57,8 +67,10 @@ function Obligations({ projectId, actionType, payload, setPayload }: Props): JSX
         <>
             <Tab.Container
                 id='views-tab'
-                activeKey={key}
-                onSelect={(k) => setKey(k as string)}
+                activeKey={activeKey}
+                onSelect={(k) => {
+                    if (k && !isHidden(viewId(k))) setKey(k)
+                }}
             >
                 <div className='row'>
                     <div className='col ms-0'>
@@ -66,16 +78,29 @@ function Obligations({ projectId, actionType, payload, setPayload }: Props): JSX
                             variant='pills'
                             className='d-inline-flex'
                         >
-                            <Nav.Item>
-                                <Nav.Link eventKey='obligations-view'>
-                                    <span className='fw-medium'>{t('Obligations View')}</span>
-                                </Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey='release-view'>
-                                    <span className='fw-medium'>{t('Release View')}</span>
-                                </Nav.Link>
-                            </Nav.Item>
+                            {[
+                                [
+                                    'obligations-view',
+                                    t('Obligations View'),
+                                ],
+                                [
+                                    'release-view',
+                                    t('Release View'),
+                                ],
+                            ].map(([view, label]) => (
+                                <Nav.Item key={view}>
+                                    <UiCustomizationTarget
+                                        id={viewId(view)}
+                                        defaultLabel={label}
+                                    >
+                                        {(customLabel) => (
+                                            <Nav.Link eventKey={view}>
+                                                <span className='fw-medium'>{customLabel}</span>
+                                            </Nav.Link>
+                                        )}
+                                    </UiCustomizationTarget>
+                                </Nav.Item>
+                            ))}
                         </Nav>
                     </div>
                     {actionType === ActionType.DETAIL && (

@@ -404,6 +404,7 @@ const EditRelease = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode => {
                 UserGroupType.CLEARING_ADMIN,
                 UserGroupType.CLEARING_EXPERT,
                 UserGroupType.SW360_ADMIN,
+                UserGroupType.SUPER_ADMIN,
                 UserGroupType.ADMIN,
             ]
             const userIdentity = await getAuthenticatedUserIdentity()

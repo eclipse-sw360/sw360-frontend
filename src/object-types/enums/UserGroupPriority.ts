@@ -8,6 +8,7 @@
 // License-Filename: LICENSE
 
 enum UserGroupPriority {
+    SUPER_ADMIN = 0,
     SW360_ADMIN = 1,
     ADMIN = 1,
     CLEARING_ADMIN = 2,

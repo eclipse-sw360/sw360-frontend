@@ -36,6 +36,7 @@ const roleBasedAccessControl: {
         roles: [
             UserGroupType.ADMIN,
             UserGroupType.SW360_ADMIN,
+            UserGroupType.SUPER_ADMIN,
         ],
         authRequired: true,
     },

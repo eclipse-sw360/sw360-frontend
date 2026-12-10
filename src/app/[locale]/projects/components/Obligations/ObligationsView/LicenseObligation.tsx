@@ -16,6 +16,8 @@ import { useTranslations } from 'next-intl'
 import { Dispatch, type JSX, SetStateAction, useEffect, useMemo, useState } from 'react'
 import { Alert, Spinner } from 'react-bootstrap'
 import { PaddedCell, PageSizeSelector, SW360Table, TableFooter, UpdateCommentModal } from '@/components/sw360'
+import { UiCustomizationTarget } from '@/components/sw360/UiCustomization/UiCustomization'
+import { useUiCustomization } from '@/contexts'
 import {
     ActionType,
     ErrorDetails,
@@ -26,6 +28,7 @@ import {
     ObligationType,
     PageableQueryParam,
     PaginationMeta,
+    PROJECT_UI_CUSTOMIZATION_IDS,
     UpdateCommentModalMetadata,
 } from '@/object-types'
 import { ApiError, CommonUtils } from '@/utils'
@@ -43,6 +46,9 @@ interface Props {
 
 export default function LicenseObligation({ projectId, actionType, payload, setPayload }: Props): JSX.Element {
     const t = useTranslations('default')
+    const { isHidden, isLocked } = useUiCustomization()
+    const addAction = PROJECT_UI_CUSTOMIZATION_IDS.obligations.addFromLicenseDatabase
+    const compareAction = PROJECT_UI_CUSTOMIZATION_IDS.obligations.compare
     const [updateCommentModalData, setUpdateCommentModalData] = useState<UpdateCommentModalMetadata | null>(null)
     const [showLicenseDbObligationsModal, setShowLicenseDbObligationsModal] = useState(false)
     const [showCompareObligationsModal, setShowCompareObligationsModal] = useState(false)
@@ -658,14 +664,14 @@ export default function LicenseObligation({ projectId, actionType, payload, setP
                 }}
             />
             <LicenseDbObligationsModal
-                show={showLicenseDbObligationsModal}
+                show={showLicenseDbObligationsModal && !isHidden(addAction) && !isLocked(addAction)}
                 setShow={setShowLicenseDbObligationsModal}
                 projectId={projectId}
                 refresh={refresh}
                 setRefresh={setRefresh}
             />
             <CompareObligation
-                show={showCompareObligationsModal}
+                show={showCompareObligationsModal && !isHidden(compareAction) && !isLocked(compareAction)}
                 setShow={setShowCompareObligationsModal}
                 setSelectedProjectId={setSelectedProjectId}
             />
@@ -686,18 +692,34 @@ export default function LicenseObligation({ projectId, actionType, payload, setP
             <div className='d-flex justify-content-end'>
                 {actionType === ActionType.EDIT && (
                     <>
-                        <button
-                            className='btn btn-primary me-2'
-                            onClick={() => setShowLicenseDbObligationsModal(true)}
+                        <UiCustomizationTarget
+                            id={addAction}
+                            defaultLabel={t('Add Obligations from License Database')}
                         >
-                            {t('Add Obligations from License Database')}
-                        </button>
-                        <button
-                            className='btn btn-secondary col-auto'
-                            onClick={() => setShowCompareObligationsModal(true)}
+                            {(label) => (
+                                <button
+                                    type='button'
+                                    className='btn btn-primary me-2'
+                                    onClick={() => setShowLicenseDbObligationsModal(true)}
+                                >
+                                    {label}
+                                </button>
+                            )}
+                        </UiCustomizationTarget>
+                        <UiCustomizationTarget
+                            id={compareAction}
+                            defaultLabel={t('Compare Obligation')}
                         >
-                            {t('Compare Obligation')}
-                        </button>
+                            {(label) => (
+                                <button
+                                    type='button'
+                                    className='btn btn-secondary col-auto'
+                                    onClick={() => setShowCompareObligationsModal(true)}
+                                >
+                                    {label}
+                                </button>
+                            )}
+                        </UiCustomizationTarget>
                     </>
                 )}
             </div>

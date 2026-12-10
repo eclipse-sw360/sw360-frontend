@@ -16,7 +16,12 @@ import { useSession } from 'next-auth/react'
 import { LocaleSwitcher, Logo, ProfileDropdown } from 'next-sw360'
 import { type FormEvent, type JSX, useState } from 'react'
 import { Navbar as BSNavbar, Container, Form, Nav, NavDropdown } from 'react-bootstrap'
-import { useConfigKeyValue } from '@/contexts'
+import {
+    navigationCustomizationId,
+    UiCustomizationTarget,
+    UiCustomizationToggle,
+} from '@/components/sw360/UiCustomization/UiCustomization'
+import { useConfigKeyValue, useUiCustomization } from '@/contexts'
 import { ConfigKeys, NavList } from '@/object-types'
 
 function Navbar(): JSX.Element {
@@ -30,6 +35,7 @@ function Navbar(): JSX.Element {
     const selectedLayoutSegment = useSelectedLayoutSegment()
     const pathname = selectedLayoutSegment !== null ? `/${selectedLayoutSegment}` : '/'
     const isPackageFeatureEnabled = useConfigKeyValue(ConfigKeys.IS_PACKAGE_PORTLET_ENABLED) === 'true'
+    const { isHidden, isCustomizing } = useUiCustomization()
 
     let navlist = NavList()
     // Filter out Packages item if feature is disabled
@@ -80,42 +86,56 @@ function Navbar(): JSX.Element {
                 const localizedHref = getLocalizedPath(item.href)
                 if ('childs' in item) {
                     return (
-                        <NavDropdown
-                            title={item.name}
-                            id={item.id}
-                            show={show}
-                            onMouseEnter={() => setShow(true)}
-                            onMouseLeave={() => setShow(false)}
-                            key={item.name}
-                            className={`${pathname == item.href ? 'active' : ''}`}
-                            active={pathname == item.href}
-                            onClick={(e) => {
-                                // hack to route to /admin when clicked on dropdown title
-                                if ((e.target as HTMLElement).attributes[0].name === 'id') {
-                                    e.preventDefault()
-                                    router.push(localizedHref)
-                                }
-                            }}
+                        <UiCustomizationTarget
+                            key={item.id}
+                            id={navigationCustomizationId(item.id)}
+                            defaultLabel={item.name}
                         >
-                            {item.childs?.map((child) => (
-                                <NavDropdown.Item
-                                    href={getLocalizedPath(child.href)}
-                                    key={child.id}
+                            {(label) => (
+                                <NavDropdown
+                                    title={label}
+                                    id={item.id}
+                                    show={show}
+                                    onMouseEnter={() => setShow(true)}
+                                    onMouseLeave={() => setShow(false)}
+                                    className={`${pathname == item.href ? 'active' : ''}`}
+                                    active={pathname == item.href}
+                                    onClick={(e) => {
+                                        // hack to route to /admin when clicked on dropdown title
+                                        if ((e.target as HTMLElement).attributes[0].name === 'id') {
+                                            e.preventDefault()
+                                            router.push(localizedHref)
+                                        }
+                                    }}
                                 >
-                                    {child.name}
-                                </NavDropdown.Item>
-                            ))}
-                        </NavDropdown>
+                                    {item.childs?.map((child) => (
+                                        <NavDropdown.Item
+                                            href={getLocalizedPath(child.href)}
+                                            key={child.id}
+                                        >
+                                            {child.name}
+                                        </NavDropdown.Item>
+                                    ))}
+                                </NavDropdown>
+                            )}
+                        </UiCustomizationTarget>
                     )
                 } else {
                     return (
-                        <Nav.Link
-                            key={item.name}
-                            className={`${pathname == item.href ? 'active' : ''}`}
-                            href={localizedHref}
+                        <UiCustomizationTarget
+                            key={item.id}
+                            id={navigationCustomizationId(item.id)}
+                            defaultLabel={item.name}
                         >
-                            {item.name}
-                        </Nav.Link>
+                            {(label) => (
+                                <Nav.Link
+                                    className={`${pathname == item.href ? 'active' : ''}`}
+                                    href={localizedHref}
+                                >
+                                    {label}
+                                </Nav.Link>
+                            )}
+                        </UiCustomizationTarget>
                     )
                 }
             })}
@@ -153,13 +173,16 @@ function Navbar(): JSX.Element {
                                 className='d-flex gap-3'
                                 onSubmit={handleGlobalSearch}
                             >
-                                <Form.Control
-                                    type='text'
-                                    placeholder='Search'
-                                    className='me-2'
-                                    value={globalSearchText}
-                                    onChange={(event) => setGlobalSearchText(event.target.value)}
-                                />
+                                {(!isHidden(navigationCustomizationId('search')) || isCustomizing) && (
+                                    <Form.Control
+                                        type='text'
+                                        placeholder='Search'
+                                        className='me-2'
+                                        value={globalSearchText}
+                                        onChange={(event) => setGlobalSearchText(event.target.value)}
+                                    />
+                                )}
+                                <UiCustomizationToggle iconOnly={true} />
                                 <ProfileDropdown />
                                 <LocaleSwitcher />
                             </Form>

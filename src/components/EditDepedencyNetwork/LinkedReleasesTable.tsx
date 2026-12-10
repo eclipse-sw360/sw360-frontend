@@ -10,75 +10,98 @@
 
 import { useTranslations } from 'next-intl'
 import { ShowInfoOnHover } from 'next-sw360'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { Table } from 'react-bootstrap'
 import { MainlineState, ReleaseRelationship } from '@/object-types'
 
-const LinkedReleasesTable = ({ children }: { children: React.ReactNode }): JSX.Element => {
+interface Props {
+    children: ReactNode
+    headers?: Partial<Record<string, ReactNode>>
+    visibleColumns?: string[]
+}
+
+const LinkedReleasesTable = ({ children, headers, visibleColumns }: Props): JSX.Element => {
     return (
         <Table>
-            <TableHeader />
+            <TableHeader
+                headers={headers}
+                visibleColumns={visibleColumns}
+            />
             {children}
         </Table>
     )
 }
 
-const TableHeader = () => {
+const TableHeader = ({ headers, visibleColumns }: Omit<Props, 'children'>) => {
     const t = useTranslations('default')
+    const visible = (column: string) => !visibleColumns || visibleColumns.includes(column)
     return (
         <thead>
             <tr>
-                <th className='text-capitalize'>{t('Release name')}</th>
-                <th className='text-capitalize'>{t('Release version')}</th>
-                <th
-                    style={{
-                        width: '5%',
-                    }}
-                >
-                    <div>
-                        <span>{t('Reload Info')}</span> <ShowInfoOnHover text={t('Load default child releases')} />
-                    </div>
-                </th>
-                <th>
-                    <div>
-                        <span className='text-capitalize'>{t('Release Relation')} </span>
-                        <ShowInfoOnHover
-                            text={Object.values(ReleaseRelationship).map((rel) => {
-                                let tag = rel.toString()
-                                if (rel === ReleaseRelationship.REFERRED) {
-                                    tag = 'Related'
-                                }
-                                return (
+                {visible('name') && <th className='text-capitalize'>{headers?.name ?? t('Release name')}</th>}
+                {visible('version') && <th className='text-capitalize'>{headers?.version ?? t('Release version')}</th>}
+                {visible('reload') && (
+                    <th
+                        style={{
+                            width: '5%',
+                        }}
+                    >
+                        <div>
+                            <span>{headers?.reload ?? t('Reload Info')}</span>{' '}
+                            <ShowInfoOnHover text={t('Load default child releases')} />
+                        </div>
+                    </th>
+                )}
+                {visible('releaseRelation') && (
+                    <th>
+                        <div>
+                            <span className='text-capitalize'>
+                                {headers?.releaseRelation ?? t('Release Relation')}{' '}
+                            </span>
+                            <ShowInfoOnHover
+                                text={Object.values(ReleaseRelationship).map((rel) => {
+                                    let tag = rel.toString()
+                                    if (rel === ReleaseRelationship.REFERRED) {
+                                        tag = 'Related'
+                                    }
+                                    return (
+                                        <>
+                                            <b>{t(tag)}</b>: {t(`release_relation_${rel.toLowerCase()}_tooltip`)}
+                                            <br />
+                                        </>
+                                    )
+                                })}
+                            />
+                        </div>
+                    </th>
+                )}
+                {visible('mainlineState') && (
+                    <th>
+                        <div>
+                            <span className='text-capitalize'>
+                                {headers?.mainlineState ?? t('Project Mainline State')}{' '}
+                            </span>
+                            <ShowInfoOnHover
+                                text={Object.values(MainlineState).map((state) => (
                                     <>
-                                        <b>{t(tag)}</b>: {t(`release_relation_${rel.toLowerCase()}_tooltip`)}
+                                        <b>{t(state)}</b>: {t(`mainline_state_${state.toLowerCase()}_tooltip`)}
                                         <br />
                                     </>
-                                )
-                            })}
-                        />
-                    </div>
-                </th>
-                <th>
-                    <div>
-                        <span className='text-capitalize'>{t('Project Mainline State')} </span>
-                        <ShowInfoOnHover
-                            text={Object.values(MainlineState).map((state) => (
-                                <>
-                                    <b>{t(state)}</b>: {t(`mainline_state_${state.toLowerCase()}_tooltip`)}
-                                    <br />
-                                </>
-                            ))}
-                        />
-                    </div>
-                </th>
-                <th>{t('Comments')}</th>
-                <th
-                    style={{
-                        width: '5%',
-                    }}
-                >
-                    {''}
-                </th>
+                                ))}
+                            />
+                        </div>
+                    </th>
+                )}
+                {visible('comment') && <th>{headers?.comment ?? t('Comments')}</th>}
+                {visible('actions') && (
+                    <th
+                        style={{
+                            width: '5%',
+                        }}
+                    >
+                        {headers?.actions ?? ''}
+                    </th>
+                )}
             </tr>
         </thead>
     )

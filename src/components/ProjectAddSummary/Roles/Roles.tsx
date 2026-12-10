@@ -13,10 +13,13 @@ import { useTranslations } from 'next-intl'
 import { SelectCountry, SelectUsersDialog } from 'next-sw360'
 import { type JSX, useState } from 'react'
 import { BsXCircle } from 'react-icons/bs'
-import { ProjectPayload } from '@/object-types'
+import ProjectFieldCustomization from '@/components/sw360/UiCustomization/ProjectFieldCustomization'
+import { useUiCustomization } from '@/contexts'
+import { PROJECT_UI_CUSTOMIZATION_IDS, ProjectPayload } from '@/object-types'
 import DepartmentModal from './DepartmentModal'
 
 interface Props {
+    isNewProject?: boolean
     projectPayload: ProjectPayload
     setProjectPayload: React.Dispatch<React.SetStateAction<ProjectPayload>>
     moderators: {
@@ -78,6 +81,7 @@ interface Props {
 }
 
 export default function Roles({
+    isNewProject = false,
     projectPayload,
     setProjectPayload,
     moderators,
@@ -96,6 +100,12 @@ export default function Roles({
     setSecurityResponsibles,
 }: Props): JSX.Element {
     const t = useTranslations('default')
+    const { isHidden, isReadOnly } = useUiCustomization()
+    const isRestricted = (field: keyof typeof PROJECT_UI_CUSTOMIZATION_IDS.fields) => {
+        if (isNewProject && field === 'businessUnit') return false
+        const id = PROJECT_UI_CUSTOMIZATION_IDS.fields[field]
+        return isHidden(id) || isReadOnly(id)
+    }
 
     const [showDepartmentModal, setShowDepartmentModal] = useState<boolean>(false)
     const [dialogOpenModerators, setDialogOpenModerators] = useState(false)
@@ -257,7 +267,7 @@ export default function Roles({
     return (
         <>
             <DepartmentModal
-                show={showDepartmentModal}
+                show={showDepartmentModal && !isRestricted('businessUnit')}
                 setShow={setShowDepartmentModal}
                 department={projectPayload.businessUnit ?? ''}
                 setDepartment={setDepartmentToPayload}
@@ -267,283 +277,383 @@ export default function Roles({
                 <h6 className='header pb-2 px-2'>{t('Roles')}</h6>
                 <div className='row with-divider py-3'>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.group'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='businessUnit'
+                            defaultLabel={t('Group')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Group')}{' '}
-                            <span
-                                style={{
-                                    color: 'red',
-                                }}
-                            >
-                                *
-                            </span>
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            id='addProjects.group'
-                            aria-label={t('Group')}
-                            placeholder={t('Click to edit')}
-                            readOnly={true}
-                            value={projectPayload.businessUnit ?? ''}
-                            required
-                            onClick={() => setShowDepartmentModal(true)}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearDepartment}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.group'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}{' '}
+                                        <span
+                                            style={{
+                                                color: 'red',
+                                            }}
+                                        >
+                                            *
+                                        </span>
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        id='addProjects.group'
+                                        aria-label={t('Group')}
+                                        placeholder={t('Click to edit')}
+                                        readOnly={true}
+                                        value={projectPayload.businessUnit ?? ''}
+                                        required
+                                        onClick={() => setShowDepartmentModal(true)}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearDepartment}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.projectManager'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='projectResponsible'
+                            defaultLabel={t('Project Manager')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Project Manager')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            placeholder={t('Click to edit')}
-                            id='addProjects.projectManager'
-                            aria-label={t('Project Manager')}
-                            readOnly={true}
-                            name='projectManager'
-                            onClick={() => setDialogOpenProjectManager(true)}
-                            value={resolvedProjectResponsibleValue}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenProjectManager}
-                            setShow={setDialogOpenProjectManager}
-                            setSelectedUsers={setProjectManagerToPayload}
-                            selectedUsers={resolvedProjectResponsible ?? {}}
-                            multiple={false}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearProjectManager}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.projectManager'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        placeholder={t('Click to edit')}
+                                        id='addProjects.projectManager'
+                                        aria-label={t('Project Manager')}
+                                        readOnly={true}
+                                        name='projectManager'
+                                        onClick={() => setDialogOpenProjectManager(true)}
+                                        value={resolvedProjectResponsibleValue}
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenProjectManager && !isRestricted('projectResponsible')}
+                                        setShow={setDialogOpenProjectManager}
+                                        setSelectedUsers={setProjectManagerToPayload}
+                                        selectedUsers={resolvedProjectResponsible ?? {}}
+                                        multiple={false}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearProjectManager}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.projectOwner'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='projectOwner'
+                            defaultLabel={t('Project Owner')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Project Owner')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            placeholder={t('Click to edit')}
-                            id='addProjects.projectOwner'
-                            aria-label={t('Project Owner')}
-                            readOnly={true}
-                            name='projectOwner'
-                            onClick={() => setDialogOpenProjectOwner(true)}
-                            value={safeValues(projectOwner).length === 0 ? '' : safeValues(projectOwner)[0]}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenProjectOwner}
-                            setShow={setDialogOpenProjectOwner}
-                            setSelectedUsers={setProjectOwnerToPayload}
-                            selectedUsers={projectOwner ?? {}}
-                            multiple={false}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearProjectOwner}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
-                    </div>
-                </div>
-                <div className='row with-divider py-3'>
-                    <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.ownerAccountingUnit'
-                            className='form-label fw-medium'
-                        >
-                            {t('Owner Accounting Unit')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control'
-                            aria-label={t('Owner Accounting Unit')}
-                            id='addProjects.ownerAccountingUnit'
-                            placeholder={t('owner_account_unit')}
-                            name='ownerAccountingUnit'
-                            onChange={updateField}
-                            value={projectPayload.ownerAccountingUnit ?? ''}
-                        />
-                    </div>
-                    <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.ownerBillingGroup'
-                            className='form-label fw-medium'
-                        >
-                            {t('Owner Billing Group')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control'
-                            aria-label={t('Owner Billing Group')}
-                            id='addProjects.ownerGroup'
-                            placeholder={t('Enter Owner Billing Group')}
-                            name='ownerGroup'
-                            onChange={updateField}
-                            value={projectPayload.ownerGroup ?? ''}
-                        />
-                    </div>
-                    <div className='col-lg-4'>
-                        <SelectCountry
-                            selectCountry={updateField}
-                            value={projectPayload.ownerCountry ?? ''}
-                        />
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.projectOwner'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        placeholder={t('Click to edit')}
+                                        id='addProjects.projectOwner'
+                                        aria-label={t('Project Owner')}
+                                        readOnly={true}
+                                        name='projectOwner'
+                                        onClick={() => setDialogOpenProjectOwner(true)}
+                                        value={safeValues(projectOwner).length === 0 ? '' : safeValues(projectOwner)[0]}
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenProjectOwner && !isRestricted('projectOwner')}
+                                        setShow={setDialogOpenProjectOwner}
+                                        setSelectedUsers={setProjectOwnerToPayload}
+                                        selectedUsers={projectOwner ?? {}}
+                                        multiple={false}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearProjectOwner}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                 </div>
                 <div className='row with-divider py-3'>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.leadArchitect'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='ownerAccountingUnit'
+                            defaultLabel={t('Owner Accounting Unit')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Lead Architect')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            placeholder={t('Click to edit')}
-                            id='addProjects.leadArchitect'
-                            aria-label={t('Lead Architect')}
-                            readOnly={true}
-                            name='leadArchitect'
-                            onClick={() => setDialogOpenLeadArchitect(true)}
-                            value={safeValues(leadArchitect).length === 0 ? '' : safeValues(leadArchitect)[0]}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenLeadArchitect}
-                            setShow={setDialogOpenLeadArchitect}
-                            setSelectedUsers={setLeadArchitectToPayload}
-                            selectedUsers={leadArchitect ?? {}}
-                            multiple={false}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearLeadArchitect}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.ownerAccountingUnit'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control'
+                                        aria-label={t('Owner Accounting Unit')}
+                                        id='addProjects.ownerAccountingUnit'
+                                        placeholder={t('owner_account_unit')}
+                                        name='ownerAccountingUnit'
+                                        onChange={updateField}
+                                        value={projectPayload.ownerAccountingUnit ?? ''}
+                                    />
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.moderators'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='ownerGroup'
+                            defaultLabel={t('Owner Billing Group')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Moderators')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            id='addProjects.moderators'
-                            aria-label={t('Moderators')}
-                            placeholder={t('Click to edit')}
-                            readOnly={true}
-                            name='moderators'
-                            value={safeValues(moderators).join(', ')}
-                            onClick={() => setDialogOpenModerators(true)}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenModerators}
-                            setShow={setDialogOpenModerators}
-                            setSelectedUsers={setModeratorsToPayload}
-                            selectedUsers={moderators ?? {}}
-                            multiple={true}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearModerators}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.ownerBillingGroup'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control'
+                                        aria-label={t('Owner Billing Group')}
+                                        id='addProjects.ownerGroup'
+                                        placeholder={t('Enter Owner Billing Group')}
+                                        name='ownerGroup'
+                                        onChange={updateField}
+                                        value={projectPayload.ownerGroup ?? ''}
+                                    />
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.contributors'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='ownerCountry'
+                            defaultLabel={t('Owner Country')}
                         >
-                            {t('Contributors')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            id='addProjects.contributors'
-                            aria-label={t('Contributors')}
-                            placeholder={t('Click to edit')}
-                            readOnly={true}
-                            name='contributors'
-                            value={safeValues(contributors).join(', ')}
-                            onClick={() => setDialogOpenContributors(true)}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenContributors}
-                            setShow={setDialogOpenContributors}
-                            setSelectedUsers={setContributorsToPayload}
-                            selectedUsers={contributors ?? {}}
-                            multiple={true}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearContributors}
-                        >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <SelectCountry
+                                    label={label}
+                                    selectCountry={updateField}
+                                    value={projectPayload.ownerCountry ?? ''}
+                                />
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                 </div>
                 <div className='row with-divider py-3'>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.securityResponsibles'
-                            className='form-label fw-medium'
+                        <ProjectFieldCustomization
+                            field='leadArchitect'
+                            defaultLabel={t('Lead Architect')}
+                            isNewProject={isNewProject}
                         >
-                            {t('Security Responsibles')}
-                        </label>
-                        <input
-                            type='text'
-                            className='form-control cursor-pointer'
-                            id='addProjects.securityResponsibles'
-                            aria-label={t('Security Responsibles')}
-                            placeholder={t('Click to edit')}
-                            readOnly={true}
-                            name='securityResponsibles'
-                            value={safeValues(securityResponsibles).join(', ')}
-                            onClick={() => setDialogOpenSecurityResponsibles(true)}
-                        />
-                        <SelectUsersDialog
-                            show={dialogOpenSecurityResponsibles}
-                            setShow={setDialogOpenSecurityResponsibles}
-                            setSelectedUsers={setSecurityResponsiblesToPayload}
-                            selectedUsers={securityResponsibles ?? {}}
-                            multiple={true}
-                        />
-                        <div
-                            className='form-text'
-                            onClick={handleClearSecurityResponsibles}
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.leadArchitect'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        placeholder={t('Click to edit')}
+                                        id='addProjects.leadArchitect'
+                                        aria-label={t('Lead Architect')}
+                                        readOnly={true}
+                                        name='leadArchitect'
+                                        onClick={() => setDialogOpenLeadArchitect(true)}
+                                        value={
+                                            safeValues(leadArchitect).length === 0 ? '' : safeValues(leadArchitect)[0]
+                                        }
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenLeadArchitect && !isRestricted('leadArchitect')}
+                                        setShow={setDialogOpenLeadArchitect}
+                                        setSelectedUsers={setLeadArchitectToPayload}
+                                        selectedUsers={leadArchitect ?? {}}
+                                        multiple={false}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearLeadArchitect}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
+                    </div>
+                    <div className='col-lg-4'>
+                        <ProjectFieldCustomization
+                            field='moderators'
+                            defaultLabel={t('Moderators')}
+                            isNewProject={isNewProject}
                         >
-                            {' '}
-                            <BsXCircle size={20} />
-                        </div>
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.moderators'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        id='addProjects.moderators'
+                                        aria-label={t('Moderators')}
+                                        placeholder={t('Click to edit')}
+                                        readOnly={true}
+                                        name='moderators'
+                                        value={safeValues(moderators).join(', ')}
+                                        onClick={() => setDialogOpenModerators(true)}
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenModerators && !isRestricted('moderators')}
+                                        setShow={setDialogOpenModerators}
+                                        setSelectedUsers={setModeratorsToPayload}
+                                        selectedUsers={moderators ?? {}}
+                                        multiple={true}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearModerators}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
+                    </div>
+                    <div className='col-lg-4'>
+                        <ProjectFieldCustomization
+                            field='contributors'
+                            defaultLabel={t('Contributors')}
+                            isNewProject={isNewProject}
+                        >
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.contributors'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        id='addProjects.contributors'
+                                        aria-label={t('Contributors')}
+                                        placeholder={t('Click to edit')}
+                                        readOnly={true}
+                                        name='contributors'
+                                        value={safeValues(contributors).join(', ')}
+                                        onClick={() => setDialogOpenContributors(true)}
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenContributors && !isRestricted('contributors')}
+                                        setShow={setDialogOpenContributors}
+                                        setSelectedUsers={setContributorsToPayload}
+                                        selectedUsers={contributors ?? {}}
+                                        multiple={true}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearContributors}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
+                    </div>
+                </div>
+                <div className='row with-divider py-3'>
+                    <div className='col-lg-4'>
+                        <ProjectFieldCustomization
+                            field='securityResponsibles'
+                            defaultLabel={t('Security Responsibles')}
+                            isNewProject={isNewProject}
+                        >
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.securityResponsibles'
+                                        className='form-label fw-medium'
+                                    >
+                                        {label}
+                                    </label>
+                                    <input
+                                        type='text'
+                                        className='form-control cursor-pointer'
+                                        id='addProjects.securityResponsibles'
+                                        aria-label={t('Security Responsibles')}
+                                        placeholder={t('Click to edit')}
+                                        readOnly={true}
+                                        name='securityResponsibles'
+                                        value={safeValues(securityResponsibles).join(', ')}
+                                        onClick={() => setDialogOpenSecurityResponsibles(true)}
+                                    />
+                                    <SelectUsersDialog
+                                        show={dialogOpenSecurityResponsibles && !isRestricted('securityResponsibles')}
+                                        setShow={setDialogOpenSecurityResponsibles}
+                                        setSelectedUsers={setSecurityResponsiblesToPayload}
+                                        selectedUsers={securityResponsibles ?? {}}
+                                        multiple={true}
+                                    />
+                                    <div
+                                        className='form-text'
+                                        onClick={handleClearSecurityResponsibles}
+                                    >
+                                        {' '}
+                                        <BsXCircle size={20} />
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                 </div>
             </div>

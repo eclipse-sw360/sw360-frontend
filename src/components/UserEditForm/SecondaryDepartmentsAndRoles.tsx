@@ -12,6 +12,7 @@
 
 import { StatusCodes } from 'http-status-codes'
 
+import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import { type JSX, useCallback, useEffect, useState } from 'react'
 import { BsFillTrashFill } from 'react-icons/bs'
@@ -31,6 +32,7 @@ interface Props {
 
 const SecondaryDepartmentsAndRoles = ({ userPayload, setUserPayload }: Props): JSX.Element => {
     const t = useTranslations('default')
+    const { data: session } = useSession()
     const [secondaryDepartmentsAndRoles, setSecondaryDepartmentsAndRoles] = useState<SecondaryDepartmentAndRole[]>([])
     const [availableDepartments, setAvailableDepartments] = useState<string[]>([])
 
@@ -153,14 +155,20 @@ const SecondaryDepartmentsAndRoles = ({ userPayload, setUserPayload }: Props): J
                             onChange={(e) => onChangeDepartmentAndRole(e, index)}
                         >
                             <option value=''>{t('Select secondary department role')}</option>
-                            {Object.entries(UserGroupType).map(([key, value]) => (
-                                <option
-                                    key={key}
-                                    value={key}
-                                >
-                                    {t(value as never)}
-                                </option>
-                            ))}
+                            {Object.entries(UserGroupType)
+                                .filter(
+                                    ([key]) =>
+                                        key !== UserGroupType.SUPER_ADMIN ||
+                                        session?.user?.userGroup === UserGroupType.SUPER_ADMIN,
+                                )
+                                .map(([key, value]) => (
+                                    <option
+                                        key={key}
+                                        value={key}
+                                    >
+                                        {t(value as never)}
+                                    </option>
+                                ))}
                         </select>
                     </div>
                     <div className='col-sm-1 cursor-pointer pt-2 px-4'>

@@ -11,6 +11,7 @@
 import { useTranslations } from 'next-intl'
 import { AddAdditionalRoles, AddKeyValue } from 'next-sw360'
 import type { JSX } from 'react'
+import ProjectFieldCustomization from '@/components/sw360/UiCustomization/ProjectFieldCustomization'
 import { useConfigValue } from '@/contexts'
 import {
     AddtionalDataType,
@@ -25,6 +26,7 @@ import GeneralInformation from './component/Summary/GeneralInformation'
 import Roles from './Roles/Roles'
 
 interface Props {
+    isNewProject?: boolean
     vendor: Vendor
     externalUrls: InputKeyValue[]
     externalIds: InputKeyValue[]
@@ -100,6 +102,7 @@ interface Props {
 }
 
 export default function Summary({
+    isNewProject = false,
     vendor,
     externalUrls,
     externalIds,
@@ -147,22 +150,31 @@ export default function Summary({
         <>
             <div className='ms-1'>
                 <GeneralInformation
+                    isNewProject={isNewProject}
                     vendor={vendor}
                     setVendor={setVendor}
                     projectPayload={projectPayload}
                     setProjectPayload={setProjectPayload}
                 />
                 <div className='row mb-4'>
-                    <AddKeyValue
-                        header={t('External URLs')}
-                        keyName={'External URL'}
-                        data={externalUrls}
-                        setData={setExternalUrls}
-                        setObject={setExternalUrlsData}
-                        keySuggestions={projectExternUrlSuggestions}
-                    />
+                    <ProjectFieldCustomization
+                        field='externalUrls'
+                        defaultLabel={t('External URLs')}
+                    >
+                        {(label) => (
+                            <AddKeyValue
+                                header={label}
+                                keyName={'External URL'}
+                                data={externalUrls}
+                                setData={setExternalUrls}
+                                setObject={setExternalUrlsData}
+                                keySuggestions={projectExternUrlSuggestions}
+                            />
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <Roles
+                    isNewProject={isNewProject}
                     projectPayload={projectPayload}
                     setProjectPayload={setProjectPayload}
                     moderators={moderators}
@@ -181,31 +193,53 @@ export default function Summary({
                     setLeadArchitect={setLeadArchitect}
                 />
                 <div className='row mb-4'>
-                    <AddAdditionalRoles
-                        documentType={DocumentTypes.PROJECT}
-                        inputList={additionalRoles}
-                        setInputList={setAdditionalRoles}
-                        setDataInputList={setDataAdditionalRoles}
-                    />
+                    <ProjectFieldCustomization
+                        field='roles'
+                        defaultLabel={t('Additional Roles')}
+                    >
+                        {(label) => (
+                            <AddAdditionalRoles
+                                header={label}
+                                documentType={DocumentTypes.PROJECT}
+                                inputList={additionalRoles}
+                                setInputList={setAdditionalRoles}
+                                setDataInputList={setDataAdditionalRoles}
+                            />
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row mb-4'>
-                    <AddKeyValue
-                        header={t('External Ids')}
-                        keyName={'External Id'}
-                        data={externalIds}
-                        setData={setExternalIds}
-                        setObject={setExternalIdsData}
-                        keySuggestions={projectExternIdSuggestions}
-                    />
+                    <ProjectFieldCustomization
+                        field='externalIds'
+                        defaultLabel={t('External Ids')}
+                    >
+                        {(label) => (
+                            <AddKeyValue
+                                header={label}
+                                keyName={'External Id'}
+                                data={externalIds}
+                                setData={setExternalIds}
+                                setObject={setExternalIdsData}
+                                keySuggestions={projectExternIdSuggestions}
+                            />
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row mb-4'>
-                    <AddKeyValue
-                        header={t('Additional Data')}
-                        keyName={'Additional Data'}
-                        data={additionalData}
-                        setData={setAdditionalData}
-                        setObject={setAdditionalDataObject}
-                    />
+                    <ProjectFieldCustomization
+                        field='additionalData'
+                        defaultLabel={t('Additional Data')}
+                    >
+                        {(label) => (
+                            <AddKeyValue
+                                header={label}
+                                keyName={'Additional Data'}
+                                data={additionalData}
+                                setData={setAdditionalData}
+                                setObject={setAdditionalDataObject}
+                            />
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
             </div>
         </>

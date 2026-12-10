@@ -13,6 +13,7 @@ import { StatusCodes } from 'http-status-codes'
 
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import ProjectFieldCustomization from '@/components/sw360/UiCustomization/ProjectFieldCustomization'
 import { ProjectPayload } from '@/object-types'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
@@ -55,33 +56,40 @@ export default function LicenseInfoHeader({ projectPayload, setProjectPayload }:
 
     return (
         <>
-            <div className='row mb-4'>
-                <h6 className='header pb-2 px-2'>{t('License Info Header')}</h6>
-                <div className='row d-flex justify-content-end'>
-                    <div className='col-lg-3 d-flex justify-content-end'>
-                        <button
-                            className='btn btn-light mb-2'
-                            type='button'
-                            onClick={getDefaultLicenseInfoHeader}
-                        >
-                            {t('Set to default text')}
-                        </button>
+            <ProjectFieldCustomization
+                field='licenseInfoHeaderText'
+                defaultLabel={t('License Info Header')}
+            >
+                {(label) => (
+                    <div className='row mb-4'>
+                        <h6 className='header pb-2 px-2'>{label}</h6>
+                        <div className='row d-flex justify-content-end'>
+                            <div className='col-lg-3 d-flex justify-content-end'>
+                                <button
+                                    className='btn btn-light mb-2'
+                                    type='button'
+                                    onClick={getDefaultLicenseInfoHeader}
+                                >
+                                    {t('Set to default text')}
+                                </button>
+                            </div>
+                        </div>
+                        <div className='mb-2 row'>
+                            <textarea
+                                className='form-control'
+                                id='addProjects.licenseInfoHeader'
+                                aria-label='License Info Header'
+                                style={{
+                                    height: '500px',
+                                }}
+                                name='licenseInfoHeaderText'
+                                value={projectPayload.licenseInfoHeaderText}
+                                onChange={updateInputField}
+                            ></textarea>
+                        </div>
                     </div>
-                </div>
-                <div className='mb-2 row'>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.licenseInfoHeader'
-                        aria-label='License Info Header'
-                        style={{
-                            height: '500px',
-                        }}
-                        name='licenseInfoHeaderText'
-                        value={projectPayload.licenseInfoHeaderText}
-                        onChange={updateInputField}
-                    ></textarea>
-                </div>
-            </div>
+                )}
+            </ProjectFieldCustomization>
         </>
     )
 }
