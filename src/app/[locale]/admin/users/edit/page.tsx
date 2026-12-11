@@ -23,6 +23,7 @@ import MessageService from '@/services/message.service'
 import { CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
+import { buildUserByIdEndpoint, buildUserEndpoint } from '@/utils/userUrl.utils'
 import ToggleUserActiveModal from './components/ToggleUserActiveModal'
 
 const AdminEditUserPage = (): JSX.Element => {
@@ -52,7 +53,7 @@ const AdminEditUserPage = (): JSX.Element => {
 
         void (async () => {
             try {
-                const queryUrl = `users/byid/${userId}`
+                const queryUrl = buildUserByIdEndpoint(userId)
                 const response = await ApiUtils.GET(queryUrl)
                 if (response.status === StatusCodes.UNAUTHORIZED) {
                     return dispatchSessionExpiredEvent()
@@ -91,7 +92,7 @@ const AdminEditUserPage = (): JSX.Element => {
             if (CommonUtils.isNullEmptyOrUndefinedString(userPayload.password)) {
                 delete userPayload.password
             }
-            const response = await ApiUtils.PATCH(`users/${userId}`, userPayload)
+            const response = await ApiUtils.PATCH(buildUserEndpoint(userId), userPayload)
             if (response.status === StatusCodes.OK) {
                 MessageService.success(t('Your request completed successfully'))
                 router.push(`/admin/users/details?id=${encodeURIComponent(userId)}`)
