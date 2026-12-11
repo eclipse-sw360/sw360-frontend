@@ -10,6 +10,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import authOptions from '../auth/[...nextauth]/authOptions'
+import { createSanitizedAuthErrorBody } from '../auth/[...nextauth]/authUser.utils'
 
 export async function GET(): Promise<NextResponse> {
     try {
@@ -32,15 +33,9 @@ export async function GET(): Promise<NextResponse> {
             session,
         })
     } catch (error) {
-        return NextResponse.json(
-            {
-                status: 'error',
-                message:
-                    'Internal authentication error' + (error && error instanceof Error ? ': ' + error.message : ''),
-            },
-            {
-                status: 500,
-            },
-        )
+        console.error('Failed to resolve session:', error)
+        return NextResponse.json(createSanitizedAuthErrorBody(), {
+            status: 500,
+        })
     }
 }
