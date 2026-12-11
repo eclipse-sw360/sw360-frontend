@@ -47,6 +47,7 @@ import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { sidebarTabLinkProps } from '@/utils/sidebarTab.utils'
+import { buildUserEndpoint } from '@/utils/userUrl.utils'
 import DeleteProjectDialog from '../../../components/DeleteProjectDialog'
 import Obligations from '../../../components/Obligations/Obligations'
 
@@ -188,10 +189,10 @@ function EditProject({
     }
 
     const fetchUserData = useCallback(async (email: string | undefined | null) => {
-        if (!email) {
+        if (!email || email.trim().length === 0) {
             return undefined
         }
-        const url = `users/${email}`
+        const url = buildUserEndpoint(email)
         const response = await ApiUtils.GET(url)
         if (response.status === StatusCodes.OK) {
             return (await response.json()) as User
