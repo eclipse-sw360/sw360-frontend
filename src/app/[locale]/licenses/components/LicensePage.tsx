@@ -32,6 +32,7 @@ import DownloadService from '@/services/download.service'
 import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseDetailHref } from '@/utils/licenseUrl.utils'
 
 function LicensePage(): ReactNode {
     const params = useSearchParams()
@@ -82,7 +83,7 @@ function LicensePage(): ReactNode {
                     }
                     return (
                         <Link
-                            href={`/licenses/detail?id=${encodeURIComponent(licenseId)}`}
+                            href={buildLicenseDetailHref(licenseId)}
                             className='link'
                         >
                             {shortName || licenseId || '--'}
