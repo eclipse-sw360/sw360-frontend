@@ -22,6 +22,7 @@ import { BsCheck2Circle } from 'react-icons/bs'
 import { LicenseDetail } from '@/object-types'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseDetailHref, buildLicenseEndpoint } from '@/utils/licenseUrl.utils'
 
 interface Props {
     license: LicenseDetail
@@ -40,11 +41,17 @@ const Detail = ({ license, setLicense }: Props): ReactNode => {
     }
 
     const updateExternalLicenseLink = async () => {
-        const response = await ApiUtils.PATCH(`licenses/${license.shortName}`, license)
+        const licenseId = license.shortName
+        if (!licenseId || licenseId.trim().length === 0) {
+            MessageService.error(t('Update external link failed'))
+            return
+        }
+        const response = await ApiUtils.PATCH(buildLicenseEndpoint(licenseId), license)
         if (response.status === StatusCodes.OK) {
             const data = (await response.json()) as LicenseDetail
+            const targetId = data.shortName && data.shortName.trim().length > 0 ? data.shortName : licenseId
             MessageService.success(t('Update external link success'))
-            router.push('/licenses/detail/' + data.shortName)
+            router.push(buildLicenseDetailHref(targetId))
         } else {
             MessageService.error(t('Update external link failed'))
         }
