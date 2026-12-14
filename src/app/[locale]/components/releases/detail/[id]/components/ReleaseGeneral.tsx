@@ -18,6 +18,7 @@ import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsClipboard, BsExclamationTriangle, BsInfoCircle } from 'react-icons/bs'
 import AdditionalData from '@/components/AdditionalData/AdditionalData'
 import ExternalIds from '@/components/ExternalIds/ExternalIds'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { LicenseDetail, ReleaseDetail, SrcFileList, User } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
@@ -330,7 +331,9 @@ const ReleaseGeneral = ({ release, releaseId, fileList }: Props): ReactNode => {
                         <td>{t('Source Code Download URL')}:</td>
                         <td>
                             {!CommonUtils.isNullEmptyOrUndefinedString(release.sourceCodeDownloadurl) && (
-                                <a href={release.sourceCodeDownloadurl}>{release.sourceCodeDownloadurl}</a>
+                                <SafeExternalLink href={release.sourceCodeDownloadurl}>
+                                    {release.sourceCodeDownloadurl}
+                                </SafeExternalLink>
                             )}
                         </td>
                     </tr>
@@ -338,7 +341,9 @@ const ReleaseGeneral = ({ release, releaseId, fileList }: Props): ReactNode => {
                         <td>{t('Binary Download URL')}:</td>
                         <td>
                             {!CommonUtils.isNullEmptyOrUndefinedString(release.binaryDownloadurl) && (
-                                <a href={release.binaryDownloadurl}>{release.binaryDownloadurl}</a>
+                                <SafeExternalLink href={release.binaryDownloadurl}>
+                                    {release.binaryDownloadurl}
+                                </SafeExternalLink>
                             )}
                         </td>
                     </tr>

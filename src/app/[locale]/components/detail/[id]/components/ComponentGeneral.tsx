@@ -17,6 +17,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsClipboard } from 'react-icons/bs'
 import AdditionalData from '@/components/AdditionalData/AdditionalData'
 import ExternalIds from '@/components/ExternalIds/ExternalIds'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { Component } from '@/object-types'
 import CommonUtils from '@/utils/common.utils'
 
@@ -152,12 +153,12 @@ const ComponentGeneral = ({ component, componentId }: Props): ReactNode => {
                     <td>{t('Homepage')}:</td>
                     <td>
                         {!CommonUtils.isNullEmptyOrUndefinedString(component.homepage) && (
-                            <Link
+                            <SafeExternalLink
                                 className='text-link'
                                 href={component.homepage}
                             >
                                 {component.homepage}
-                            </Link>
+                            </SafeExternalLink>
                         )}
                     </td>
                 </tr>
@@ -165,14 +166,14 @@ const ComponentGeneral = ({ component, componentId }: Props): ReactNode => {
                     <td>{`${t('VCS')} / ${t('Repository URL')}`}:</td>
                     <td>
                         {!CommonUtils.isNullEmptyOrUndefinedString(component.vcs) && (
-                            <Link
+                            <SafeExternalLink
                                 className='text-link'
                                 href={component.vcs}
                                 target='_blank'
                                 rel='noopener noreferrer'
                             >
                                 {component.vcs}
-                            </Link>
+                            </SafeExternalLink>
                         )}
                     </td>
                 </tr>
@@ -181,12 +182,12 @@ const ComponentGeneral = ({ component, componentId }: Props): ReactNode => {
                     <td>{t('Blog')}:</td>
                     <td>
                         {!CommonUtils.isNullEmptyOrUndefinedString(component.blog) && (
-                            <Link
+                            <SafeExternalLink
                                 className='text-link'
                                 href={component.blog}
                             >
                                 {component.blog}
-                            </Link>
+                            </SafeExternalLink>
                         )}
                     </td>
                 </tr>
@@ -194,12 +195,12 @@ const ComponentGeneral = ({ component, componentId }: Props): ReactNode => {
                     <td>{t('Wiki')}:</td>
                     <td>
                         {!CommonUtils.isNullEmptyOrUndefinedString(component.wiki) && (
-                            <Link
+                            <SafeExternalLink
                                 className='text-link'
                                 href={component.wiki}
                             >
                                 {component.wiki}
-                            </Link>
+                            </SafeExternalLink>
                         )}
                     </td>
                 </tr>
@@ -207,12 +208,13 @@ const ComponentGeneral = ({ component, componentId }: Props): ReactNode => {
                     <td>{t('Mailing list')}:</td>
                     <td>
                         {!CommonUtils.isNullEmptyOrUndefinedString(component.mailinglist) && (
-                            <Link
+                            <SafeExternalLink
                                 className='text-link'
                                 href={component.mailinglist}
+                                allowMailto
                             >
                                 {component.mailinglist}
-                            </Link>
+                            </SafeExternalLink>
                         )}
                     </td>
                 </tr>

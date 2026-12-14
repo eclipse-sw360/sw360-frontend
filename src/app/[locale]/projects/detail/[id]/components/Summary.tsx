@@ -16,6 +16,7 @@ import { type JSX, useState } from 'react'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsClipboard } from 'react-icons/bs'
 import ResoucesUsing from '@/components/ResourcesUsing/ResourcesUsing'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { DocumentTypes, SummaryDataType } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
@@ -167,13 +168,13 @@ export default function Summary({ summaryData }: { summaryData: SummaryDataType 
                             {Object.entries(summaryData.externalUrls ?? {}).map(([name, value]) => (
                                 <li key={name}>
                                     <span className='fw-bold'>{name}</span>{' '}
-                                    <Link
+                                    <SafeExternalLink
                                         className='text-link'
                                         href={value}
                                         target='_blank'
                                     >
                                         {value}
-                                    </Link>
+                                    </SafeExternalLink>
                                 </li>
                             ))}
                         </td>
