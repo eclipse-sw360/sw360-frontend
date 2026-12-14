@@ -49,7 +49,13 @@ export class AsyncStorageUtils {
         const value: string | null = localStorage.getItem(key)
         if (value == null) return null
 
-        return JSON.parse(value) as T
+        try {
+            return JSON.parse(value) as T
+        } catch (error) {
+            console.error(error)
+            localStorage.removeItem(key)
+            return null
+        }
     }
 
     /**
