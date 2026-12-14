@@ -21,6 +21,7 @@ import { User } from '@/object-types'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import CommonUtils from '@/utils/common.utils'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
+import { buildUserByIdEndpoint } from '@/utils/userUrl.utils'
 
 const UserDetailPage = (): JSX.Element => {
     const searchParams = useSearchParams()
@@ -35,7 +36,7 @@ const UserDetailPage = (): JSX.Element => {
         }
 
         ;(async () => {
-            const response = await ApiUtils.GET(`users/byid/${userId}`)
+            const response = await ApiUtils.GET(buildUserByIdEndpoint(userId))
             if (response.status === StatusCodes.UNAUTHORIZED) {
                 return dispatchSessionExpiredEvent()
             } else if (response.status !== StatusCodes.OK) {

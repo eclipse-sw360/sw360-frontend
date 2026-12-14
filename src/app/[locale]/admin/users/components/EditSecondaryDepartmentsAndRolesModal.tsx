@@ -22,6 +22,7 @@ import { User, UserPayload } from '@/object-types'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
+import { buildUserByIdEndpoint, buildUserEndpoint } from '@/utils/userUrl.utils'
 
 interface Props {
     show: boolean
@@ -39,9 +40,9 @@ function EditSecondaryDepartmentAndRolesModal({ show, setShow, editingUserId }: 
     const [isUpdateSuccess, setIsUpdateSuccess] = useState<boolean>(false)
 
     useEffect(() => {
-        if (show === false) return
+        if (show === false || editingUserId.trim().length === 0) return
         void (async () => {
-            const response = await ApiUtils.GET(`users/byid/${editingUserId}`)
+            const response = await ApiUtils.GET(buildUserByIdEndpoint(editingUserId))
             if (response.status === StatusCodes.UNAUTHORIZED) {
                 MessageService.error(t('Session has expired'))
                 return
@@ -65,7 +66,7 @@ function EditSecondaryDepartmentAndRolesModal({ show, setShow, editingUserId }: 
     const handleUpdateUser = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         try {
-            const response = await ApiUtils.PATCH(`users/${editingUserId}`, updateUserPayload)
+            const response = await ApiUtils.PATCH(buildUserEndpoint(editingUserId), updateUserPayload)
 
             if (response.status === StatusCodes.OK) {
                 setShowSuccess(true)
