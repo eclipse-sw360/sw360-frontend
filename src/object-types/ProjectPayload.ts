@@ -39,6 +39,7 @@ interface ProjectPayload {
     }
     clearingState?: string
     businessUnit?: string
+    baBl?: string
     preevaluationDeadline?: string
     clearingSummary?: string
     clearingTeam?: string

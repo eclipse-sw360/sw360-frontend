@@ -73,7 +73,7 @@ export async function createProjectViaApi(
             Authorization: token,
             'Content-Type': 'application/json',
         },
-        data: projectData,
+        data: { baBl: config.projectBaBl, ...projectData },
     })
 
     expect(response.status()).toBe(201)

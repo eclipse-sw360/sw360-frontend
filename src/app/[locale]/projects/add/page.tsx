@@ -72,6 +72,7 @@ function AddProjects(): JSX.Element {
         contributors: [],
         clearingState: 'OPEN',
         businessUnit: '',
+        baBl: '',
         preevaluationDeadline: '',
         clearingSummary: '',
         clearingTeam: '',
@@ -134,7 +135,10 @@ function AddProjects(): JSX.Element {
                 const msg = body?.message ?? t('SW360 project already exists')
                 MessageService.error(`${msg}`)
             } else {
-                MessageService.error(t('There are some errors while creating project'))
+                const body: {
+                    message?: string
+                } = await response.json()
+                MessageService.error(body.message ?? t('There are some errors while creating project'))
             }
         } catch (err: unknown) {
             const res = (err as Response) ?? {}
@@ -150,7 +154,7 @@ function AddProjects(): JSX.Element {
                 return
             }
 
-            MessageService.error(t('There are some errors while creating project'))
+            ApiUtils.reportError(err)
         }
     }
 
@@ -168,6 +172,7 @@ function AddProjects(): JSX.Element {
                     method='post'
                     onSubmit={(event) => {
                         event.preventDefault()
+                        void createProject()
                     }}
                 >
                     <Tab.Container defaultActiveKey='summary'>
@@ -179,18 +184,21 @@ function AddProjects(): JSX.Element {
                                 <ListGroup>
                                     <ListGroup.Item
                                         action
+                                        type='button'
                                         eventKey='summary'
                                     >
                                         <div className='my-2'>{t('Summary')}</div>
                                     </ListGroup.Item>
                                     <ListGroup.Item
                                         action
+                                        type='button'
                                         eventKey='administration'
                                     >
                                         <div className='my-2'>{t('Administration')}</div>
                                     </ListGroup.Item>
                                     <ListGroup.Item
                                         action
+                                        type='button'
                                         eventKey='linkedProjects'
                                     >
                                         <div className='my-2'>{t('Linked Releases and Projects')}</div>
@@ -198,6 +206,7 @@ function AddProjects(): JSX.Element {
                                     {isPackageFeatureEnabled && (
                                         <ListGroup.Item
                                             action
+                                            type='button'
                                             eventKey='linkedPackages'
                                         >
                                             <div className='my-2'>{t('Linked Packages')}</div>
@@ -213,7 +222,6 @@ function AddProjects(): JSX.Element {
                                                 variant='primary'
                                                 type='submit'
                                                 className='me-2 col-auto'
-                                                onClick={() => void createProject()}
                                             >
                                                 {t('Create Project')}
                                             </Button>

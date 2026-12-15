@@ -39,6 +39,7 @@ export interface Project {
         [k: string]: string
     }
     businessUnit?: string
+    baBl?: string
     clearingState?: string
     clearingSummary?: string
     clearingRequestId?: string

@@ -16,11 +16,14 @@ import { type JSX, useState } from 'react'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsClipboard } from 'react-icons/bs'
 import ResoucesUsing from '@/components/ResourcesUsing/ResourcesUsing'
-import { DocumentTypes, SummaryDataType } from '@/object-types'
+import { useConfigValue } from '@/contexts'
+import { DocumentTypes, SummaryDataType, UIConfigKeys } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
 export default function Summary({ summaryData }: { summaryData: SummaryDataType }): JSX.Element {
     const t = useTranslations('default')
+    const baBlOptions = useConfigValue(UIConfigKeys.UI_PROJECT_BA_BL)
+    const baBlEnabled = Array.isArray(baBlOptions) && baBlOptions.length > 0
     const [toggleGeneralInformation, setToggleGeneralInformation] = useState(false)
     const [toggleRoles, setToggleRoles] = useState(false)
     const [toggleVendor, setToggleVendor] = useState(false)
@@ -129,6 +132,12 @@ export default function Summary({ summaryData }: { summaryData: SummaryDataType 
                             </Link>
                         </td>
                     </tr>
+                    {(baBlEnabled || summaryData.baBl) && (
+                        <tr>
+                            <td>{t('BA BL')}:</td>
+                            <td>{summaryData.baBl ?? ''}</td>
+                        </tr>
+                    )}
                     <tr>
                         <td>{t('Project Type')}:</td>
                         <td>{CommonUtils.Capitalize(summaryData.projectType) ?? ''}</td>
