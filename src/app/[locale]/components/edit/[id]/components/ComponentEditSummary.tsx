@@ -13,11 +13,15 @@
 
 import { useTranslations } from 'next-intl'
 import { AddAdditionalRoles, AddKeyValue } from 'next-sw360'
-import { Dispatch, ReactNode, SetStateAction } from 'react'
+import { Dispatch, ReactNode, SetStateAction, useState } from 'react'
+import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap'
+import { BsInfoCircle } from 'react-icons/bs'
 import GeneralInfoComponent from '@/components/GeneralInfoComponent/GeneralInfoComponent'
 import RolesInformation from '@/components/RolesInformation/RolesInformation'
+import FlagSwitch from '@/components/sw360/FlagSwitch'
+import SearchComponentsModal from '@/components/sw360/SearchComponentsModal'
 import { useConfigValue } from '@/contexts'
-import { ComponentPayload, DocumentTypes, InputKeyValue, UIConfigKeys, Vendor } from '@/object-types'
+import { Component, ComponentPayload, DocumentTypes, InputKeyValue, UIConfigKeys, Vendor } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
 interface Props {
@@ -33,6 +37,12 @@ interface Props {
     setComponentOwner: Dispatch<SetStateAction<Record<string, string>>>
     moderators: Record<string, string>
     setModerators: Dispatch<SetStateAction<Record<string, string>>>
+    componentId: string
+    canEditDeprecation: boolean
+    showSuccessorError: boolean
+    savedSuccessor: Component | null
+    failedSuccessorId: string | null
+    onDeprecationChange: (deprecated: boolean) => void
 }
 
 export default function ComponentEditSummary({
@@ -48,8 +58,18 @@ export default function ComponentEditSummary({
     setComponentOwner,
     moderators,
     setModerators,
+    componentId,
+    canEditDeprecation,
+    showSuccessorError,
+    savedSuccessor,
+    failedSuccessorId,
+    onDeprecationChange,
 }: Props): ReactNode {
     const t = useTranslations('default')
+    const [showSuccessorModal, setShowSuccessorModal] = useState(false)
+    const [selectedSuccessor, setSelectedSuccessor] = useState<Component | null>(null)
+    const successorComponent =
+        selectedSuccessor?.id === componentPayload.successorComponentId ? selectedSuccessor : savedSuccessor
 
     // Configs from backend
     const componentExternalIdSuggestions =
@@ -90,6 +110,70 @@ export default function ComponentEditSummary({
                             setVendor={setVendor}
                             componentPayload={componentPayload}
                             setComponentPayload={setComponentPayload}
+                        />
+                        <div className='mb-3 ms-1 d-flex align-items-center gap-2'>
+                            <FlagSwitch
+                                id='component-deprecated'
+                                label={t('Deprecated')}
+                                checked={componentPayload.deprecated ?? false}
+                                disabled={!canEditDeprecation}
+                                onChange={onDeprecationChange}
+                            />
+                            <OverlayTrigger
+                                placement='top'
+                                overlay={<Tooltip id='deprecated-info-tooltip'>{t('Deprecation information')}</Tooltip>}
+                            >
+                                <button
+                                    type='button'
+                                    className='btn btn-link p-0 text-body'
+                                    aria-label={t('Deprecation information')}
+                                >
+                                    <BsInfoCircle size={15} />
+                                </button>
+                            </OverlayTrigger>
+                        </div>
+                        {componentPayload.deprecated && (
+                            <div className='row mb-4 ms-1'>
+                                <span className='me-2'>
+                                    {t('Successor Component')}:{' '}
+                                    {!componentPayload.successorComponentId
+                                        ? t('None')
+                                        : successorComponent?.id === componentPayload.successorComponentId
+                                          ? successorComponent.name
+                                          : failedSuccessorId === componentPayload.successorComponentId
+                                            ? t('Error')
+                                            : t('Loading')}
+                                </span>
+                                <Button
+                                    type='button'
+                                    variant='outline-secondary'
+                                    className='col-auto'
+                                    disabled={!canEditDeprecation}
+                                    onClick={() => setShowSuccessorModal(true)}
+                                >
+                                    {t('Select Successor Component')}
+                                </Button>
+                                {showSuccessorError && !componentPayload.successorComponentId?.trim() && (
+                                    <div
+                                        className='text-danger mt-2'
+                                        role='alert'
+                                    >
+                                        {t('Successor component is required')}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        <SearchComponentsModal
+                            show={showSuccessorModal}
+                            onHide={() => setShowSuccessorModal(false)}
+                            excludeComponentId={componentId}
+                            onSelect={(component) => {
+                                setSelectedSuccessor(component)
+                                setComponentPayload({
+                                    ...componentPayload,
+                                    successorComponentId: component.id,
+                                })
+                            }}
                         />
                         <RolesInformation
                             componentOwner={componentOwner}

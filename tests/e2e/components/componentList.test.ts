@@ -96,3 +96,89 @@ test.describe('Components List Page', () => {
         }
     })
 })
+
+test.describe('Component deprecation display', () => {
+    test.use({ storageState: 'tests/.auth/clearingAdmin.json' })
+
+    test('components list highlights only deprecated components', async ({ page }) => {
+        let requestedDeprecation = false
+        await page.route('**/resource/api/**', async (route) => {
+            const url = new URL(route.request().url())
+            if (url.pathname.endsWith('/components')) {
+                requestedDeprecation = url.searchParams.get('fields')?.split(',').includes('deprecated') ?? false
+                await route.fulfill({
+                    json: {
+                        page: { size: 3, totalElements: 3, totalPages: 1, number: 0 },
+                        _embedded: {
+                            'sw360:components': [
+                                { id: 'old', name: 'Old component', componentType: 'OSS', deprecated: true },
+                                { id: 'current', name: 'Current component', componentType: 'OSS', deprecated: false },
+                                { id: 'legacy', name: 'Legacy component', componentType: 'OSS' },
+                            ],
+                        },
+                    },
+                })
+            } else {
+                await route.fulfill({ json: { _embedded: {} } })
+            }
+        })
+
+        await page.goto('/en/components')
+        const oldRow = page.getByRole('row').filter({ hasText: 'Old component' })
+        const currentRow = page.getByRole('row').filter({ hasText: 'Current component' })
+        const legacyRow = page.getByRole('row').filter({ hasText: 'Legacy component' })
+        await expect(oldRow).toHaveClass(/deprecated-row/)
+        await expect(oldRow.getByRole('cell').first()).toHaveCSS('background-color', 'rgb(255, 243, 205)')
+        await expect(oldRow).toContainText('Deprecated')
+        await expect(oldRow.getByRole('link', { name: 'Old component' })).toHaveAttribute('href', '/components/detail/old')
+        await expect(currentRow).not.toHaveClass(/deprecated-row/)
+        await expect(currentRow).not.toContainText('Deprecated')
+        await expect(legacyRow).not.toHaveClass(/deprecated-row/)
+        await expect(legacyRow).not.toContainText('Deprecated')
+        expect(requestedDeprecation).toBe(true)
+    })
+
+    test('release overview highlights releases only when their component is deprecated', async ({ page }) => {
+        await page.route('**/resource/api/**', async (route) => {
+            const path = new URL(route.request().url()).pathname
+            if (path.endsWith('/components/old') || path.endsWith('/components/current')) {
+                const deprecated = path.endsWith('/old')
+                await route.fulfill({
+                    json: {
+                        id: deprecated ? 'old' : 'current',
+                        name: deprecated ? 'Old component' : 'Current component',
+                        componentType: 'OSS',
+                        deprecated,
+                        _embedded: {},
+                    },
+                })
+            } else if (path.endsWith('/releases')) {
+                await route.fulfill({
+                    json: {
+                        page: { size: 1, totalElements: 1, totalPages: 1, number: 0 },
+                        _embedded: { 'sw360:releaseLinks': [{ id: 'release-1', name: 'Release name', version: '1.0' }] },
+                    },
+                })
+            } else {
+                await route.fulfill({ json: { _embedded: {} } })
+            }
+        })
+
+        await page.goto('/en/components/detail/old')
+        await page.getByRole('tab', { name: 'Release Overview' }).click()
+        let releaseRow = page.getByRole('row').filter({ hasText: 'Release name' })
+        await expect(releaseRow).toHaveClass(/deprecated-row/)
+        await expect(releaseRow.getByRole('cell').first()).toHaveCSS('background-color', 'rgb(255, 243, 205)')
+        await expect(releaseRow).toContainText('Deprecated')
+        await expect(releaseRow.getByRole('link', { name: '1.0' })).toHaveAttribute(
+            'href',
+            '/components/releases/detail/release-1',
+        )
+
+        await page.goto('/en/components/detail/current')
+        await page.getByRole('tab', { name: 'Release Overview' }).click()
+        releaseRow = page.getByRole('row').filter({ hasText: 'Release name' })
+        await expect(releaseRow).not.toHaveClass(/deprecated-row/)
+        await expect(releaseRow).not.toContainText('Deprecated')
+    })
+})

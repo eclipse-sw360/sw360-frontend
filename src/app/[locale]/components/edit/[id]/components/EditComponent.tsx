@@ -12,12 +12,14 @@
 'use client'
 
 import { StatusCodes } from 'http-status-codes'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { useTranslations } from 'next-intl'
 import { PageButtonHeader } from 'next-sw360'
 import { ReactNode, useEffect, useState } from 'react'
-import { Col, ListGroup, Row, Spinner, Tab } from 'react-bootstrap'
+import { Alert, Button, Col, ListGroup, Modal, Row, Spinner, Tab } from 'react-bootstrap'
+import { BsExclamationTriangle } from 'react-icons/bs'
 import EditAttachments from '@/components/Attachments/EditAttachments'
 import CreateMRCommentDialog from '@/components/CreateMRCommentDialog/CreateMRCommentDialog'
 import { useDocumentTitle } from '@/hooks'
@@ -28,11 +30,13 @@ import {
     ComponentPayload,
     ErrorDetails,
     InputKeyValue,
+    UserGroupType,
     Vendor,
 } from '@/object-types'
 import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { getAuthenticatedUserIdentity } from '@/utils/api/authenticatedUser.util'
 import DeleteComponentDialog from '../../../components/DeleteComponentDialog'
 import ComponentEditSummary from './ComponentEditSummary'
 import Releases from './Releases'
@@ -47,6 +51,13 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
     const router = useRouter()
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
     const [showCommentModal, setShowCommentModal] = useState<boolean>(false)
+    const [showDisableConfirmation, setShowDisableConfirmation] = useState(false)
+    const [savedDeprecated, setSavedDeprecated] = useState(false)
+    const [savedSuccessorId, setSavedSuccessorId] = useState<string | null>(null)
+    const [savedSuccessor, setSavedSuccessor] = useState<Component | null>(null)
+    const [failedSuccessorId, setFailedSuccessorId] = useState<string | null>(null)
+    const [showSuccessorError, setShowSuccessorError] = useState(false)
+    const [deprecationEnabled, setDeprecationEnabled] = useState(false)
     const [componentPayload, setComponentPayload] = useState<ComponentPayload>({
         name: '',
         createBy: '',
@@ -80,6 +91,20 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
     const [componentOwner, setComponentOwner] = useState<Record<string, string>>({})
     const [moderators, setModerators] = useState<Record<string, string>>({})
     const [loadingComponent, setLoadingComponent] = useState<boolean>(true)
+    const [userIdentity, setUserIdentity] = useState<Awaited<ReturnType<typeof getAuthenticatedUserIdentity>> | null>(
+        null,
+    )
+    const canEditDeprecation = userIdentity?.userGroup === UserGroupType.CLEARING_ADMIN
+
+    useEffect(() => {
+        void (async () => {
+            try {
+                setUserIdentity(await getAuthenticatedUserIdentity())
+            } catch (error) {
+                ApiUtils.reportError(error)
+            }
+        })()
+    }, [])
 
     useDocumentTitle(componentPayload?.name ? CommonUtils.formatDocumentTitle(componentPayload.name) : undefined)
 
@@ -166,8 +191,12 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
                     wiki: component.wiki,
                     blog: component.blog,
                     attachments: component._embedded?.['sw360:attachments'] ?? [],
+                    deprecated: component.deprecated ?? false,
+                    successorComponentId: component.successorComponentId ?? null,
                 }
                 setComponentPayload(componentPayloadData)
+                setSavedDeprecated(component.deprecated ?? false)
+                setSavedSuccessorId(component.successorComponentId ?? null)
             } catch (error) {
                 ApiUtils.reportError(error)
             } finally {
@@ -179,6 +208,38 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
     }, [
         params,
         componentId,
+    ])
+
+    useEffect(() => {
+        if (!savedSuccessorId) {
+            setSavedSuccessor(null)
+            setFailedSuccessorId(null)
+            return
+        }
+
+        const controller = new AbortController()
+        setFailedSuccessorId(null)
+        void (async () => {
+            try {
+                const response = await ApiUtils.GET(`components/${savedSuccessorId}`, controller.signal)
+                if (response.status !== StatusCodes.OK) {
+                    const error = (await response.json()) as ErrorDetails
+                    throw new ApiError(error.message, {
+                        status: response.status,
+                    })
+                }
+                setSavedSuccessor((await response.json()) as Component)
+            } catch (error) {
+                if (!controller.signal.aborted) {
+                    setFailedSuccessorId(savedSuccessorId)
+                    ApiUtils.reportError(error)
+                }
+            }
+        })()
+
+        return () => controller.abort()
+    }, [
+        savedSuccessorId,
     ])
 
     const updateComponent = async (payload?: ComponentPayload) => {
@@ -228,6 +289,16 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
     }
 
     const checkPreRequisite = async () => {
+        if (
+            componentPayload.deprecated &&
+            (!savedDeprecated || deprecationEnabled) &&
+            !componentPayload.successorComponentId?.trim()
+        ) {
+            setShowSuccessorError(true)
+            MessageService.error(t('Successor component is required'))
+            return
+        }
+        setShowSuccessorError(false)
         const isEligible = await checkUpdateEligibility(componentId)
         if (isEligible === 'OK') {
             await updateComponent()
@@ -247,7 +318,10 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
             link: '/components/edit/' + componentId,
             type: 'primary',
             name: t('Update Component'),
-            onClick: checkPreRequisite,
+            onClick: (event: React.MouseEvent<HTMLElement>) => {
+                event.preventDefault()
+                void checkPreRequisite()
+            },
         },
         'Delete Component': {
             link: '/components/edit/' + componentId,
@@ -280,6 +354,37 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
                 setShow={setDeleteDialogOpen}
                 actionType={ActionType.EDIT}
             />
+            <Modal
+                show={showDisableConfirmation}
+                onHide={() => setShowDisableConfirmation(false)}
+                centered
+                aria-labelledby='disable-deprecation-title'
+            >
+                <Modal.Header closeButton>
+                    <Modal.Title id='disable-deprecation-title'>{t('Confirm')}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>{t('Confirm disabling deprecation')}</Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant='secondary'
+                        onClick={() => setShowDisableConfirmation(false)}
+                    >
+                        {t('Cancel')}
+                    </Button>
+                    <Button
+                        onClick={() => {
+                            setComponentPayload((current) => ({
+                                ...current,
+                                deprecated: false,
+                                successorComponentId: null,
+                            }))
+                            setShowDisableConfirmation(false)
+                        }}
+                    >
+                        {t('Confirm')}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
             <div className='container page-content'>
                 <Tab.Container defaultActiveKey={CommonTabIds.SUMMARY}>
                     <Row>
@@ -313,8 +418,33 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
                                 <PageButtonHeader
                                     title={componentPayload.name}
                                     buttons={headerButtons}
-                                ></PageButtonHeader>
+                                />
                             </Row>
+                            {savedDeprecated && (
+                                <Alert
+                                    variant='warning'
+                                    role='status'
+                                >
+                                    <BsExclamationTriangle size={20} /> <strong>{t('Warning')}: </strong>
+                                    {t('This component is deprecated')}
+                                    {savedSuccessorId && (
+                                        <>
+                                            {' '}
+                                            {t('Alternative component')}:{' '}
+                                            <Link
+                                                className='text-link'
+                                                href={`/components/detail/${savedSuccessorId}`}
+                                            >
+                                                {savedSuccessor?.id === savedSuccessorId
+                                                    ? savedSuccessor.name
+                                                    : failedSuccessorId === savedSuccessorId
+                                                      ? t('Error')
+                                                      : t('Loading')}
+                                            </Link>
+                                        </>
+                                    )}
+                                </Alert>
+                            )}
                             <Row className='mt-3'>
                                 <Tab.Content>
                                     <Tab.Pane eventKey={CommonTabIds.SUMMARY}>
@@ -331,6 +461,22 @@ const EditComponent = ({ componentId }: Props): ReactNode => {
                                             setComponentOwner={setComponentOwner}
                                             moderators={moderators}
                                             setModerators={setModerators}
+                                            componentId={componentId}
+                                            canEditDeprecation={canEditDeprecation}
+                                            showSuccessorError={showSuccessorError}
+                                            savedSuccessor={savedSuccessor}
+                                            failedSuccessorId={failedSuccessorId}
+                                            onDeprecationChange={(deprecated) => {
+                                                if (!deprecated) {
+                                                    setShowDisableConfirmation(true)
+                                                } else {
+                                                    setDeprecationEnabled(true)
+                                                    setComponentPayload((current) => ({
+                                                        ...current,
+                                                        deprecated: true,
+                                                    }))
+                                                }
+                                            }}
                                         />
                                     </Tab.Pane>
                                     <Tab.Pane eventKey={CommonTabIds.RELEASES}>
