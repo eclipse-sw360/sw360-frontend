@@ -14,6 +14,7 @@ import { StatusCodes } from 'http-status-codes'
 import { useTranslations } from 'next-intl'
 import { PageButtonHeader, PageSpinner, PillsInput } from 'next-sw360'
 import { type JSX, useCallback, useEffect, useState } from 'react'
+import { Form } from 'react-bootstrap'
 import OnOffSwitch from '@/app/[locale]/admin/configurations/components/OnOffSwitch'
 import { useUiConfigContext } from '@/contexts'
 import {
@@ -26,6 +27,15 @@ import {
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
+
+const isValidHttpUrl = (value: string): boolean => {
+    try {
+        const url = new URL(value)
+        return url.protocol === 'http:' || url.protocol === 'https:'
+    } catch {
+        return false
+    }
+}
 
 const FrontEndConfigs = (): JSX.Element => {
     const t = useTranslations('default')
@@ -59,6 +69,11 @@ const FrontEndConfigs = (): JSX.Element => {
     const updateConfig = async (event: React.MouseEvent<HTMLElement>) => {
         event.preventDefault()
         if (currentUiConfig === undefined) return
+        const svmUrl = (currentUiConfig[UIConfigKeys.UI_SVM_NOTIFICATION_URL] ?? '').trim()
+        if (svmUrl !== '' && !isValidHttpUrl(svmUrl)) {
+            MessageService.error(t('Invalid SVM Notification URL'))
+            return
+        }
         const response = await ApiUtils.PATCH(apiEndpoint, currentUiConfig)
         if (response.status == StatusCodes.OK) {
             MessageService.success(t('Updated frontend configurations successfully'))
@@ -91,6 +106,20 @@ const FrontEndConfigs = (): JSX.Element => {
                 ({
                     ...prev,
                     [key]: JSON.stringify(newValues),
+                }) as UiConfiguration,
+        )
+    }
+
+    const svmNotificationUrl = currentUiConfig?.[UIConfigKeys.UI_SVM_NOTIFICATION_URL] ?? ''
+    const isSvmUrlInvalid = svmNotificationUrl.trim() !== '' && !isValidHttpUrl(svmNotificationUrl.trim())
+
+    const onSvmNotificationUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = event.target
+        setCurrentUiConfig(
+            (prev) =>
+                ({
+                    ...prev,
+                    [UIConfigKeys.UI_SVM_NOTIFICATION_URL]: value,
                 }) as UiConfiguration,
         )
     }
@@ -443,6 +472,22 @@ const FrontEndConfigs = (): JSX.Element => {
                                         />
                                     </td>
                                     <td>{t('enable_linked_projects_display')}</td>
+                                </tr>
+                                <tr id='svm-notification-url'>
+                                    <td className='align-middle fw-bold'>{t('SVM Notification URL')}</td>
+                                    <td>
+                                        <Form.Control
+                                            type='text'
+                                            value={svmNotificationUrl}
+                                            onChange={onSvmNotificationUrlChange}
+                                            isInvalid={isSvmUrlInvalid}
+                                            placeholder='https://'
+                                        />
+                                        <Form.Control.Feedback type='invalid'>
+                                            {t('Invalid SVM Notification URL')}
+                                        </Form.Control.Feedback>
+                                    </td>
+                                    <td>{t('svm_notification_url')}</td>
                                 </tr>
                             </tbody>
                         </table>
