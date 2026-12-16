@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": false,
     "clientKind": "git",
@@ -9,12 +9,12 @@
     "ignoreUnknown": false,
     "includes": [
       "src/**",
+      "!src/assets/**",
       "messages/*.json",
       "Dockerfile",
       "tsconfig.json",
       "package.json",
       "next.config.ts",
-      "**/*.md",
       "scripts/**"
     ]
   },

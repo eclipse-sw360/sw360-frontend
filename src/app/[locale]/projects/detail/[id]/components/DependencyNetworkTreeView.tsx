@@ -105,7 +105,7 @@ const typeFilterOptions: FilterOption[] = [
     },
     {
         tag: 'COTS Trusted Supplier',
-        value: 'COTS_TRUESTED_SUPPLIER',
+        value: 'COTS_TRUSTED_SUPPLIER',
     },
 ]
 
@@ -150,6 +150,10 @@ const stateFilterOptions: FilterOption[] = [
         value: 'INTERNAL_USE_SCAN_AVAILABLE',
     },
 ]
+
+const upperCaseWithUnderscore = (text: string | undefined) => {
+    return text !== undefined ? text.trim().toUpperCase().replace(/ /g, '_') : undefined
+}
 
 type TypedProject = TypedEntity<ProjectClearingState, 'project'>
 
@@ -579,11 +583,11 @@ const DependencyNetworkTreeView = ({ projectId }: Props) => {
                     const vals = fil.value as string[]
                     let elemVal: string | undefined
                     if (fil.id === 'type') {
-                        elemVal = elem.componentType ?? ''
+                        elemVal = upperCaseWithUnderscore(elem.componentType) ?? ''
                     } else if (fil.id === 'relation') {
                         elemVal = elem.releaseRelationship ?? ''
                     } else {
-                        elemVal = elem.clearingState ?? ''
+                        elemVal = upperCaseWithUnderscore(elem.clearingState) ?? ''
                     }
                     if (vals.indexOf(elemVal) === -1) {
                         return false

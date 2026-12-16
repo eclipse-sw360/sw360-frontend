@@ -334,7 +334,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                     securityResponsibles: project.securityResponsibles ?? [],
                     contributors: (project._embedded?.['sw360:contributors'] ?? []).map((user) => user.email),
                     moderators: (project._embedded?.['sw360:moderators'] ?? []).map((user) => user.email),
-                    projectOwner: project._embedded?.projectOwner?.email ?? '',
+                    projectOwner: project.projectOwner ?? '',
                     projectResponsible: project?.projectResponsible ?? '',
                     leadArchitect: project._embedded?.leadArchitect?.email ?? '',
                     linkedReleases,

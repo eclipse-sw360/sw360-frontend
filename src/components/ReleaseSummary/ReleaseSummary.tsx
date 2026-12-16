@@ -181,7 +181,7 @@ const ReleaseSummary = ({
         setVendor({})
         setReleasePayload({
             ...releasePayload,
-            vendorId: undefined,
+            vendorId: '',
         })
     }
 

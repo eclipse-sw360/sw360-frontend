@@ -39,6 +39,44 @@ interface RowInterface {
     suggestedValue: RowValue
 }
 
+// Some fields (e.g. moderators/contributors) are not serialized as top-level
+// properties in the REST response, they are only available as HAL
+// `_embedded` user resources keyed by a `sw360:xxx`/plain relation name.
+// Map the Thrift field name (as used in the MR additions/deletions) to the
+// corresponding `_embedded` key so the "Current Value" column can be
+// resolved correctly instead of always showing "--not set--".
+const EMBEDDED_FIELD_TO_RELATION: Record<string, string> = {
+    moderators: 'sw360:moderators',
+    contributors: 'sw360:contributors',
+    securityResponsibles: 'sw360:securityResponsibles',
+    leadArchitect: 'leadArchitect',
+    componentOwner: 'componentOwner',
+}
+
+const getCurrentValue = (key: string, entity: Record<string, RowValue>): RowValue => {
+    if (entity[key] !== undefined) {
+        return entity[key]
+    }
+
+    const relation = EMBEDDED_FIELD_TO_RELATION[key]
+    if (relation === undefined) {
+        return undefined
+    }
+
+    const embedded = entity['_embedded'] as Record<string, RowValue> | undefined
+    const embeddedValue = embedded?.[relation]
+    if (embeddedValue === undefined) {
+        return undefined
+    }
+
+    const extractEmail = (user: RowValue): RowValue =>
+        typeof user === 'object' && user !== null && !Array.isArray(user)
+            ? (user as Record<string, RowValue>).email
+            : undefined
+
+    return Array.isArray(embeddedValue) ? embeddedValue.map(extractEmail) : extractEmail(embeddedValue)
+}
+
 export default function ProposedChanges({
     moderationRequestData,
 }: {
@@ -331,7 +369,7 @@ export default function ProposedChanges({
             if (deletions[key] !== undefined && additions[key] === deletions[key]) continue
             tableData.push({
                 fieldName: key,
-                currentValue: entity[key],
+                currentValue: getCurrentValue(key, entity),
                 formerValue: deletions[key],
                 suggestedValue: additions[key],
             })
@@ -342,7 +380,7 @@ export default function ProposedChanges({
             if (additions[key] !== undefined) continue
             tableData.push({
                 fieldName: key,
-                currentValue: entity[key],
+                currentValue: getCurrentValue(key, entity),
                 formerValue: deletions[key],
                 suggestedValue: undefined,
             })
