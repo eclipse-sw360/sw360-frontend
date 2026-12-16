@@ -17,6 +17,8 @@ import { useConfigValue } from '@/contexts'
 import { UIConfigKeys, Vulnerability } from '@/object-types'
 import UsingReleasesTable from './UsingReleasesTable'
 
+const NOTIFICATION_ID_PLACEHOLDER = '#notificationId#'
+
 export default function Summary({ summaryData }: { summaryData: Vulnerability }): ReactNode {
     const t = useTranslations('default')
     const [toggle, setToggle] = useState(false)
@@ -52,8 +54,10 @@ export default function Summary({ summaryData }: { summaryData: Vulnerability })
                                 if (!externalId) return ''
 
                                 const urlString = String(svmNotificationUrl || '').trim()
-                                if (urlString && urlString.length > 0) {
-                                    const fullUrl = `${urlString}${externalId}`
+                                if (urlString.includes(NOTIFICATION_ID_PLACEHOLDER)) {
+                                    const fullUrl = urlString.replaceAll(NOTIFICATION_ID_PLACEHOLDER, () =>
+                                        encodeURIComponent(externalId),
+                                    )
                                     return (
                                         <a
                                             href={fullUrl}
