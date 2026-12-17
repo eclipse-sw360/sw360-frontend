@@ -202,6 +202,7 @@ const CurrentComponentDetail = ({ componentId }: Props): ReactNode => {
                             <Tab.Pane eventKey={ComponentTabIds.RELEASE_OVERVIEW}>
                                 <ReleaseOverview
                                     componentId={componentId}
+                                    componentDeprecated={component.deprecated}
                                     calledFromModerationRequestDetail={true}
                                 />
                             </Tab.Pane>

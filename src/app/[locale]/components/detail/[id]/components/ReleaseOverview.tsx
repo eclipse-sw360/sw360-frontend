@@ -44,10 +44,11 @@ type EmbeddedLinkedReleases = Embedded<ReleaseLink, 'sw360:releaseLinks'>
 
 interface Props {
     componentId: string
+    componentDeprecated?: boolean
     calledFromModerationRequestDetail?: boolean
 }
 
-const ReleaseOverview = ({ componentId, calledFromModerationRequestDetail }: Props): ReactNode => {
+const ReleaseOverview = ({ componentId, componentDeprecated, calledFromModerationRequestDetail }: Props): ReactNode => {
     const t = useTranslations('default')
     const [search, setSearch] = useState<{
         searchText: string
@@ -203,12 +204,17 @@ const ReleaseOverview = ({ componentId, calledFromModerationRequestDetail }: Pro
                 cell: ({ row }) => {
                     const { version, id } = row.original
                     return (
-                        <Link
-                            href={'/components/releases/detail/' + id}
-                            className='link'
-                        >
-                            {version}
-                        </Link>
+                        <>
+                            <Link
+                                href={'/components/releases/detail/' + id}
+                                className='link'
+                            >
+                                {version}
+                            </Link>
+                            {componentDeprecated && (
+                                <span className='badge bg-warning text-dark ms-2'>{t('Deprecated')}</span>
+                            )}
+                        </>
                     )
                 },
                 meta: {
@@ -313,6 +319,7 @@ const ReleaseOverview = ({ componentId, calledFromModerationRequestDetail }: Pro
         ],
         [
             t,
+            componentDeprecated,
         ],
     )
 
@@ -496,6 +503,7 @@ const ReleaseOverview = ({ componentId, calledFromModerationRequestDetail }: Pro
                 <SW360Table
                     table={table}
                     showProcessing={showProcessing}
+                    getRowClassName={() => (componentDeprecated ? 'deprecated-row' : undefined)}
                 />
                 {paginationMeta && (
                     <TableFooter

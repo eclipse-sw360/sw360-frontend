@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { selectors } from './selectors'
 import { clickDetailTab, createComponentApi, deleteComponentApi, waitForComponentPageLoad } from './utils'
 
@@ -138,5 +138,135 @@ test.describe('Components - Detail Page', () => {
         const isSubscribe = await subscribeBtn.isVisible().catch(() => false)
         const isUnsubscribe = await unsubscribeBtn.isVisible().catch(() => false)
         expect(isSubscribe || isUnsubscribe).toBeTruthy()
+    })
+})
+
+test.describe('Release cleanup and deprecation', () => {
+    test.use({ storageState: 'tests/.auth/clearingAdmin.json' })
+
+    async function mockRelease(
+        page: Page,
+        userGroup: string,
+        patchStatus = 200,
+        deprecatedComponent = false,
+    ): Promise<void> {
+        let needsCleanup: boolean | undefined
+        await page.route('**/api/auth/session**', async (route) => {
+            await route.fulfill({
+                json: {
+                    user: { email: 'test@example.org', userGroup, access_token: 'test-token' },
+                    expires: '2099-01-01T00:00:00.000Z',
+                },
+            })
+        })
+        await page.route('**/resource/api/**', async (route) => {
+            const request = route.request()
+            const path = new URL(request.url()).pathname
+            if (path.endsWith('/releases/cleanup-test')) {
+                if (request.method() === 'PATCH') {
+                    if (patchStatus !== 200) {
+                        await route.fulfill({ status: patchStatus, json: { message: 'Update failed' } })
+                        return
+                    }
+                    const payload = request.postDataJSON() as { needsCleanup: boolean }
+                    needsCleanup = payload.needsCleanup
+                }
+                await route.fulfill({
+                    json: {
+                        id: 'cleanup-test',
+                        name: 'Cleanup test',
+                        version: '1.0',
+                        clearingState: 'NEW_CLEARING',
+                        needsCleanup,
+                        _links: { 'sw360:component': { href: '/components/component-test' } },
+                        _embedded: {},
+                    },
+                })
+            } else if (path.endsWith('/components/component-test')) {
+                await route.fulfill({
+                    json: {
+                        id: 'component-test',
+                        name: 'Associated Component Name',
+                        deprecated: deprecatedComponent,
+                        successorComponentId: deprecatedComponent ? 'successor-test' : undefined,
+                    },
+                })
+            } else if (path.endsWith('/components/successor-test')) {
+                await route.fulfill({
+                    json: {
+                        id: 'successor-test',
+                        name: 'Replacement Component',
+                    },
+                })
+            } else if (path.endsWith('/components/component-test/releases')) {
+                await route.fulfill({ json: { _embedded: { 'sw360:releaseLinks': [] } } })
+            } else if (path.endsWith('/licenseFileList')) {
+                await route.fulfill({ status: 404 })
+            } else {
+                await route.fulfill({ json: { _embedded: {} } })
+            }
+        })
+        await page.goto('/en/components/releases/detail/cleanup-test')
+    }
+
+    test('clearing admin can set and clear the flag, which survives reload', async ({ page }) => {
+        await mockRelease(page, 'CLEARING_ADMIN')
+        const checkbox = page.getByRole('switch', { name: 'Needs Cleanup' })
+        await expect(checkbox).toBeEnabled()
+        await expect(checkbox).not.toBeChecked()
+        await checkbox.click()
+        await expect(checkbox).toBeChecked()
+        await page.reload()
+        await expect(checkbox).toBeChecked()
+        await checkbox.click()
+        await expect(checkbox).not.toBeChecked()
+        await page.reload()
+        await expect(checkbox).not.toBeChecked()
+    })
+
+    for (const userGroup of ['USER', 'CLEARING_EXPERT', 'SW360_ADMIN']) {
+        test(`${userGroup} can see but cannot edit the flag`, async ({ page }) => {
+            await mockRelease(page, userGroup)
+            const checkbox = page.getByRole('switch', { name: 'Needs Cleanup' })
+            await expect(checkbox).toBeVisible()
+            await expect(checkbox).not.toBeChecked()
+            await expect(checkbox).toBeDisabled()
+        })
+    }
+
+    test('a failed update leaves the flag unchanged', async ({ page }) => {
+        await mockRelease(page, 'CLEARING_ADMIN', 403)
+        const checkbox = page.getByRole('switch', { name: 'Needs Cleanup' })
+        await expect(checkbox).toBeEnabled()
+        await checkbox.click()
+        await expect(page.getByRole('alert').filter({ hasText: 'Something went wrong' })).toBeVisible()
+        await expect(checkbox).not.toBeChecked()
+    })
+
+    test('a moderation request does not change the displayed flag', async ({ page }) => {
+        await mockRelease(page, 'CLEARING_ADMIN', 202)
+        const checkbox = page.getByRole('switch', { name: 'Needs Cleanup' })
+        await expect(checkbox).toBeEnabled()
+        await checkbox.click()
+        await expect(page.getByRole('alert').filter({ hasText: 'Moderation request is created' })).toBeVisible()
+        await expect(checkbox).not.toBeChecked()
+    })
+
+    test('release breadcrumbs show the associated component name', async ({ page }) => {
+        await mockRelease(page, 'USER')
+        await expect(page.getByRole('link', { name: 'Associated Component Name' })).toHaveAttribute(
+            'href',
+            '/en/components/detail/component-test',
+        )
+    })
+
+    test('release details show the deprecated component alternative by name', async ({ page }) => {
+        await mockRelease(page, 'USER', 200, true)
+        const deprecationMessage = page.getByRole('status')
+        await expect(deprecationMessage).toContainText('Deprecated')
+        await expect(deprecationMessage.getByRole('link', { name: 'Replacement Component' })).toHaveAttribute(
+            'href',
+            '/en/components/detail/successor-test',
+        )
     })
 })

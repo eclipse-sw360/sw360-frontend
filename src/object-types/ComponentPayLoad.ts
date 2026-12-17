@@ -40,4 +40,6 @@ export default interface ComponentPayload {
     blog?: string
     attachments?: Array<Attachment> | null
     comment?: string | null
+    deprecated?: boolean
+    successorComponentId?: string | null
 }

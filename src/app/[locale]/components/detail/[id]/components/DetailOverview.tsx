@@ -16,8 +16,9 @@ import Link from 'next/link'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
-import { Col, ListGroup, Row, Spinner, Tab } from 'react-bootstrap'
+import { Alert, Col, ListGroup, Row, Spinner, Tab } from 'react-bootstrap'
 import Breadcrumb from 'react-bootstrap/Breadcrumb'
+import { BsExclamationTriangle } from 'react-icons/bs'
 
 import Attachments from '@/components/Attachments/Attachments'
 import ChangeLogDetail from '@/components/ChangeLog/ChangeLogDetail/ChangeLogDetail'
@@ -66,6 +67,7 @@ const DetailOverview = ({ componentId }: Props): ReactNode => {
     const searchParams = useSearchParams()
     const router = useRouter()
     const [component, setComponent] = useState<Component | undefined>(undefined)
+    const [successorComponentName, setSuccessorComponentName] = useState<string>()
     const [componentExists, setComponentExists] = useState<boolean | null>(null)
     const [vulnerData, setVulnerData] = useState<Array<LinkedVulnerability>>([])
     const [attachmentNumber, setAttachmentNumber] = useState<number>(0)
@@ -130,6 +132,7 @@ const DetailOverview = ({ componentId }: Props): ReactNode => {
 
                 const component = (await response.json()) as Component
                 setComponentExists(true)
+                setSuccessorComponentName(undefined)
                 setComponent(component)
                 window.sessionStorage.setItem(LAST_RELEASE_COMPONENT_ID_KEY, componentId)
                 setSubscribers(getSubcribersEmail(component))
@@ -142,6 +145,35 @@ const DetailOverview = ({ componentId }: Props): ReactNode => {
         return () => controller.abort()
     }, [
         componentId,
+    ])
+
+    useEffect(() => {
+        const successorComponentId = component?.successorComponentId
+        if (!successorComponentId) {
+            setSuccessorComponentName(undefined)
+            return
+        }
+
+        const controller = new AbortController()
+        void (async () => {
+            try {
+                const response = await ApiUtils.GET(`components/${successorComponentId}`, controller.signal)
+                if (response.status !== StatusCodes.OK) {
+                    const err = (await response.json()) as ErrorDetails
+                    throw new ApiError(err.message, {
+                        status: response.status,
+                    })
+                }
+                const successorComponent = (await response.json()) as Component
+                setSuccessorComponentName(successorComponent.name)
+            } catch (error) {
+                if (!controller.signal.aborted) ApiUtils.reportError(error)
+            }
+        })()
+
+        return () => controller.abort()
+    }, [
+        component?.successorComponentId,
     ])
 
     useEffect(() => {
@@ -452,6 +484,28 @@ const DetailOverview = ({ componentId }: Props): ReactNode => {
                                     </div>
                                 )}
                             </PageButtonHeader>
+                            {component.deprecated && (
+                                <Alert
+                                    className='mt-3'
+                                    variant='warning'
+                                    role='status'
+                                >
+                                    <BsExclamationTriangle size={20} /> <strong>{t('Warning')}: </strong>
+                                    {t('This component is deprecated')}
+                                    {component.successorComponentId && (
+                                        <>
+                                            {' '}
+                                            {t('Alternative component')}:{' '}
+                                            <Link
+                                                className='text-link'
+                                                href={`/components/detail/${component.successorComponentId}`}
+                                            >
+                                                {successorComponentName ?? t('Loading')}
+                                            </Link>
+                                        </>
+                                    )}
+                                </Alert>
+                            )}
                             <Row>
                                 <Tab.Content>
                                     <Tab.Pane eventKey={CommonTabIds.SUMMARY}>
@@ -461,7 +515,10 @@ const DetailOverview = ({ componentId }: Props): ReactNode => {
                                         />
                                     </Tab.Pane>
                                     <Tab.Pane eventKey={CommonTabIds.RELEASES}>
-                                        <ReleaseOverview componentId={componentId} />
+                                        <ReleaseOverview
+                                            componentId={componentId}
+                                            componentDeprecated={component.deprecated}
+                                        />
                                     </Tab.Pane>
                                     <Tab.Pane eventKey={CommonTabIds.ATTACHMENTS}>
                                         <Attachments

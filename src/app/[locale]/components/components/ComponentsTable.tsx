@@ -93,14 +93,17 @@ export default function ComponentsTable({ setNumberOfComponent }: Props) {
                 header: t('Component Name'),
                 enableSorting: true,
                 cell: ({ row }) => {
-                    const { name, id } = row.original
+                    const { name, id, deprecated } = row.original
                     return (
-                        <Link
-                            href={`/components/detail/${id}`}
-                            className='text-link'
-                        >
-                            {name}
-                        </Link>
+                        <>
+                            <Link
+                                href={`/components/detail/${id}`}
+                                className='text-link'
+                            >
+                                {name}
+                            </Link>
+                            {deprecated && <span className='badge bg-warning text-dark ms-2'>{t('Deprecated')}</span>}
+                        </>
                     )
                 },
                 meta: {
@@ -226,6 +229,7 @@ export default function ComponentsTable({ setNumberOfComponent }: Props) {
                         Object.entries({
                             ...searchParams,
                             ...pageableQueryParam,
+                            fields: searchParams.fields ? `${searchParams.fields},deprecated` : 'deprecated',
                         }).map(([key, value]) => [
                             key,
                             String(value),
@@ -363,6 +367,7 @@ export default function ComponentsTable({ setNumberOfComponent }: Props) {
                         <SW360Table
                             table={table}
                             showProcessing={showProcessing}
+                            getRowClassName={(row) => (row.original.deprecated ? 'deprecated-row' : undefined)}
                         />
                         <TableFooter
                             pageableQueryParam={pageableQueryParam}

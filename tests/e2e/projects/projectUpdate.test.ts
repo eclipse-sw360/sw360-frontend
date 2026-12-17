@@ -143,3 +143,60 @@ test.describe('Projects - Update', () => {
         await expect(page.getByText('Linked Packages').first()).toBeVisible()
     })
 })
+
+test.describe('Deprecated project releases', () => {
+    test.use({ storageState: 'tests/.auth/clearingAdmin.json' })
+
+    test('project release search identifies deprecated components without preventing linking', async ({ page }) => {
+        let requestedDeprecation = false
+        await page.route('**/resource/api/**', async (route) => {
+            const url = new URL(route.request().url())
+            if (url.pathname.endsWith('/projects/test-project')) {
+                await route.fulfill({ json: { id: 'test-project', name: 'Test Project', roles: {}, _embedded: {} } })
+            } else if (url.pathname.endsWith('/releases')) {
+                requestedDeprecation = url.searchParams.get('includeComponentDeprecation') === 'true'
+                await route.fulfill({
+                    json: {
+                        page: { size: 2, totalElements: 2, totalPages: 1, number: 0 },
+                        _embedded: {
+                            'sw360:releases': [
+                                {
+                                    id: 'old-release',
+                                    name: 'Old component',
+                                    version: '1.0',
+                                    clearingState: 'APPROVED',
+                                    _links: { 'sw360:component': { href: '/components/old' } },
+                                    _embedded: { 'sw360:component': { deprecated: true } },
+                                },
+                                {
+                                    id: 'new-release',
+                                    name: 'Current component',
+                                    version: '2.0',
+                                    clearingState: 'APPROVED',
+                                    _links: { 'sw360:component': { href: '/components/current' } },
+                                    _embedded: { 'sw360:component': { deprecated: false } },
+                                },
+                            ],
+                        },
+                    },
+                })
+            } else {
+                await route.fulfill({ json: { _embedded: {} } })
+            }
+        })
+
+        await page.goto('/en/projects/edit/test-project?tab=linkedProjectsAndReleases')
+        await page.getByRole('button', { name: 'Add Releases' }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.getByRole('button', { name: 'Search', exact: true }).click()
+        const oldRow = dialog.getByRole('row').filter({ hasText: 'Old component' })
+        const currentRow = dialog.getByRole('row').filter({ hasText: 'Current component' })
+        await expect(oldRow).toContainText('Deprecated')
+        await expect(oldRow.getByRole('link', { name: 'Old component' })).toHaveAttribute('href', '/components/detail/old')
+        await expect(currentRow).not.toContainText('Deprecated')
+        expect(requestedDeprecation).toBe(true)
+        await oldRow.getByRole('checkbox').check()
+        await dialog.getByRole('button', { name: 'Link Releases' }).click()
+        await expect(page.getByRole('row').filter({ hasText: 'Old component' })).toBeVisible()
+    })
+})

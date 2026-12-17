@@ -294,11 +294,13 @@ export function SW360Table<K>({
     showProcessing,
     noRecordsFoundMessage,
     renderRow,
+    getRowClassName,
 }: {
     table: Table<K>
     showProcessing: boolean
     noRecordsFoundMessage?: string
     renderRow?: (row: Row<K>, defaultRow: ReactElement) => ReactNode
+    getRowClassName?: (row: Row<K>) => string | undefined
 }): ReactNode {
     const t = useTranslations('default')
 
@@ -358,7 +360,10 @@ export function SW360Table<K>({
                     )}
                     {table.getRowModel().rows.map((row) => {
                         const defaultRow = row.meta?.isFullSpanRow ? (
-                            <tr key={row.id}>
+                            <tr
+                                key={row.id}
+                                className={getRowClassName?.(row)}
+                            >
                                 <td colSpan={table.getVisibleLeafColumns().length}>
                                     <div className={table.options.meta?.rowHeightConstant ? 'restrict-row-height' : ''}>
                                         {row.getVisibleCells()?.[0] &&
@@ -370,7 +375,10 @@ export function SW360Table<K>({
                                 </td>
                             </tr>
                         ) : (
-                            <tr key={row.id}>
+                            <tr
+                                key={row.id}
+                                className={getRowClassName?.(row)}
+                            >
                                 {row.getVisibleCells().map((cell) => (
                                     <td key={cell.id}>
                                         <div

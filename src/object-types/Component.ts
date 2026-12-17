@@ -45,6 +45,8 @@ interface Component {
     modifiedOn?: string
     modifiedBy?: string
     createdBy?: string
+    deprecated?: boolean
+    successorComponentId?: string
     attachments?: Attachment[]
     roles?: {
         [k: string]: Array<string>
