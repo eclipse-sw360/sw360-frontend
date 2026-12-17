@@ -33,7 +33,10 @@ const ResourcesUsing = ({ documentId, documentType, documentName }: Props): JSX.
     const projectUsings = resourcesUsing?._embedded['sw360:projects'] ?? []
     const componentsUsing = resourcesUsing?._embedded['sw360:components'] ?? []
     const restrictedResource = resourcesUsing?._embedded['sw360:restrictedResources']?.[0]
-    const shouldRenderProjectsUsing = showProcessing || !CommonUtils.isNullEmptyOrUndefinedArray(projectUsings)
+    const shouldRenderProjectsUsing =
+        showProcessing ||
+        !CommonUtils.isNullEmptyOrUndefinedArray(projectUsings) ||
+        (restrictedResource?.projects ?? 0) > 0
     const shouldRenderComponentsUsing = !CommonUtils.isNullEmptyOrUndefinedArray(componentsUsing)
 
     useEffect(() => {

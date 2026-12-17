@@ -96,9 +96,9 @@ const ProjectsUsing = ({ projectUsings, documentName, restrictedResource, showPr
     return (
         <>
             <Alert variant='primary'>
-                {`${documentName} is used by a total of ${restrictedResource?.projects ?? 0 + projectUsings.length} (${
-                    projectUsings.length
-                } visible / ${restrictedResource?.projects ?? 0} restricted) projects.`}
+                {`${documentName} is used by a total of ${
+                    (restrictedResource?.projects ?? 0) + projectUsings.length
+                } (${projectUsings.length} visible / ${restrictedResource?.projects ?? 0} restricted) projects.`}
             </Alert>
             <div className='mb-3'>
                 {table ? (
