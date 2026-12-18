@@ -66,6 +66,65 @@ export const createStoreFromAttachmentUsages = (
     return store
 }
 
+const isInSubtree = (projectPath: string, subprojectPath: string): boolean =>
+    projectPath === subprojectPath || projectPath.startsWith(`${subprojectPath}:`)
+
+export const isKeyInSubproject = (key: string, subprojectPath: string): boolean => {
+    const [, , projectPath, usageType] = JSON.parse(key) as AttachmentKey
+    return usageType === 'licenseInfo' && isInSubtree(projectPath, subprojectPath)
+}
+
+// Resets the license info usages of the given subproject (and its nested subprojects) in the store to the usages
+// saved on the subproject itself. Saved paths are relative to the subproject, so they are re-rooted below the
+// current project. Returns the number of attachment usages applied.
+export const applySubprojectSelection = (
+    store: Record<string, AttachmentUsage>,
+    subprojectPath: string,
+    subprojectUsages: AttachmentUsages,
+): number => {
+    const rootProjectId = subprojectPath.split(':')[0]
+    const parentPath = subprojectPath.split(':').slice(0, -1).join(':')
+
+    for (const key of Object.keys(store)) {
+        if (isKeyInSubproject(key, subprojectPath)) delete store[key]
+    }
+
+    let appliedCount = 0
+    for (const [ownKey, usage] of Object.entries(createStoreFromAttachmentUsages(subprojectUsages))) {
+        const [attachmentId, releaseId, ownPath, usageType] = JSON.parse(ownKey) as AttachmentKey
+        const licenseInfo = usage.usageData?.licenseInfo
+        if (usageType !== 'licenseInfo' || !licenseInfo) continue
+
+        const projectPath = parentPath ? `${parentPath}:${ownPath}` : ownPath
+        const key = JSON.stringify([
+            attachmentId,
+            releaseId,
+            projectPath,
+            usageType,
+        ])
+        store[key] = {
+            attachmentContentId: attachmentId,
+            owner: {
+                releaseId,
+            },
+            usedBy: {
+                projectId: rootProjectId,
+            },
+            usageData: {
+                licenseInfo: {
+                    excludedLicenseIds: [
+                        ...licenseInfo.excludedLicenseIds,
+                    ],
+                    projectPath,
+                    includeConcludedLicense: licenseInfo.includeConcludedLicense,
+                },
+            },
+        }
+        appliedCount++
+    }
+    return appliedCount
+}
+
 export const payloadFromStore = (store: Record<string, AttachmentUsage>): AttachmentUsage[] => Object.values(store)
 
 export const applyAttachmentToggle = (
