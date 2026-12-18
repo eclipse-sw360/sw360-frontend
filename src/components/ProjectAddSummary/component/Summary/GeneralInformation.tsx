@@ -13,11 +13,13 @@ import { useTranslations } from 'next-intl'
 import { ShowInfoOnHover, VendorDialog } from 'next-sw360'
 import { Dispatch, type JSX, SetStateAction, useCallback, useEffect, useState } from 'react'
 import { BsXCircle } from 'react-icons/bs'
+import ProjectBaBlSelect from '@/components/ProjectAddSummary/ProjectBaBlSelect'
 import SuggestionBox from '@/components/sw360/SuggestionBox/SuggestionBox'
 import { useConfigValue } from '@/contexts'
 import { ProjectPayload, UIConfigKeys, Vendor } from '@/object-types'
 
 interface Param {
+    originalBaBl?: string
     vendor: Vendor
     setVendor: Dispatch<SetStateAction<Vendor>>
     projectPayload: ProjectPayload
@@ -25,6 +27,7 @@ interface Param {
 }
 
 export default function GeneralInformation({
+    originalBaBl,
     vendor,
     setVendor,
     projectPayload,
@@ -371,6 +374,18 @@ export default function GeneralInformation({
                             placeholder={t('Will be set automatically')}
                             readOnly={true}
                             value={projectPayload.modifiedBy ?? ''}
+                        />
+                    </div>
+                    <div className='col-lg-4'>
+                        <ProjectBaBlSelect
+                            value={projectPayload.baBl ?? ''}
+                            originalValue={originalBaBl}
+                            onChange={(baBl) =>
+                                setProjectPayload((previous) => ({
+                                    ...previous,
+                                    baBl,
+                                }))
+                            }
                         />
                     </div>
                 </div>

@@ -42,6 +42,7 @@ export async function fillProjectSummary(
     page: Page,
     data: {
         name?: string
+        baBl?: string
         version?: string
         visibility?: string
         projectType?: string
@@ -49,6 +50,12 @@ export async function fillProjectSummary(
         description?: string
     },
 ): Promise<void> {
+    const baBl = data.baBl ?? (new URL(page.url()).pathname.endsWith('/projects/add') ? config.projectBaBl : undefined)
+    if (baBl !== undefined) {
+        const selection = page.locator('#project-ba-bl')
+        await expect(selection).toHaveAttribute('aria-busy', 'false')
+        await selection.selectOption(baBl)
+    }
     if (data.name !== undefined) {
         const nameInput = page.locator(selectors.form.name)
         await nameInput.clear()
@@ -232,6 +239,7 @@ function getBasicAuthToken(): string {
  */
 export async function createProjectApi(data: {
     name: string
+    baBl?: string
     version: string
     visibility?: string
     projectType?: string
@@ -243,6 +251,7 @@ export async function createProjectApi(data: {
     try {
         const projectData = {
             name: data.name,
+            baBl: data.baBl ?? config.projectBaBl,
             version: data.version || '1.0.0',
             visibility: data.visibility || 'EVERYONE',
             projectType: data.projectType || 'PRODUCT',

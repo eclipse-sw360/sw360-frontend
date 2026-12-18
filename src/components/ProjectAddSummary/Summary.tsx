@@ -25,6 +25,7 @@ import GeneralInformation from './component/Summary/GeneralInformation'
 import Roles from './Roles/Roles'
 
 interface Props {
+    originalBaBl?: string
     vendor: Vendor
     externalUrls: InputKeyValue[]
     externalIds: InputKeyValue[]
@@ -100,6 +101,7 @@ interface Props {
 }
 
 export default function Summary({
+    originalBaBl,
     vendor,
     externalUrls,
     externalIds,
@@ -147,6 +149,7 @@ export default function Summary({
         <>
             <div className='ms-1'>
                 <GeneralInformation
+                    originalBaBl={originalBaBl}
                     vendor={vendor}
                     setVendor={setVendor}
                     projectPayload={projectPayload}

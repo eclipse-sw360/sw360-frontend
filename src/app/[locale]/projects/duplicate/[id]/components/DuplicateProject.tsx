@@ -101,6 +101,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
         ownerCountry: '',
         clearingState: '',
         businessUnit: '',
+        baBl: '',
         preevaluationDeadline: '',
         clearingSummary: '',
         specialRisksOSS: '',
@@ -318,6 +319,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                     // Duplicates always start with an open clearing state; backend enforces this too.
                     clearingState: 'OPEN',
                     businessUnit: project.businessUnit ?? 'CT',
+                    baBl: project.baBl ?? '',
                     preevaluationDeadline: project.preevaluationDeadline ?? '',
                     clearingSummary: project.clearingSummary ?? '',
                     specialRisksOSS: project.specialRisksOSS ?? '',
@@ -408,7 +410,10 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                 const msg = body?.message ?? t('SW360 project already exists')
                 MessageService.error(`${msg}`)
             } else {
-                MessageService.error(t('There are some errors while creating project'))
+                const body: {
+                    message?: string
+                } = await response.json()
+                MessageService.error(body.message ?? t('There are some errors while creating project'))
             }
         } catch (err: unknown) {
             const res = (err as Response) ?? {}
@@ -423,7 +428,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                 MessageService.error(`${msg}`)
                 return
             }
-            MessageService.error(t('There are some errors while creating project'))
+            ApiUtils.reportError(err)
         }
     }
 
@@ -441,6 +446,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                     method='post'
                     onSubmit={(event) => {
                         event.preventDefault()
+                        void createProject()
                     }}
                 >
                     <div>
@@ -453,18 +459,21 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                                     <ListGroup>
                                         <ListGroup.Item
                                             action
+                                            type='button'
                                             eventKey='summary'
                                         >
                                             <div className='my-2'>{t('Summary')}</div>
                                         </ListGroup.Item>
                                         <ListGroup.Item
                                             action
+                                            type='button'
                                             eventKey='administration'
                                         >
                                             <div className='my-2'>{t('Administration')}</div>
                                         </ListGroup.Item>
                                         <ListGroup.Item
                                             action
+                                            type='button'
                                             eventKey='linkedProjects'
                                         >
                                             <div className='my-2'>{t('Linked Releases and Projects')}</div>
@@ -479,7 +488,6 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                                                     variant='primary'
                                                     type='submit'
                                                     className='me-2 col-auto'
-                                                    onClick={() => void createProject()}
                                                     disabled={isReleaseLoading}
                                                 >
                                                     {t('Create Project')}

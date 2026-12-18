@@ -8,6 +8,7 @@
 // License-Filename: LICENSE
 
 import { expect, test } from '@playwright/test'
+import { config } from '../../config'
 import { selectors } from './selectors'
 import { clickDetailTab, createProjectApi, deleteProjectApi, waitForProjectPageLoad } from './utils'
 
@@ -73,6 +74,22 @@ test.describe('Projects - Detail Page', () => {
     test('TC52: Summary tab displays project name and version', async ({ page }) => {
         await expect(page.getByText(projectName).first()).toBeVisible()
         await expect(page.getByText('1.0.0').first()).toBeVisible()
+    })
+
+    test('BA BL is hidden when disabled and follows Modified By when configured', async ({ page }) => {
+        const generalInformation = page.locator('table.summary-table').filter({
+            has: page.getByRole('columnheader', { name: 'General Information', exact: true }),
+        })
+        await expect(generalInformation.locator('tbody > tr').first().locator('td').first()).toHaveText('Id:')
+        const baBlRow = generalInformation.getByRole('row').filter({
+            has: page.getByRole('cell', { name: 'BA BL:', exact: true }),
+        })
+        if (!config.projectBaBl) {
+            await expect(baBlRow).toHaveCount(0)
+            return
+        }
+        await expect(baBlRow).toContainText(config.projectBaBl)
+        await expect(baBlRow.locator('xpath=preceding-sibling::tr[1]/td[1]')).toHaveText('Modified By:')
     })
 
     test('TC53: Summary tab displays project type and visibility', async ({ page }) => {

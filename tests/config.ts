@@ -14,6 +14,9 @@
  * for your local development setup.
  */
 export const config = {
+    /** Set only when the test backend has BA BL enabled. */
+    projectBaBl: process.env.SW360_TEST_PROJECT_BA_BL?.trim() || undefined,
+
     /** Frontend base URL */
     baseUrl: process.env.SW360_BASE_URL || 'http://localhost:3000',
 

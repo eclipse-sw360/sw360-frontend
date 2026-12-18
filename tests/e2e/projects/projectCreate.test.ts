@@ -28,6 +28,31 @@ import {
  */
 const ts = Date.now().toString(36)
 test.describe('Projects - Create', () => {
+    test('BA BL has no default and missing selection prevents submission', async ({ page }) => {
+        await page.route('**/configurations/container/UI_CONFIGURATION', async (route) => {
+            const response = await route.fetch()
+            expect(response.ok()).toBe(true)
+            const uiConfig = await response.json()
+            await route.fulfill({ response, json: { ...uiConfig, 'ui.project.ba.bl': '["Example"]' } })
+        })
+        await gotoProjectsPage(page, 'add')
+        const selection = page.locator('#project-ba-bl')
+        const generalInformation = page.locator('.row.mb-4').filter({
+            has: page.getByRole('heading', { name: 'General Information', exact: true }),
+        })
+        await expect(generalInformation.locator('.row.with-divider > .col-lg-4 #project-ba-bl')).toBeVisible()
+        await expect(selection.locator('option[value="Example"]')).toHaveCount(1)
+        await expect(selection).toHaveAttribute('required', '')
+        await expect(selection).toHaveValue('')
+        await page.locator(selectors.form.name).fill(`PW Missing BA BL ${ts}`)
+        await page.locator(selectors.form.version).fill('1.0.0')
+        await page.locator(selectors.actions.createProject).click()
+        expect(
+            await selection.evaluate((element) => element instanceof HTMLSelectElement && element.validity.valueMissing),
+        ).toBe(true)
+        await expect(page).toHaveURL(/\/projects\/add$/)
+    })
+
     test('TC22: Create project with required fields only', async ({ page }) => {
         const data = projectFixtures.requiredFields
 
