@@ -311,6 +311,7 @@
     "Component Type Filter": "コンポーネントタイプフィルター",
     "Component Visibility Restriction Feature": "コンポーネントの可視性制限機能",
     "Component is Duplicate": "コンポーネントが重複しています",
+    "View conflicting component": "競合しているコンポーネントを表示",
     "Component is created": "コンポーネントが作成されました",
     "Components": "コミッター",
     "Components Only": "コンポーネントのみ",
