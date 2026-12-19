@@ -1274,80 +1274,75 @@ function GenerateLicenseInfo({
                         </div>
                     </div>
                     <div className='col-lg-12'>
-                        {data ? (
-                            <Tab.Container
-                                id='show_all'
-                                activeKey={key}
-                                onSelect={(k) => setKey(k === null ? 'show_all' : k)}
-                            >
-                                <div className='col ps-0'>
-                                    <Nav
-                                        variant='pills'
-                                        className='d-inline-flex'
-                                    >
-                                        <Nav.Item>
-                                            <Button
-                                                variant='primary'
-                                                className='me-2 py-2 col-auto'
-                                                disabled={!metadataLoaded || showProcessing || isLoadingLicenseDetails}
-                                                onClick={() => {
-                                                    setDownloadPayload(payloadFromStore(storeRef.current))
-                                                    setShow(true)
-                                                }}
-                                            >
-                                                {t('Download')}{' '}
-                                            </Button>
-                                        </Nav.Item>
-                                        <Nav.Item>
-                                            <Button
-                                                variant={hideWithUsage ? 'secondary' : 'outline-secondary'}
-                                                className='me-2 py-2 col-auto'
-                                                onClick={() => setHideWithUsage(!hideWithUsage)}
-                                            >
-                                                {hideWithUsage
-                                                    ? t('Show All Releases')
-                                                    : t('Hide Releases With Usage Set')}
-                                            </Button>
-                                        </Nav.Item>
-                                        <Nav.Item>
-                                            <Nav.Link eventKey='show_all'>
-                                                <span className='fw-medium'>{t('Show All')}</span>
-                                            </Nav.Link>
-                                        </Nav.Item>
-                                        <Nav.Item>
-                                            <Nav.Link eventKey='only_approved'>
-                                                <span className='fw-medium'>{t('Only Approved')}</span>
-                                            </Nav.Link>
-                                        </Nav.Item>
-                                    </Nav>
-                                </div>
-                                <div className='subscriptionBox-wide my-2'>
-                                    {(CommonUtils.isNullOrUndefined(attachmentUsages) ||
-                                        Object.keys(attachmentUsages).length === 0) ??
-                                        `${t('No previous selection found')}.`}
-                                    {t(
-                                        'If you have writing permissions to this project your selection will be stored automatically when downloading',
-                                    )}
-                                    .
-                                </div>
-                                <div className='mb-3 mt-3'>
-                                    {table ? (
-                                        <SW360Table
-                                            table={table}
-                                            showProcessing={showProcessing}
-                                        />
-                                    ) : (
-                                        <div className='col-12 mt-1 text-center'>
-                                            <Spinner className='spinner' />
-                                        </div>
-                                    )}
-                                </div>
-                            </Tab.Container>
-                        ) : (
-                            <div className='col-12 text-center'>
-                                <Spinner className='spinner' />
+                        <Tab.Container
+                            id='show_all'
+                            activeKey={key}
+                            onSelect={(k) => setKey(k === null ? 'show_all' : k)}
+                        >
+                            <div className='col ps-0'>
+                                <Nav
+                                    variant='pills'
+                                    className='d-inline-flex'
+                                >
+                                    <Nav.Item>
+                                        <Button
+                                            variant='primary'
+                                            className='me-2 py-2 col-auto'
+                                            disabled={!metadataLoaded || showProcessing || isLoadingLicenseDetails}
+                                            onClick={() => {
+                                                setDownloadPayload(payloadFromStore(storeRef.current))
+                                                setShow(true)
+                                            }}
+                                        >
+                                            {t('Download')}{' '}
+                                        </Button>
+                                    </Nav.Item>
+                                    <Nav.Item>
+                                        <Button
+                                            variant={hideWithUsage ? 'secondary' : 'outline-secondary'}
+                                            className='me-2 py-2 col-auto'
+                                            onClick={() => setHideWithUsage(!hideWithUsage)}
+                                        >
+                                            {hideWithUsage
+                                                ? t('Show All Releases')
+                                                : t('Hide Releases With Usage Set')}
+                                        </Button>
+                                    </Nav.Item>
+                                    <Nav.Item>
+                                        <Nav.Link eventKey='show_all'>
+                                            <span className='fw-medium'>{t('Show All')}</span>
+                                        </Nav.Link>
+                                    </Nav.Item>
+                                    <Nav.Item>
+                                        <Nav.Link eventKey='only_approved'>
+                                            <span className='fw-medium'>{t('Only Approved')}</span>
+                                        </Nav.Link>
+                                    </Nav.Item>
+                                </Nav>
                             </div>
-                        )}
+                            <div className='subscriptionBox-wide my-2'>
+                                {(CommonUtils.isNullOrUndefined(attachmentUsages) ||
+                                    Object.keys(attachmentUsages).length === 0) ??
+                                    `${t('No previous selection found')}.`}
+                                {t(
+                                    'If you have writing permissions to this project your selection will be stored automatically when downloading',
+                                )}
+                                .
+                            </div>
+                            <div className='mb-3 mt-3'>
+                                {showProcessing ? (
+                                    <div className='col-12 mt-1 text-center'>
+                                        <Spinner className='spinner' />
+                                    </div>
+                                ) : (
+                                    <SW360Table
+                                        table={table}
+                                        showProcessing={false}
+                                        noRecordsFoundMessage={t('No license files available')}
+                                    />
+                                )}
+                            </div>
+                        </Tab.Container>
                     </div>
                 </div>
             </div>
