@@ -18,6 +18,7 @@ import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import ComponentsUsing from './ComponentsUsing'
 import ProjectsUsing from './ProjectsUsing'
+import { projectUsageCounts } from './projectUsage'
 
 interface Props {
     documentId: string
@@ -33,7 +34,7 @@ const ResourcesUsing = ({ documentId, documentType, documentName }: Props): JSX.
     const projectUsings = resourcesUsing?._embedded['sw360:projects'] ?? []
     const componentsUsing = resourcesUsing?._embedded['sw360:components'] ?? []
     const restrictedResource = resourcesUsing?._embedded['sw360:restrictedResources']?.[0]
-    const shouldRenderProjectsUsing = showProcessing || !CommonUtils.isNullEmptyOrUndefinedArray(projectUsings)
+    const shouldRenderProjectsUsing = showProcessing || projectUsageCounts(projectUsings.length, restrictedResource?.projects).hasProjects
     const shouldRenderComponentsUsing = !CommonUtils.isNullEmptyOrUndefinedArray(componentsUsing)
 
     useEffect(() => {
