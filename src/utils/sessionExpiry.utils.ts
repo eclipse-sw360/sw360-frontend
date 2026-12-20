@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
+import { locales } from '../object-types/Constants'
+
 const SESSION_EXPIRED_EVENT = 'sw360:session-expired'
 
 const PROTECTED_ROUTE_PREFIXES = [
@@ -21,6 +23,7 @@ const PROTECTED_ROUTE_PREFIXES = [
     '/search',
     '/preferences',
     '/packages',
+    '/reports',
 ]
 
 interface SessionExpiredEventDetail {
@@ -31,8 +34,20 @@ export const buildLoginRedirectPath = (callbackUrl: string): string => {
     return `/?callbackUrl=${encodeURIComponent(callbackUrl)}`
 }
 
+const stripLocalePrefix = (pathname: string): string => {
+    const matchedLocale = locales.find((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
+    if (!matchedLocale) {
+        return pathname
+    }
+    const stripped = pathname.slice(matchedLocale.length + 1)
+    return stripped === '' ? '/' : stripped
+}
+
 export const isProtectedRoute = (pathname: string): boolean => {
-    return PROTECTED_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    const normalizedPath = stripLocalePrefix(pathname)
+    return PROTECTED_ROUTE_PREFIXES.some(
+        (prefix) => normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`),
+    )
 }
 
 export const dispatchSessionExpiredEvent = (detail: SessionExpiredEventDetail = {}): void => {
