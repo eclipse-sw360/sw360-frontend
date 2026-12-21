@@ -34,6 +34,7 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
     const [isCritical, setIsCritical] = useState(false)
     const [reloadPage, setReloadPage] = useState(false)
     const [isDisabled, setIsDisabled] = useState(false)
+    const [isRequestedDateValid, setIsRequestedDateValid] = useState(false)
     const [showMessage, setShowMessage] = useState(false)
     const [createClearingRequestPayload, setCreateClearingRequestPayload] = useState<CreateClearingRequestPayload>({
         requestedClearingDate: '',
@@ -94,6 +95,7 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
     }
 
     const handleSubmit = () => {
+        if (!isRequestedDateValid) return
         reopenClearingRequest()
     }
 
@@ -105,7 +107,7 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
         setCreateClearingRequestPayload({
             requestedClearingDate: '',
             clearingType: '',
-            priority: '',
+            priority: 'LOW',
             requestingUserComment: '',
             clearingState: 'NEW',
         })
@@ -127,7 +129,6 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
             setCreateClearingRequestPayload({
                 ...createClearingRequestPayload,
                 priority: 'CRITICAL',
-                requestedClearingDate: '',
             })
         } else {
             setCreateClearingRequestPayload({
@@ -194,6 +195,7 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
                                         label={`${t('Preferred Clearing Date')} *`}
                                         placeholder='YYYY-MM-DD'
                                         value={createClearingRequestPayload.requestedClearingDate ?? ''}
+                                        onValidityChange={setIsRequestedDateValid}
                                         onChange={(normalized) => {
                                             setCreateClearingRequestPayload({
                                                 ...createClearingRequestPayload,
@@ -333,6 +335,7 @@ export default function ReopenClosedClearingRequestModal({ show, setShow, cleari
                         variant='primary'
                         disabled={
                             isDisabled ||
+                            !isRequestedDateValid ||
                             !createClearingRequestPayload.clearingType ||
                             !createClearingRequestPayload.requestedClearingDate
                         }

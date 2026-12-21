@@ -20,6 +20,8 @@ interface DateFieldProps {
     value: string
     /** called with normalized value (YYYY-MM-DD) or empty string when input is blurred */
     onChange: (normalized: string) => void
+    /** called when the current input is valid or invalid */
+    onValidityChange?: (isValid: boolean) => void
     /** optional HTML id attribute */
     id?: string
     /** optional HTML name attribute */
@@ -50,6 +52,7 @@ interface DateFieldProps {
 export default function DateField({
     value,
     onChange,
+    onValidityChange,
     id,
     name,
     placeholder = 'YYYY-MM-DD',
@@ -69,6 +72,7 @@ export default function DateField({
     useEffect(() => {
         setDate(value ?? '')
         setError('')
+        onValidityChange?.(!value || !validateDateRange(parseISO(value)))
     }, [
         value,
     ])
@@ -103,6 +107,7 @@ export default function DateField({
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
         setDate(e.target.value)
         setError('')
+        onValidityChange?.(false)
     }
 
     const validateDateRange = (selectedDate: Date): string => {
@@ -138,6 +143,7 @@ export default function DateField({
 
             if (validationError) {
                 setError(validationError)
+                onValidityChange?.(false)
                 return
             }
 
@@ -145,13 +151,16 @@ export default function DateField({
                 onChange(normalized)
             }
             setError('')
+            onValidityChange?.(true)
         } else if (raw) {
             setError(t('Invalid date format, use YYYY-MM-DD'))
+            onValidityChange?.(false)
         } else {
             if (value !== '') {
                 onChange('')
             }
             setError('')
+            onValidityChange?.(true)
         }
     }
 
@@ -163,8 +172,10 @@ export default function DateField({
             const validationError = validateDateRange(selected)
             if (validationError) {
                 setError(validationError)
+                onValidityChange?.(false)
             } else {
                 setError('')
+                onValidityChange?.(true)
                 if (formatted !== value) {
                     onChange(formatted)
                 }
@@ -213,6 +224,7 @@ export default function DateField({
                         onClick={() => {
                             setDate('')
                             setError('')
+                            onValidityChange?.(true)
                             if (value !== '') {
                                 onChange('')
                             }
