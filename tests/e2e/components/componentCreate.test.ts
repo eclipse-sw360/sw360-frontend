@@ -133,4 +133,83 @@ test.describe('Components - Create', () => {
             await page.waitForURL('**/components/edit/**', { timeout: 30000 })
         }
     })
+
+    test('TC75: Typing categories without pauses does not trigger an update loop', async ({ page }) => {
+        const updateLoopErrors: string[] = []
+        page.on('console', (message) => {
+            if (message.text().includes('Maximum update depth exceeded')) {
+                updateLoopErrors.push(message.text())
+            }
+        })
+
+        await gotoComponentsPage(page, 'add')
+        const categoriesInput = page.locator(selectors.form.categories)
+
+        const observedValues = await categoriesInput.evaluate(async (element) => {
+            const input = element as HTMLInputElement
+            const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+            for (const character of 'Library,Cloud') {
+                setValue?.call(input, input.value + character)
+                input.dispatchEvent(new Event('input', { bubbles: true }))
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 500))
+            const values = new Set<string>()
+            for (let frame = 0; frame < 30; frame++) {
+                values.add(input.value)
+                await new Promise((resolve) => requestAnimationFrame(resolve))
+            }
+            return Array.from(values)
+        })
+
+        expect(observedValues).toEqual(['Library, Cloud'])
+        expect(updateLoopErrors).toEqual([])
+    })
+
+    test('TC76: Typed and suggested categories are submitted', async ({ page }) => {
+        await gotoComponentsPage(page, 'add')
+        await fillComponentSummary(page, { name: `PW Comp Categories ${ts}`, componentType: 'OSS' })
+
+        const categoriesInput = page.locator(selectors.form.categories)
+        const typeAtEnd = async (text: string) => {
+            await categoriesInput.focus()
+            await categoriesInput.evaluate((element) => {
+                const input = element as HTMLInputElement
+                input.setSelectionRange(input.value.length, input.value.length)
+            })
+            await categoriesInput.pressSequentially(text)
+        }
+        const suggestion = (name: string) => page.getByRole('option', { name, exact: true })
+
+        await categoriesInput.pressSequentially('frame')
+        await suggestion('framework').click()
+        await expect(categoriesInput).toHaveValue('framework')
+
+        await typeAtEnd(',clou')
+        await expect(suggestion('cloud')).toBeVisible()
+        await categoriesInput.press('ArrowDown')
+        await categoriesInput.press('Enter')
+        await expect(categoriesInput).toHaveValue('framework, cloud')
+
+        await typeAtEnd(',mobi')
+        await expect(suggestion('mobile')).toBeVisible()
+        await categoriesInput.press('Tab')
+        await expect(categoriesInput).toHaveValue('framework, cloud, mobile')
+
+        await typeAtEnd(',custom')
+        await expect(categoriesInput).toHaveValue('framework, cloud, mobile, custom')
+
+        const requestPromise = page.waitForRequest(
+            (request) => request.method() === 'POST' && request.url().endsWith('/resource/api/components'),
+        )
+        await page.locator(selectors.actions.createComponent).first().click()
+        const payload = (await requestPromise).postDataJSON() as { categories: string[] }
+        expect(payload.categories).toEqual(['framework', 'cloud', 'mobile', 'custom'])
+
+        await page.waitForURL('**/components/edit/**', { timeout: 30000 })
+        await waitForComponentPageLoad(page)
+        for (const category of payload.categories) {
+            await expect(categoriesInput).toHaveValue(new RegExp(category), { timeout: 15000 })
+        }
+    })
 })
