@@ -25,7 +25,9 @@ import {
     Component,
     ComponentPayload,
     DocumentTypes,
+    ErrorDetails,
     InputKeyValue,
+    MessageOptions,
     UIConfigKeys,
     UserGroupType,
     Vendor,
@@ -106,7 +108,22 @@ function AddComponent(): ReactNode {
             router.push('/components/edit/' + data.id)
             MessageService.success(t('Component is created'))
         } else {
-            MessageService.error(t('Component is Duplicate'))
+            const error = (await response.json().catch(() => ({}))) as Partial<ErrorDetails>
+            const componentIds = error.details?.componentIds
+            const options: MessageOptions = {}
+            if (
+                response.status === StatusCodes.CONFLICT &&
+                Array.isArray(componentIds) &&
+                componentIds.length === 1 &&
+                typeof componentIds[0] === 'string'
+            ) {
+                options.link = {
+                    href: `/components/detail/${encodeURIComponent(componentIds[0])}`,
+                    label: t('View conflicting component'),
+                }
+                options.autoClose = false
+            }
+            MessageService.error(error.message ?? t('Component is Duplicate'), options)
         }
     }
 
