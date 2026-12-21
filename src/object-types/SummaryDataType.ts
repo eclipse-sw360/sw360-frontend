@@ -29,6 +29,7 @@ interface SummaryDataType {
     additionalData?: object
     externalUrls?: object
     businessUnit?: string
+    baBl?: string
     ownerAccountingUnit?: string
     ownerGroup?: string
     ownerCountry?: string

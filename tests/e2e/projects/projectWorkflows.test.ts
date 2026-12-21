@@ -8,6 +8,7 @@
 // License-Filename: LICENSE
 
 import { expect, test } from '@playwright/test'
+import { config } from '../../config'
 import { projectFixtures } from './fixtures'
 import { selectors } from './selectors'
 import {
@@ -67,6 +68,14 @@ test.describe('Projects - Duplicate', () => {
         // Description from source
         const descInput = page.locator(selectors.form.description)
         await expect(descInput).toHaveValue(projectFixtures.duplicate.source.description)
+
+        const selection = page.locator('#project-ba-bl')
+        if (config.projectBaBl) {
+            await expect(selection).toHaveAttribute('aria-busy', 'false')
+            await expect(selection).toHaveValue(config.projectBaBl)
+        } else {
+            await expect(selection).toHaveCount(0)
+        }
     })
 
     test('TC73: Duplicate page has correct tabs (Summary, Administration, Linked)', async ({ page }) => {
@@ -91,6 +100,10 @@ test.describe('Projects - Duplicate', () => {
         // Submit — duplicate page has no data-testid, use role selector
         await page.getByRole('button', { name: 'Create Project' }).click()
         await page.waitForURL('**/projects/detail/**', { timeout: 20000 })
+        if (config.projectBaBl) {
+            const baBlRow = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'BA BL:', exact: true }) })
+            await expect(baBlRow.getByRole('cell', { name: config.projectBaBl, exact: true })).toBeVisible()
+        }
     })
 
     test('TC75: Cancel on duplicate returns to projects list', async ({ page }) => {

@@ -93,6 +93,8 @@ function Project(): JSX.Element {
         UIConfigKeys.UI_ORG_ECLIPSE_SW360_DISABLE_CLEARING_REQUEST_FOR_PROJECT_GROUP,
     ) as string[] | null
     const enableLinkedProjectsDisplay = useConfigValue(UIConfigKeys.UI_ENABLE_LINKED_PROJECTS_DISPLAY)
+    const baBlOptions = useConfigValue(UIConfigKeys.UI_PROJECT_BA_BL)
+    const baBlEnabled = Array.isArray(baBlOptions) && baBlOptions.length > 0
     const showLinkedProjects = enableLinkedProjectsDisplay === true
 
     const [showCreateCRModal, setShowCreateCRModal] = useState(false)
@@ -1094,6 +1096,15 @@ function Project(): JSX.Element {
             value: '',
             paramName: 'additionalData',
         },
+        ...(baBlEnabled
+            ? [
+                  {
+                      fieldName: t('BA BL'),
+                      value: '',
+                      paramName: 'baBl',
+                  },
+              ]
+            : []),
         {
             fieldName: t('Attachment Author'),
             value: '',

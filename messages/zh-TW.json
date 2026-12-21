@@ -1,5 +1,15 @@
 {
   "default": {
+    "BA BL": "BA BL",
+    "Project BA BL Options": "專案 BA BL 選項",
+    "Allowed BA BL values for projects": "專案允許使用的 BA BL 值",
+    "BA BL legacy Additional Data keys": "附加資料中的舊 BA BL 鍵",
+    "Reserved legacy keys - use the dedicated BA BL field instead": "保留的舊鍵，請改用專用 BA BL 欄位",
+    "Select a configured BA BL": "請選擇已設定的 BA BL",
+    "Not currently configured": "目前未設定",
+    "Loading BA BL options": "正在載入 BA BL 選項",
+    "BA BL options are unavailable - contact an administrator": "BA BL 選項無法使用，請聯絡管理員",
+    "BA BL options are maintained in Frontend Configurations": "BA BL 選項在前端設定中維護",
     "(n/a)": "",
     "A License Type with same title already exists": "具有同一標題的許可類型已經存在",
     "A package with the same name and version already exists": "已存在同名同版本的包",

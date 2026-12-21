@@ -1,5 +1,15 @@
 {
   "default": {
+    "BA BL": "BA BL",
+    "Project BA BL Options": "プロジェクトのBA BL選択肢",
+    "Allowed BA BL values for projects": "プロジェクトで使用できるBA BLの値",
+    "BA BL legacy Additional Data keys": "追加データの旧BA BLキー",
+    "Reserved legacy keys - use the dedicated BA BL field instead": "予約済みの旧キーです。専用のBA BLフィールドを使用してください",
+    "Select a configured BA BL": "設定済みのBA BLを選択してください",
+    "Not currently configured": "現在設定されていません",
+    "Loading BA BL options": "BA BLの選択肢を読み込み中",
+    "BA BL options are unavailable - contact an administrator": "BA BLの選択肢を取得できません。管理者にお問い合わせください",
+    "BA BL options are maintained in Frontend Configurations": "BA BLの選択肢はフロントエンド設定で管理されます",
     "(n/a)": "",
     "A License Type with same title already exists": "同じタイトルのライセンスタイプがすでに存在しています",
     "A package with the same name and version already exists": "同じ名前とバージョンのパッケージがすでに存在します",

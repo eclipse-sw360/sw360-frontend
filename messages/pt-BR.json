@@ -1,5 +1,15 @@
 {
   "default": {
+    "BA BL": "BA BL",
+    "Project BA BL Options": "Opções BA BL de projetos",
+    "Allowed BA BL values for projects": "Valores BA BL permitidos para projetos",
+    "BA BL legacy Additional Data keys": "Chaves BA BL antigas de dados adicionais",
+    "Reserved legacy keys - use the dedicated BA BL field instead": "Chaves antigas reservadas: use o campo BA BL dedicado",
+    "Select a configured BA BL": "Selecione um valor BA BL configurado",
+    "Not currently configured": "Não configurado atualmente",
+    "Loading BA BL options": "Carregando opções BA BL",
+    "BA BL options are unavailable - contact an administrator": "Opções BA BL indisponíveis: entre em contato com um administrador",
+    "BA BL options are maintained in Frontend Configurations": "As opções BA BL são gerenciadas nas configurações do frontend",
     "(n/a)": "",
     "A License Type with same title already exists": "Um tipo de licença com o mesmo título já existe",
     "A package with the same name and version already exists": "Já existe um pacote com o mesmo nome e versão",

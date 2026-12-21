@@ -16,6 +16,7 @@ import React, { JSX, useRef, useState } from 'react'
 import { Alert, Modal } from 'react-bootstrap'
 
 import CDXImportStatus from '@/components/CDXImportStatus/CDXImportStatus'
+import ProjectBaBlSelect from '@/components/ProjectAddSummary/ProjectBaBlSelect'
 import { Attachment, AttachmentTypes } from '@/object-types'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 
@@ -42,6 +43,8 @@ interface AlertData {
 const ImportSBOMModal = ({ importSBOMMetadata, setImportSBOMMetadata }: Props): JSX.Element => {
     const t = useTranslations('default')
     const [importState, setImportState] = useState(ImportSBOMState.INIT_STATE)
+    const [baBl, setBaBl] = useState('')
+    const baBlContainer = useRef<HTMLDivElement>(null)
     const [fileFormatError, setFileFormatError] = useState<AlertData | null>(null)
     const [importError, setImportError] = useState<AlertData | null>(null)
     const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
@@ -105,6 +108,8 @@ const ImportSBOMModal = ({ importSBOMMetadata, setImportSBOMMetadata }: Props): 
     }
 
     const importFile = async () => {
+        const baBlSelect = baBlContainer.current?.querySelector('select')
+        if (!isExistingProject && baBlSelect && !baBlSelect.reportValidity()) return
         try {
             setImportState(ImportSBOMState.IMPORTING)
             const start = Date.now() // Capture start time
@@ -123,7 +128,7 @@ const ImportSBOMModal = ({ importSBOMMetadata, setImportSBOMMetadata }: Props): 
                     ? `projects/${importSBOMMetadata.projectId}/import/SBOM?doNotReplacePackageAndRelease=${
                           importSBOMMetadata.doNotReplace === true ? 'true' : 'false'
                       }`
-                    : `projects/import/SBOM?type=${importSBOMMetadata.importType}`,
+                    : `projects/import/SBOM?type=${importSBOMMetadata.importType}${baBl ? `&baBl=${encodeURIComponent(baBl)}` : ''}`,
                 formData,
             )
             const responseText = await response.text()
@@ -285,6 +290,7 @@ const ImportSBOMModal = ({ importSBOMMetadata, setImportSBOMMetadata }: Props): 
             show={importSBOMMetadata.show}
             onHide={closeModal}
             onExited={() => {
+                setBaBl('')
                 setImportSummary(null)
                 setImportTime(null)
                 setImportError(null)
@@ -306,6 +312,14 @@ const ImportSBOMModal = ({ importSBOMMetadata, setImportSBOMMetadata }: Props): 
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body>
+                {!isExistingProject && importSBOMMetadata.show && (
+                    <div ref={baBlContainer}>
+                        <ProjectBaBlSelect
+                            value={baBl}
+                            onChange={setBaBl}
+                        />
+                    </div>
+                )}
                 {fileFormatError && (
                     <Alert
                         variant={fileFormatError.variant}

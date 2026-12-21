@@ -87,6 +87,7 @@ function EditProject({
     const [externalUrls, setExternalUrls] = useState<InputKeyValue[]>([])
     const [externalIds, setExternalIds] = useState<InputKeyValue[]>([])
     const [additionalData, setAdditionalData] = useState<InputKeyValue[]>([])
+    const [originalBaBl, setOriginalBaBl] = useState('')
     const [additionalRoles, setAdditionalRoles] = useState<InputKeyValue[]>([])
     const [moderators, setModerators] = useState<{
         [k: string]: string
@@ -130,6 +131,7 @@ function EditProject({
         ownerCountry: '',
         clearingState: '',
         businessUnit: '',
+        baBl: '',
         preevaluationDeadline: '',
         clearingSummary: '',
         specialRisksOSS: '',
@@ -316,6 +318,7 @@ function EditProject({
                     return notFound()
                 }
                 const project = (await response.json()) as Project
+                setOriginalBaBl(project.baBl ?? '')
 
                 // Check if project has open clearing request using clearingState from project response
                 if (project.clearingRequestId && project.clearingRequestId !== '') {
@@ -451,6 +454,7 @@ function EditProject({
                     ownerCountry: project.ownerCountry ?? '',
                     clearingState: project.clearingState ?? 'OPEN',
                     businessUnit: project.businessUnit ?? '',
+                    baBl: project.baBl ?? '',
                     preevaluationDeadline: project.preevaluationDeadline ?? '',
                     clearingSummary: project.clearingSummary ?? '',
                     specialRisksOSS: project.specialRisksOSS ?? '',
@@ -557,6 +561,8 @@ function EditProject({
     }
 
     const updateProject = async (payload?: ProjectPayload) => {
+        const baBlInput = document.querySelector<HTMLSelectElement>('#project-ba-bl')
+        if (baBlInput && !baBlInput.reportValidity()) return
         try {
             const dataToUpdate = payload ?? projectPayload
             const requests = [
@@ -848,6 +854,7 @@ function EditProject({
                                                 <Tab.Content>
                                                     <Tab.Pane eventKey='summary'>
                                                         <Summary
+                                                            originalBaBl={originalBaBl}
                                                             vendor={vendor}
                                                             setVendor={setVendor}
                                                             externalUrls={externalUrls}

@@ -8,6 +8,8 @@
 // License-Filename: LICENSE
 
 export enum UIConfigKeys {
+    UI_PROJECT_BA_BL = 'ui.project.ba.bl',
+    UI_PROJECT_BA_BL_LEGACY_KEYS = 'ui.project.ba.bl.legacy.keys',
     UI_COMPONENT_EXTERNALKEYS = 'ui.component.externalkeys',
     UI_DOMAINS = 'ui.domains',
     UI_RELEASE_EXTERNALKEYS = 'ui.release.externalkeys',
@@ -37,6 +39,8 @@ export enum UIConfigKeys {
 }
 
 export const ArrayTypeUIConfigKeys: UIConfigKeys[] = [
+    UIConfigKeys.UI_PROJECT_BA_BL,
+    UIConfigKeys.UI_PROJECT_BA_BL_LEGACY_KEYS,
     UIConfigKeys.UI_DOMAINS,
     UIConfigKeys.UI_PROJECT_TYPE,
     UIConfigKeys.UI_STATE,

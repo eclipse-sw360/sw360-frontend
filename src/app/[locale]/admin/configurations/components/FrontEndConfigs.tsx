@@ -117,6 +117,28 @@ const FrontEndConfigs = (): JSX.Element => {
                                 </tr>
                             </thead>
                             <tbody>
+                                <tr id='ui-project-ba-bl'>
+                                    <td className='align-middle fw-bold'>{t('Project BA BL Options')}</td>
+                                    <td>
+                                        <PillsInput
+                                            tags={arrayKeyStates[UIConfigKeys.UI_PROJECT_BA_BL]}
+                                            onTagsChange={onArrayStateChangeHandler(UIConfigKeys.UI_PROJECT_BA_BL)}
+                                        />
+                                    </td>
+                                    <td>{t('Allowed BA BL values for projects')}</td>
+                                </tr>
+                                <tr id='ui-project-ba-bl-legacy-keys'>
+                                    <td className='align-middle fw-bold'>{t('BA BL legacy Additional Data keys')}</td>
+                                    <td>
+                                        <PillsInput
+                                            tags={arrayKeyStates[UIConfigKeys.UI_PROJECT_BA_BL_LEGACY_KEYS]}
+                                            onTagsChange={onArrayStateChangeHandler(
+                                                UIConfigKeys.UI_PROJECT_BA_BL_LEGACY_KEYS,
+                                            )}
+                                        />
+                                    </td>
+                                    <td>{t('Reserved legacy keys - use the dedicated BA BL field instead')}</td>
+                                </tr>
                                 <tr id='ui-domains'>
                                     <td className='align-middle fw-bold'>{t('Domains')}</td>
                                     <td>

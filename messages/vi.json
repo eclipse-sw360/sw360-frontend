@@ -1,5 +1,15 @@
 {
   "default": {
+    "BA BL": "BA BL",
+    "Project BA BL Options": "Các tùy chọn BA BL của dự án",
+    "Allowed BA BL values for projects": "Các giá trị BA BL được phép cho dự án",
+    "BA BL legacy Additional Data keys": "Các khóa BA BL cũ trong dữ liệu bổ sung",
+    "Reserved legacy keys - use the dedicated BA BL field instead": "Các khóa cũ được dành riêng - hãy dùng trường BA BL chuyên biệt",
+    "Select a configured BA BL": "Chọn một BA BL đã được cấu hình",
+    "Not currently configured": "Hiện chưa được cấu hình",
+    "Loading BA BL options": "Đang tải các tùy chọn BA BL",
+    "BA BL options are unavailable - contact an administrator": "Không có tùy chọn BA BL - hãy liên hệ quản trị viên",
+    "BA BL options are maintained in Frontend Configurations": "Các tùy chọn BA BL được quản lý trong cấu hình giao diện",
     "(n/a)": "",
     "A License Type with same title already exists": "Một loại giấy phép có cùng tiêu đề đã tồn tại",
     "A package with the same name and version already exists": "Đã tồn tại gói có cùng tên và phiên bản",

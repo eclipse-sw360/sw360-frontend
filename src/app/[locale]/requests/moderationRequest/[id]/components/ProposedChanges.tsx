@@ -368,7 +368,7 @@ export default function ProposedChanges({
             // keys which were added/updated
             if (deletions[key] !== undefined && additions[key] === deletions[key]) continue
             tableData.push({
-                fieldName: key,
+                fieldName: key === 'baBl' ? t('BA BL') : key,
                 currentValue: getCurrentValue(key, entity),
                 formerValue: deletions[key],
                 suggestedValue: additions[key],
@@ -379,7 +379,7 @@ export default function ProposedChanges({
             if (key === 'attachments') continue
             if (additions[key] !== undefined) continue
             tableData.push({
-                fieldName: key,
+                fieldName: key === 'baBl' ? t('BA BL') : key,
                 currentValue: getCurrentValue(key, entity),
                 formerValue: deletions[key],
                 suggestedValue: undefined,
