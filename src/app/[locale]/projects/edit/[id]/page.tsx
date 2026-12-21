@@ -10,8 +10,9 @@
 'use client'
 
 import { type JSX, use } from 'react'
+import { UiActionGuard } from '@/components/sw360/UiCustomization/UiCustomization'
 import { useConfigKeyValue } from '@/contexts'
-import { ConfigKeys } from '@/object-types'
+import { ConfigKeys, PROJECT_UI_CUSTOMIZATION_IDS } from '@/object-types'
 import EditProject from './components/EditProject'
 
 interface Context {
@@ -26,10 +27,12 @@ const ProjectEditPage = ({ params }: Context): JSX.Element => {
         useConfigKeyValue(ConfigKeys.ENABLE_FLEXIBLE_PROJECT_RELEASE_RELATIONSHIP) === 'true'
 
     return (
-        <EditProject
-            projectId={resolvedParams.id}
-            isDependencyNetworkFeatureEnabled={isDependencyNetworkFeatureEnabled}
-        />
+        <UiActionGuard id={PROJECT_UI_CUSTOMIZATION_IDS.list.editAction}>
+            <EditProject
+                projectId={resolvedParams.id}
+                isDependencyNetworkFeatureEnabled={isDependencyNetworkFeatureEnabled}
+            />
+        </UiActionGuard>
     )
 }
 

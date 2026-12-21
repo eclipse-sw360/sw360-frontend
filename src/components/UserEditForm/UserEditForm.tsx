@@ -9,6 +9,9 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
+'use client'
+
+import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { useConfigValue } from '@/contexts'
@@ -25,6 +28,7 @@ interface Props {
 
 const UserEditForm = ({ userPayload, handleChange, userOperationType, setUserPayload }: Props): JSX.Element => {
     const t = useTranslations('default')
+    const { data: session } = useSession()
     const allowUserGeneralInformationWriteAccess = useConfigValue(
         UIConfigKeys.UI_ENABLE_USER_GENERAL_INFORMATION_WRITE_ACCESS,
     )
@@ -180,14 +184,21 @@ const UserEditForm = ({ userPayload, handleChange, userOperationType, setUserPay
                         required
                     >
                         <option value=''>{t('Select primary role')}</option>
-                        {Object.entries(UserGroupType).map(([key, value]) => (
-                            <option
-                                key={key}
-                                value={key}
-                            >
-                                {t(value as never)}
-                            </option>
-                        ))}
+                        {Object.entries(UserGroupType)
+                            .filter(
+                                ([key]) =>
+                                    key !== UserGroupType.SUPER_ADMIN ||
+                                    (userOperationType === UserOperationType.EDIT &&
+                                        session?.user?.userGroup === UserGroupType.SUPER_ADMIN),
+                            )
+                            .map(([key, value]) => (
+                                <option
+                                    key={key}
+                                    value={key}
+                                >
+                                    {t(value as never)}
+                                </option>
+                            ))}
                     </select>
                 </div>
             </div>

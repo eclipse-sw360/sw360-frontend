@@ -1026,6 +1026,7 @@ export default function TreeView({
                             hidden={
                                 !(
                                     userIdentity?.userGroup === UserGroupType.ADMIN ||
+                                    userIdentity?.userGroup === UserGroupType.SUPER_ADMIN ||
                                     userIdentity?.userGroup === UserGroupType.CLEARING_ADMIN ||
                                     userIdentity?.userGroup === UserGroupType.SW360_ADMIN
                                 )

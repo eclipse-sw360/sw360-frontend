@@ -36,6 +36,7 @@ import {
     BsPencil,
 } from 'react-icons/bs'
 import LicenseClearing, { type LicenseClearingData } from '@/components/LicenseClearing'
+import { UiCustomizationTarget } from '@/components/sw360/UiCustomization/UiCustomization'
 import { useConfigKeyValue, useConfigValue } from '@/contexts'
 import { PROJECT_NOT_FOUND_WARNING_KEY, useStoredWarning } from '@/hooks'
 import {
@@ -45,6 +46,7 @@ import {
     ErrorDetails,
     PageableQueryParam,
     PaginationMeta,
+    PROJECT_UI_CUSTOMIZATION_IDS,
     Project as TypeProject,
     UIConfigKeys,
     UserGroupPriority,
@@ -157,7 +159,11 @@ function Project(): JSX.Element {
     const handleEditProject = (projectId: string) => {
         const project = projectData.find((proj) => proj['_links']?.['self']?.['href']?.split('/').at(-1) === projectId)
         const createdByEmail = project?.['_embedded']?.['createdBy']
-        if (userIdentity?.email === createdByEmail || userIdentity?.userGroup === UserGroupType.ADMIN) {
+        if (
+            userIdentity?.email === createdByEmail ||
+            userIdentity?.userGroup === UserGroupType.ADMIN ||
+            userIdentity?.userGroup === UserGroupType.SUPER_ADMIN
+        ) {
             MessageService.info(t('You are editing the original document'))
             router.push(`/projects/edit/${projectId}`)
         } else {
@@ -491,189 +497,244 @@ function Project(): JSX.Element {
                                             height: 28,
                                         }}
                                     >
-                                        {attachments.length === 1 && (
-                                            <OverlayTrigger
-                                                placement='left'
-                                                overlay={
-                                                    <Tooltip>
-                                                        <div className='text-start'>
-                                                            {attachments[0].filename}
-                                                            <br />
-                                                            {t('by')} {attachments[0].createdBy ?? ''}
-                                                        </div>
-                                                    </Tooltip>
-                                                }
+                                        {attachments.length > 0 && (
+                                            <UiCustomizationTarget
+                                                id={PROJECT_UI_CUSTOMIZATION_IDS.list.attachmentAction}
+                                                defaultLabel={t('Attachments')}
+                                                layout='icon'
                                             >
+                                                {(label) =>
+                                                    attachments.length === 1 ? (
+                                                        <OverlayTrigger
+                                                            placement='left'
+                                                            overlay={
+                                                                <Tooltip>
+                                                                    <div className='text-start'>
+                                                                        <strong>{label}</strong>
+                                                                        <br />
+                                                                        {attachments[0].filename}
+                                                                        <br />
+                                                                        {t('by')} {attachments[0].createdBy ?? ''}
+                                                                    </div>
+                                                                </Tooltip>
+                                                            }
+                                                        >
+                                                            <span
+                                                                className='d-inline-flex align-items-center justify-content-center'
+                                                                style={{
+                                                                    width: 28,
+                                                                    height: 28,
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                                onClick={() => void handleSingleAttachmentDownload()}
+                                                            >
+                                                                <BsPaperclip
+                                                                    className='btn-icon'
+                                                                    size={20}
+                                                                />
+                                                            </span>
+                                                        </OverlayTrigger>
+                                                    ) : (
+                                                        <OverlayTrigger
+                                                            placement='left'
+                                                            overlay={
+                                                                <Tooltip>
+                                                                    <div className='text-start'>
+                                                                        <strong>{`${attachments.length} ${label}`}</strong>
+                                                                        {attachments.map((att) => (
+                                                                            <div key={att.attachmentContentId}>
+                                                                                {att.filename} ({t('by')}{' '}
+                                                                                {att.createdBy ?? ''})
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                </Tooltip>
+                                                            }
+                                                        >
+                                                            <Link
+                                                                href={`/projects/detail/${id}?tab=attachments`}
+                                                                className='d-inline-flex align-items-center justify-content-center position-relative'
+                                                                style={{
+                                                                    width: 28,
+                                                                    height: 28,
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                            >
+                                                                <BsPaperclip
+                                                                    className='btn-icon'
+                                                                    size={20}
+                                                                />
+                                                                <span className='position-absolute badge rounded-pill bg-primary attachment-badge'>
+                                                                    {attachments.length}
+                                                                </span>
+                                                            </Link>
+                                                        </OverlayTrigger>
+                                                    )
+                                                }
+                                            </UiCustomizationTarget>
+                                        )}
+                                    </span>
+                                    <span className='border-start align-self-stretch mx-1 my-1' />
+                                    <UiCustomizationTarget
+                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.editAction}
+                                        defaultLabel={t('Edit')}
+                                        layout='icon'
+                                    >
+                                        {(label) => (
+                                            <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
                                                 <span
                                                     className='d-inline-flex align-items-center justify-content-center'
                                                     style={{
                                                         width: 28,
                                                         height: 28,
-                                                        cursor: 'pointer',
                                                     }}
-                                                    onClick={() => void handleSingleAttachmentDownload()}
+                                                    onClick={() => handleEditProject(id)}
                                                 >
-                                                    <BsPaperclip
+                                                    <BsPencil
                                                         className='btn-icon'
                                                         size={20}
                                                     />
                                                 </span>
                                             </OverlayTrigger>
                                         )}
-                                        {attachments.length > 1 && (
-                                            <OverlayTrigger
-                                                placement='left'
-                                                overlay={
-                                                    <Tooltip>
-                                                        <div className='text-start'>
-                                                            <strong>{`${attachments.length} ${t('Attachments')}`}</strong>
-                                                            {attachments.map((att) => (
-                                                                <div key={att.attachmentContentId}>
-                                                                    {att.filename} ({t('by')} {att.createdBy ?? ''})
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </Tooltip>
-                                                }
-                                            >
+                                    </UiCustomizationTarget>
+                                    <span className='border-start align-self-stretch mx-1 my-1' />
+                                    <UiCustomizationTarget
+                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.clearingRequestAction}
+                                        layout='icon'
+                                        defaultLabel={t(
+                                            projectClearingRequestId
+                                                ? 'View Clearing Request'
+                                                : 'Create Clearing Request',
+                                        )}
+                                    >
+                                        {(label) =>
+                                            projectClearingRequestId && projectClearingRequestId !== '' ? (
+                                                <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
+                                                    <span
+                                                        className='d-inline-flex align-items-center justify-content-center'
+                                                        style={{
+                                                            width: 28,
+                                                            height: 28,
+                                                        }}
+                                                        onClick={() => {
+                                                            setClearingRequestId(projectClearingRequestId)
+                                                            setShowViewCRModal(true)
+                                                        }}
+                                                    >
+                                                        <BsCheck2Square
+                                                            size={20}
+                                                            className={`btn-icon overlay-trigger ${isOpenClearingRequest ? 'cr-icon-highlighted' : ''}`}
+                                                        />
+                                                    </span>
+                                                </OverlayTrigger>
+                                            ) : crIsAllowed ? (
+                                                <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
+                                                    <span
+                                                        className='d-inline-flex align-items-center justify-content-center'
+                                                        style={{
+                                                            width: 28,
+                                                            height: 28,
+                                                        }}
+                                                        onClick={() => {
+                                                            setCreateCRProjectId(id)
+                                                            setShowCreateCRModal(true)
+                                                        }}
+                                                    >
+                                                        <BsCheck2Square
+                                                            size={20}
+                                                            className='btn-icon overlay-trigger'
+                                                        />
+                                                    </span>
+                                                </OverlayTrigger>
+                                            ) : (
+                                                <OverlayTrigger
+                                                    overlay={
+                                                        <Tooltip>
+                                                            {t(
+                                                                'CR is disabled for projects with specific Business unit or PRIVATE or CLOSED projects',
+                                                            )}
+                                                        </Tooltip>
+                                                    }
+                                                >
+                                                    <span
+                                                        className='d-inline-flex align-items-center justify-content-center'
+                                                        style={{
+                                                            width: 28,
+                                                            height: 28,
+                                                        }}
+                                                    >
+                                                        <BsCheck2Square
+                                                            size={20}
+                                                            className='btn-icon overlay-trigger icon-disabled'
+                                                        />
+                                                    </span>
+                                                </OverlayTrigger>
+                                            )
+                                        }
+                                    </UiCustomizationTarget>
+                                    <span className='border-start align-self-stretch mx-1 my-1' />
+                                    <UiCustomizationTarget
+                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.duplicateAction}
+                                        defaultLabel={t('Duplicate')}
+                                        layout='icon'
+                                    >
+                                        {(label) => (
+                                            <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
                                                 <Link
-                                                    href={`/projects/detail/${id}?tab=attachments`}
-                                                    className='d-inline-flex align-items-center justify-content-center position-relative'
+                                                    href={`/projects/duplicate/${id}`}
+                                                    className='overlay-trigger d-inline-flex align-items-center justify-content-center'
                                                     style={{
                                                         width: 28,
                                                         height: 28,
-                                                        cursor: 'pointer',
                                                     }}
                                                 >
-                                                    <BsPaperclip
-                                                        className='btn-icon'
+                                                    <BsClipboard
+                                                        className='btn-icon mt-0'
                                                         size={20}
                                                     />
-                                                    <span className='position-absolute badge rounded-pill bg-primary attachment-badge'>
-                                                        {attachments.length}
-                                                    </span>
                                                 </Link>
                                             </OverlayTrigger>
                                         )}
-                                    </span>
-                                    <span className='border-start align-self-stretch mx-1 my-1' />
-                                    <OverlayTrigger overlay={<Tooltip>{t('Edit')}</Tooltip>}>
-                                        <span
-                                            className='d-inline-flex align-items-center justify-content-center'
-                                            style={{
-                                                width: 28,
-                                                height: 28,
-                                            }}
-                                            onClick={() => handleEditProject(id)}
-                                        >
-                                            <BsPencil
-                                                className='btn-icon'
-                                                size={20}
-                                            />
-                                        </span>
-                                    </OverlayTrigger>
-                                    <span className='border-start align-self-stretch mx-1 my-1' />
-                                    {projectClearingRequestId && projectClearingRequestId !== '' ? (
-                                        <OverlayTrigger overlay={<Tooltip>{t('View Clearing Request')}</Tooltip>}>
-                                            <span
-                                                className='d-inline-flex align-items-center justify-content-center'
-                                                style={{
-                                                    width: 28,
-                                                    height: 28,
-                                                }}
-                                                onClick={() => {
-                                                    setClearingRequestId(projectClearingRequestId)
-                                                    setShowViewCRModal(true)
-                                                }}
-                                            >
-                                                <BsCheck2Square
-                                                    size={20}
-                                                    className={`btn-icon overlay-trigger ${isOpenClearingRequest ? 'cr-icon-highlighted' : ''}`}
-                                                />
-                                            </span>
-                                        </OverlayTrigger>
-                                    ) : crIsAllowed ? (
-                                        <OverlayTrigger overlay={<Tooltip>{t('Create Clearing Request')}</Tooltip>}>
-                                            <span
-                                                className='d-inline-flex align-items-center justify-content-center'
-                                                style={{
-                                                    width: 28,
-                                                    height: 28,
-                                                }}
-                                                onClick={() => {
-                                                    setCreateCRProjectId(id)
-                                                    setShowCreateCRModal(true)
-                                                }}
-                                            >
-                                                <BsCheck2Square
-                                                    size={20}
-                                                    className='btn-icon overlay-trigger'
-                                                />
-                                            </span>
-                                        </OverlayTrigger>
-                                    ) : (
-                                        <OverlayTrigger
-                                            overlay={
-                                                <Tooltip>
-                                                    {t(
-                                                        'CR is disabled for projects with specific Business unit or PRIVATE or CLOSED projects',
-                                                    )}
-                                                </Tooltip>
-                                            }
-                                        >
-                                            <span
-                                                className='d-inline-flex align-items-center justify-content-center'
-                                                style={{
-                                                    width: 28,
-                                                    height: 28,
-                                                }}
-                                            >
-                                                <BsCheck2Square
-                                                    size={20}
-                                                    className='btn-icon overlay-trigger icon-disabled'
-                                                />
-                                            </span>
-                                        </OverlayTrigger>
-                                    )}
-                                    <span className='border-start align-self-stretch mx-1 my-1' />
-                                    <OverlayTrigger overlay={<Tooltip>{t('Duplicate')}</Tooltip>}>
-                                        <Link
-                                            href={`/projects/duplicate/${id}`}
-                                            className='overlay-trigger d-inline-flex align-items-center justify-content-center'
-                                            style={{
-                                                width: 28,
-                                                height: 28,
-                                            }}
-                                        >
-                                            <BsClipboard
-                                                className='btn-icon mt-0'
-                                                size={20}
-                                            />
-                                        </Link>
-                                    </OverlayTrigger>
+                                    </UiCustomizationTarget>
 
                                     <span className='border-start align-self-stretch mx-1 my-1' />
-                                    <OverlayTrigger overlay={<Tooltip>{t('Delete')}</Tooltip>}>
-                                        <span
-                                            className='d-inline-flex align-items-center justify-content-center'
-                                            style={{
-                                                width: 28,
-                                                height: 28,
-                                            }}
-                                        >
-                                            <BsFillTrashFill
-                                                className='btn-icon'
-                                                size={20}
-                                                onClick={() => {
-                                                    if (projectClearingRequestId && projectClearingRequestId !== '') {
-                                                        handleDeleteProject(id, projectClearingRequestId, clearingState)
-                                                    } else {
-                                                        handleDeleteProject(id)
-                                                    }
-                                                }}
-                                            />
-                                        </span>
-                                    </OverlayTrigger>
+                                    <UiCustomizationTarget
+                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.deleteAction}
+                                        defaultLabel={t('Delete')}
+                                        layout='icon'
+                                    >
+                                        {(label) => (
+                                            <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
+                                                <span
+                                                    className='d-inline-flex align-items-center justify-content-center'
+                                                    style={{
+                                                        width: 28,
+                                                        height: 28,
+                                                    }}
+                                                >
+                                                    <BsFillTrashFill
+                                                        className='btn-icon'
+                                                        size={20}
+                                                        onClick={() => {
+                                                            if (
+                                                                projectClearingRequestId &&
+                                                                projectClearingRequestId !== ''
+                                                            ) {
+                                                                handleDeleteProject(
+                                                                    id,
+                                                                    projectClearingRequestId,
+                                                                    clearingState,
+                                                                )
+                                                            } else {
+                                                                handleDeleteProject(id)
+                                                            }
+                                                        }}
+                                                    />
+                                                </span>
+                                            </OverlayTrigger>
+                                        )}
+                                    </UiCustomizationTarget>
                                 </span>
                             )}
                         </>
@@ -1132,71 +1193,127 @@ function Project(): JSX.Element {
                                         className='btn-group col-auto'
                                         role='group'
                                     >
-                                        <button
-                                            className='btn btn-primary'
-                                            onClick={handleAddProject}
-                                            disabled={userIdentity?.userGroup === UserGroupType.SECURITY_USER}
+                                        <UiCustomizationTarget
+                                            id={PROJECT_UI_CUSTOMIZATION_IDS.list.addProject}
+                                            defaultLabel={t('Add Project')}
                                         >
-                                            {t('Add Project')}
-                                        </button>
+                                            {(label) => (
+                                                <button
+                                                    className='btn btn-primary'
+                                                    onClick={handleAddProject}
+                                                    disabled={userIdentity?.userGroup === UserGroupType.SECURITY_USER}
+                                                >
+                                                    {label}
+                                                </button>
+                                            )}
+                                        </UiCustomizationTarget>
                                         {userIdentity?.userGroup &&
                                             UserGroupPriority[userIdentity.userGroup] <=
                                                 UserGroupPriority[normalizedSbomImportExportAccessUserRole] && (
-                                                <Dropdown>
-                                                    <Dropdown.Toggle variant='secondary'>
-                                                        {t('Import SBOM')}
-                                                    </Dropdown.Toggle>
-                                                    <Dropdown.Menu>
-                                                        <Dropdown.Item
-                                                            onClick={() =>
-                                                                setImportSBOMMetadata({
-                                                                    importType: 'SPDX',
-                                                                    show: true,
-                                                                })
-                                                            }
-                                                        >
-                                                            {t('SPDX')}
-                                                        </Dropdown.Item>
-                                                        <Dropdown.Item
-                                                            onClick={() =>
-                                                                setImportSBOMMetadata({
-                                                                    importType: 'CycloneDx',
-                                                                    show: true,
-                                                                })
-                                                            }
-                                                        >
-                                                            {t('CycloneDX')}
-                                                        </Dropdown.Item>
-                                                    </Dropdown.Menu>
-                                                </Dropdown>
+                                                <UiCustomizationTarget
+                                                    id={PROJECT_UI_CUSTOMIZATION_IDS.list.importSbom}
+                                                    defaultLabel={t('Import SBOM')}
+                                                >
+                                                    {(label) => (
+                                                        <Dropdown>
+                                                            <Dropdown.Toggle variant='secondary'>
+                                                                {label}
+                                                            </Dropdown.Toggle>
+                                                            <Dropdown.Menu>
+                                                                <UiCustomizationTarget
+                                                                    id={PROJECT_UI_CUSTOMIZATION_IDS.list.importSpdx}
+                                                                    defaultLabel={t('SPDX')}
+                                                                >
+                                                                    {(itemLabel) => (
+                                                                        <Dropdown.Item
+                                                                            onClick={() =>
+                                                                                setImportSBOMMetadata({
+                                                                                    importType: 'SPDX',
+                                                                                    show: true,
+                                                                                })
+                                                                            }
+                                                                        >
+                                                                            {itemLabel}
+                                                                        </Dropdown.Item>
+                                                                    )}
+                                                                </UiCustomizationTarget>
+                                                                <UiCustomizationTarget
+                                                                    id={
+                                                                        PROJECT_UI_CUSTOMIZATION_IDS.list
+                                                                            .importCycloneDx
+                                                                    }
+                                                                    defaultLabel={t('CycloneDX')}
+                                                                >
+                                                                    {(itemLabel) => (
+                                                                        <Dropdown.Item
+                                                                            onClick={() =>
+                                                                                setImportSBOMMetadata({
+                                                                                    importType: 'CycloneDx',
+                                                                                    show: true,
+                                                                                })
+                                                                            }
+                                                                        >
+                                                                            {itemLabel}
+                                                                        </Dropdown.Item>
+                                                                    )}
+                                                                </UiCustomizationTarget>
+                                                            </Dropdown.Menu>
+                                                        </Dropdown>
+                                                    )}
+                                                </UiCustomizationTarget>
                                             )}
                                     </div>
-                                    <Dropdown className='col-auto'>
-                                        <Dropdown.Toggle variant='secondary'>{t('Export Spreadsheet')}</Dropdown.Toggle>
-                                        <Dropdown.Menu>
-                                            <Dropdown.Item
-                                                onClick={() =>
-                                                    void exportProjectSpreadsheet({
-                                                        withLinkedRelease: false,
-                                                    })
-                                                }
-                                            >
-                                                {t('Projects only')}
-                                            </Dropdown.Item>
-                                            <Dropdown.Item
-                                                onClick={() =>
-                                                    void exportProjectSpreadsheet({
-                                                        withLinkedRelease: true,
-                                                    })
-                                                }
-                                            >
-                                                {t('Projects with linked releases')}
-                                            </Dropdown.Item>
-                                        </Dropdown.Menu>
-                                    </Dropdown>
+                                    <UiCustomizationTarget
+                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.exportSpreadsheet}
+                                        defaultLabel={t('Export Spreadsheet')}
+                                    >
+                                        {(label) => (
+                                            <Dropdown className='col-auto'>
+                                                <Dropdown.Toggle variant='secondary'>{label}</Dropdown.Toggle>
+                                                <Dropdown.Menu>
+                                                    <UiCustomizationTarget
+                                                        id={PROJECT_UI_CUSTOMIZATION_IDS.list.exportProjectsOnly}
+                                                        defaultLabel={t('Projects only')}
+                                                    >
+                                                        {(itemLabel) => (
+                                                            <Dropdown.Item
+                                                                onClick={() =>
+                                                                    void exportProjectSpreadsheet({
+                                                                        withLinkedRelease: false,
+                                                                    })
+                                                                }
+                                                            >
+                                                                {itemLabel}
+                                                            </Dropdown.Item>
+                                                        )}
+                                                    </UiCustomizationTarget>
+                                                    <UiCustomizationTarget
+                                                        id={
+                                                            PROJECT_UI_CUSTOMIZATION_IDS.list.exportProjectsWithReleases
+                                                        }
+                                                        defaultLabel={t('Projects with linked releases')}
+                                                    >
+                                                        {(itemLabel) => (
+                                                            <Dropdown.Item
+                                                                onClick={() =>
+                                                                    void exportProjectSpreadsheet({
+                                                                        withLinkedRelease: true,
+                                                                    })
+                                                                }
+                                                            >
+                                                                {itemLabel}
+                                                            </Dropdown.Item>
+                                                        )}
+                                                    </UiCustomizationTarget>
+                                                </Dropdown.Menu>
+                                            </Dropdown>
+                                        )}
+                                    </UiCustomizationTarget>
                                 </div>
                             </div>
-                            <div className='col-auto buttonheader-title'>{t('PROJECTS')}</div>
+                            <div className='col-auto buttonheader-title d-flex align-items-center gap-2'>
+                                {t('PROJECTS')}
+                            </div>
                         </div>
                         <div className='mb-3'>
                             {pageableQueryParam && table && paginationMeta ? (

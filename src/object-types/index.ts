@@ -125,6 +125,14 @@ import SPDX from './spdx/SPDX'
 import SPDXDocument from './spdx/SPDXDocument'
 import ToastData from './ToastData'
 import { ProcessedUiConfig, parseRawUiConfig, UiConfiguration } from './UiConfiguration'
+import {
+    EMPTY_UI_CUSTOMIZATIONS,
+    PROJECT_REQUIRED_CREATE_FIELDS,
+    PROJECT_UI_CUSTOMIZATION_IDS,
+    parseUiCustomizations,
+    UiCustomization,
+    UiCustomizations,
+} from './UiCustomizations'
 import UpdateClearingRequestPayload from './UpdateClearingRequestPayload'
 import UpdateCommentModalMetadata from './UpdateCommentModalMetadata'
 import { User, UserPayload } from './User'
@@ -244,6 +252,8 @@ export type {
     ToastData,
     TypedEntity,
     UiConfiguration,
+    UiCustomization,
+    UiCustomizations,
     UpdateClearingRequestPayload,
     UpdateCommentModalMetadata,
     User,
@@ -268,16 +278,20 @@ export {
     ConfigKeys,
     ConfigurationContainers,
     DocumentTypes,
+    EMPTY_UI_CUSTOMIZATIONS,
     LicenseTabIds,
     MainlineState,
     MaxEntries,
     MergeOrSplitActionType,
     NavList,
     ObligationType,
+    PROJECT_REQUIRED_CREATE_FIELDS,
+    PROJECT_UI_CUSTOMIZATION_IDS,
     Preferences,
     ProjectRelationship,
     ProjectVulnerabilityTabType,
     parseRawUiConfig,
+    parseUiCustomizations,
     ReleaseClearingStateMapping,
     ReleaseRelationship,
     ReleaseTabIds,

@@ -16,11 +16,16 @@ import LicenseInfoHeader from './component/Administration/LicenseInfoHeader'
 import Lifecycle from './component/Administration/LifeCycle'
 
 interface Props {
+    isNewProject?: boolean
     projectPayload: ProjectPayload
     setProjectPayload: React.Dispatch<React.SetStateAction<ProjectPayload>>
 }
 
-export default function Administration({ projectPayload, setProjectPayload }: Props): JSX.Element {
+export default function Administration({
+    projectPayload,
+    setProjectPayload,
+    isNewProject = false,
+}: Props): JSX.Element {
     return (
         <>
             <div className='ms-1'>
@@ -29,6 +34,7 @@ export default function Administration({ projectPayload, setProjectPayload }: Pr
                     setProjectPayload={setProjectPayload}
                 />
                 <Lifecycle
+                    isNewProject={isNewProject}
                     projectPayload={projectPayload}
                     setProjectPayload={setProjectPayload}
                 />

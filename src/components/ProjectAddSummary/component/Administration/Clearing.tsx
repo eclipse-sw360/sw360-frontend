@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl'
 import { ShowInfoOnHover } from 'next-sw360'
 import { type JSX, useEffect } from 'react'
 import DateField from '@/components/DateField'
+import ProjectFieldCustomization from '@/components/sw360/UiCustomization/ProjectFieldCustomization'
 
 import { useConfigValue } from '@/contexts'
 import { ProjectPayload, UIConfigKeys } from '@/object-types'
@@ -64,186 +65,267 @@ export default function Clearing({ projectPayload, setProjectPayload }: Props): 
                 <h6 className='header pb-2 px-2'>{t('Clearing')}</h6>
                 <div className='row with-divider py-3'>
                     <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.clearingState'
-                            className='form-label fw-bold'
+                        <ProjectFieldCustomization
+                            field='clearingState'
+                            defaultLabel={t('Clearing State')}
                         >
-                            {t('Clearing State')}
-                        </label>
-                        <select
-                            className='form-select'
-                            id='addProjects.clearingState'
-                            aria-describedby='addProjects.clearingState.HelpBlock'
-                            name='clearingState'
-                            value={projectPayload.clearingState ?? 'OPEN'}
-                            onChange={updateInputField}
-                        >
-                            <option value='OPEN'>{t('Open')}</option>
-                            <option value='IN_PROGRESS'>{t('In Progress')}</option>
-                            <option value='CLOSED'>{t('Closed')}</option>
-                        </select>
-                        <div
-                            className='form-text'
-                            id='addProjects.clearingState.HelpBlock'
-                        >
-                            <ShowInfoOnHover text={CLEARING_STATE_INFO} />{' '}
-                            {t('Learn more about project clearing state')}
-                        </div>
-                    </div>
-                    <div className='col-lg-4'>
-                        <label
-                            htmlFor='addProjects.clearingTeam'
-                            className='form-label fw-bold'
-                        >
-                            {t('Clearing Team')}
-                        </label>
-                        <select
-                            className='form-select'
-                            id='addProjects.clearingTeam'
-                            aria-label='Clearing Team'
-                            name='clearingTeam'
-                            value={projectPayload.clearingTeam ?? 'UNKNOWN'}
-                            onChange={updateInputField}
-                        >
-                            {unknownClearingTeamEnabled && <option value={'UNKNOWN'}>{t('Unknown')}</option>}
-                            {projectClearingTeams &&
-                                projectClearingTeams.map((team) => (
-                                    <option
-                                        value={team}
-                                        key={team}
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.clearingState'
+                                        className='form-label fw-bold'
                                     >
-                                        {team}
-                                    </option>
-                                ))}
-                        </select>
+                                        {label}
+                                    </label>
+                                    <select
+                                        className='form-select'
+                                        id='addProjects.clearingState'
+                                        aria-describedby='addProjects.clearingState.HelpBlock'
+                                        name='clearingState'
+                                        value={projectPayload.clearingState ?? 'OPEN'}
+                                        onChange={updateInputField}
+                                    >
+                                        <option value='OPEN'>{t('Open')}</option>
+                                        <option value='IN_PROGRESS'>{t('In Progress')}</option>
+                                        <option value='CLOSED'>{t('Closed')}</option>
+                                    </select>
+                                    <div
+                                        className='form-text'
+                                        id='addProjects.clearingState.HelpBlock'
+                                    >
+                                        <ShowInfoOnHover text={CLEARING_STATE_INFO} />{' '}
+                                        {t('Learn more about project clearing state')}
+                                    </div>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                     <div className='col-lg-4'>
-                        <DateField
-                            id='addProjects.deadlinePreEvaluation'
-                            name='preevaluationDeadline'
-                            ariaLabel='Deadline for pre-evaluation'
-                            label={t('Deadline for pre-evaluation')}
-                            placeholder='Pre-evaluation date YYYY-MM-DD'
-                            value={projectPayload.preevaluationDeadline ?? ''}
-                            onChange={(normalized) => {
-                                setProjectPayload({
-                                    ...projectPayload,
-                                    preevaluationDeadline: normalized,
-                                })
-                            }}
-                        />
+                        <ProjectFieldCustomization
+                            field='clearingTeam'
+                            defaultLabel={t('Clearing Team')}
+                        >
+                            {(label) => (
+                                <>
+                                    <label
+                                        htmlFor='addProjects.clearingTeam'
+                                        className='form-label fw-bold'
+                                    >
+                                        {label}
+                                    </label>
+                                    <select
+                                        className='form-select'
+                                        id='addProjects.clearingTeam'
+                                        aria-label='Clearing Team'
+                                        name='clearingTeam'
+                                        value={projectPayload.clearingTeam ?? 'UNKNOWN'}
+                                        onChange={updateInputField}
+                                    >
+                                        {unknownClearingTeamEnabled && (
+                                            <option value={'UNKNOWN'}>{t('Unknown')}</option>
+                                        )}
+                                        {projectClearingTeams &&
+                                            projectClearingTeams.map((team) => (
+                                                <option
+                                                    value={team}
+                                                    key={team}
+                                                >
+                                                    {team}
+                                                </option>
+                                            ))}
+                                    </select>
+                                </>
+                            )}
+                        </ProjectFieldCustomization>
+                    </div>
+                    <div className='col-lg-4'>
+                        <ProjectFieldCustomization
+                            field='preevaluationDeadline'
+                            defaultLabel={t('Deadline for pre-evaluation')}
+                        >
+                            {(label) => (
+                                <DateField
+                                    id='addProjects.deadlinePreEvaluation'
+                                    name='preevaluationDeadline'
+                                    ariaLabel='Deadline for pre-evaluation'
+                                    label={label}
+                                    placeholder='Pre-evaluation date YYYY-MM-DD'
+                                    value={projectPayload.preevaluationDeadline ?? ''}
+                                    onChange={(normalized) => {
+                                        setProjectPayload({
+                                            ...projectPayload,
+                                            preevaluationDeadline: normalized,
+                                        })
+                                    }}
+                                />
+                            )}
+                        </ProjectFieldCustomization>
                     </div>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.clearingSummary'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='clearingSummary'
+                        defaultLabel={t('Clearing summary')}
                     >
-                        {t('Clearing summary')}
-                    </label>
-                    <textarea
-                        className='form-control textarea-summary'
-                        aria-label='Clearing Summary'
-                        id='addProjects.clearingSummary'
-                        name='clearingSummary'
-                        value={projectPayload.clearingSummary}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.clearingSummary'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control textarea-summary'
+                                    aria-label='Clearing Summary'
+                                    id='addProjects.clearingSummary'
+                                    name='clearingSummary'
+                                    value={projectPayload.clearingSummary}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.specialRiskOpenSourceSoftware'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='specialRisksOSS'
+                        defaultLabel={t('Special risk Open Source Software')}
                     >
-                        {t('Special risk Open Source Software')}
-                    </label>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.specialRiskOpenSourceSoftware'
-                        aria-label='Special Risk Open Source Software'
-                        style={{
-                            height: '120px',
-                        }}
-                        name='specialRisksOSS'
-                        value={projectPayload.specialRisksOSS}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.specialRiskOpenSourceSoftware'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control'
+                                    id='addProjects.specialRiskOpenSourceSoftware'
+                                    aria-label='Special Risk Open Source Software'
+                                    style={{
+                                        height: '120px',
+                                    }}
+                                    name='specialRisksOSS'
+                                    value={projectPayload.specialRisksOSS}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.generalRiskThirdPartySoftware'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='generalRisks3rdParty'
+                        defaultLabel={t('General risks 3rd party software')}
                     >
-                        {t('General risks 3rd party software')}
-                    </label>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.generalRiskThirdPartySoftware'
-                        aria-label={t('General risks 3rd party software')}
-                        style={{
-                            height: '120px',
-                        }}
-                        name='generalRisks3rdParty'
-                        value={projectPayload.generalRisks3rdParty}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.generalRiskThirdPartySoftware'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control'
+                                    id='addProjects.generalRiskThirdPartySoftware'
+                                    aria-label={t('General risks 3rd party software')}
+                                    style={{
+                                        height: '120px',
+                                    }}
+                                    name='generalRisks3rdParty'
+                                    value={projectPayload.generalRisks3rdParty}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.specialRiskThirdPartySoftware'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='specialRisks3rdParty'
+                        defaultLabel={t('Special risks 3rd party software')}
                     >
-                        {t('Special risks 3rd party software')}
-                    </label>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.specialRiskThirdPartySoftware'
-                        aria-label='Special risk 3rd party software'
-                        style={{
-                            height: '120px',
-                        }}
-                        name='specialRisks3rdParty'
-                        value={projectPayload.specialRisks3rdParty}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.specialRiskThirdPartySoftware'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control'
+                                    id='addProjects.specialRiskThirdPartySoftware'
+                                    aria-label='Special risk 3rd party software'
+                                    style={{
+                                        height: '120px',
+                                    }}
+                                    name='specialRisks3rdParty'
+                                    value={projectPayload.specialRisks3rdParty}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.salesAndDeliveryChannels'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='deliveryChannels'
+                        defaultLabel={t('Sales and delivery channels')}
                     >
-                        {t('Sales and delivery channels')}
-                    </label>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.salesAndDeliveryChannels'
-                        aria-label='Sales and delivery channels'
-                        style={{
-                            height: '120px',
-                        }}
-                        name='deliveryChannels'
-                        value={projectPayload.deliveryChannels}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.salesAndDeliveryChannels'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control'
+                                    id='addProjects.salesAndDeliveryChannels'
+                                    aria-label='Sales and delivery channels'
+                                    style={{
+                                        height: '120px',
+                                    }}
+                                    name='deliveryChannels'
+                                    value={projectPayload.deliveryChannels}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
                 <div className='row with-divider py-3'>
-                    <label
-                        htmlFor='addProjects.remarksAdditionalRequirements'
-                        className='form-label fw-bold'
+                    <ProjectFieldCustomization
+                        field='remarksAdditionalRequirements'
+                        defaultLabel={t('Remarks additional requirements')}
                     >
-                        {t('Remarks additional requirements')}
-                    </label>
-                    <textarea
-                        className='form-control'
-                        id='addProjects.remarksAdditionalRequirements'
-                        aria-label='Remarks additional requirements'
-                        style={{
-                            height: '120px',
-                        }}
-                        name='remarksAdditionalRequirements'
-                        value={projectPayload.remarksAdditionalRequirements}
-                        onChange={updateInputField}
-                    ></textarea>
+                        {(label) => (
+                            <>
+                                <label
+                                    htmlFor='addProjects.remarksAdditionalRequirements'
+                                    className='form-label fw-bold'
+                                >
+                                    {label}
+                                </label>
+                                <textarea
+                                    className='form-control'
+                                    id='addProjects.remarksAdditionalRequirements'
+                                    aria-label='Remarks additional requirements'
+                                    style={{
+                                        height: '120px',
+                                    }}
+                                    name='remarksAdditionalRequirements'
+                                    value={projectPayload.remarksAdditionalRequirements}
+                                    onChange={updateInputField}
+                                ></textarea>
+                            </>
+                        )}
+                    </ProjectFieldCustomization>
                 </div>
             </div>
         </>

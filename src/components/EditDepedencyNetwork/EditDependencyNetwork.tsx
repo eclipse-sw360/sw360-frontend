@@ -17,6 +17,11 @@ import React, { type JSX, ReactNode, useCallback, useEffect, useRef, useState } 
 import { Alert, Tooltip as BootstrapTooltip, Button, Form, Modal, OverlayTrigger, Spinner } from 'react-bootstrap'
 import { BsArrowCounterclockwise, BsFillTrashFill, BsInfoCircle, BsPlusLg, BsQuestionCircle } from 'react-icons/bs'
 import {
+    LinkedTableAction,
+    useLinkedTableCustomization,
+} from '@/components/sw360/UiCustomization/LinkedTableCustomization'
+import { useUiCustomization } from '@/contexts'
+import {
     Embedded,
     MainlineState,
     ProjectPayload,
@@ -42,6 +47,7 @@ interface CheckCyclicResponse {
 }
 
 interface IProps {
+    header?: string
     projectId?: string
     projectPayload: ProjectPayload
     setProjectPayload: React.Dispatch<React.SetStateAction<ProjectPayload>>
@@ -71,8 +77,25 @@ const ADD_RELEASE_MODES = {
     CHILDREN: 1,
 }
 
-const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }: IProps): JSX.Element => {
+const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload, header }: IProps): JSX.Element => {
     const t = useTranslations('default')
+    const { columnVisible, columnHeader, columnField, columnAction } = useLinkedTableCustomization('linked-releases')
+    const { isHidden, isLocked, isReadOnly, getLabel } = useUiCustomization()
+    const actionEnabled = (action: string) =>
+        !isHidden(`projects.linked-releases.actions.${action}`) &&
+        !isLocked(`projects.linked-releases.actions.${action}`) &&
+        (!(action === 'add-child' || action === 'delete') ||
+            (!isHidden('projects.linked-releases.columns.actions') &&
+                !isReadOnly('projects.linked-releases.columns.actions')))
+    const visibleColumns = [
+        'name',
+        'version',
+        'reload',
+        'releaseRelation',
+        'mainlineState',
+        'comment',
+        'actions',
+    ].filter(columnVisible)
 
     const showMessageTimeOut = useRef<number | undefined>(undefined)
     const addReleaseMode = useRef<number | undefined>(undefined)
@@ -118,7 +141,7 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
                     CommonUtils.isNullEmptyOrUndefinedString(release.releaseVersion) ? (
                         <tr>
                             <td
-                                colSpan={7}
+                                colSpan={Math.max(visibleColumns.length, 1)}
                                 style={{
                                     paddingLeft: `${0.5 + level * 1.5}rem`,
                                 }}
@@ -131,129 +154,178 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
                             key={release.releaseId + level}
                             className={release.isDiff === true ? 'node-have-diff' : ''}
                         >
-                            <td
-                                className='align-middle'
-                                style={{
-                                    paddingLeft: `${0.5 + level * 1.5}rem`,
-                                }}
-                            >
-                                {release.releaseName}
-                                <Tooltip
-                                    text='Add child releases'
-                                    className='float-end'
+                            {columnVisible('name') && (
+                                <td
+                                    className='align-middle'
+                                    style={{
+                                        paddingLeft: `${0.5 + level * 1.5}rem`,
+                                    }}
                                 >
-                                    <BsPlusLg
-                                        className='float-end cursor-pointer'
-                                        size={20}
-                                        onClick={() => addChildrenNode(release, pathIdToNode)}
-                                    />
-                                </Tooltip>
-                            </td>
-                            <td className='align-middle'>
-                                <Form.Select
-                                    onFocus={() => void fetchOtherVersionsOfRelease(release)}
-                                    onChange={(event) =>
-                                        void updateReleaseOfNode(release, parentNode, releaseIdPath, event)
-                                    }
-                                >
-                                    {release.otherReleaseVersions ? (
-                                        release.otherReleaseVersions
-                                            .sort((a, b) => a.version.localeCompare(b.version))
-                                            .map((rel) => (
+                                    {release.releaseName}
+                                </td>
+                            )}
+                            {columnVisible('version') && (
+                                <td className='align-middle'>
+                                    {columnField(
+                                        'version',
+                                        t('Release version'),
+                                        <Form.Select
+                                            onFocus={() => void fetchOtherVersionsOfRelease(release)}
+                                            onChange={(event) =>
+                                                void updateReleaseOfNode(release, parentNode, releaseIdPath, event)
+                                            }
+                                        >
+                                            {release.otherReleaseVersions ? (
+                                                release.otherReleaseVersions
+                                                    .sort((a, b) => a.version.localeCompare(b.version))
+                                                    .map((rel) => (
+                                                        <option
+                                                            key={rel.id}
+                                                            value={rel.id}
+                                                            selected={rel.id === release.releaseId}
+                                                            className='textlabel stackedLabel'
+                                                        >
+                                                            {rel.version}
+                                                        </option>
+                                                    ))
+                                            ) : (
                                                 <option
-                                                    key={rel.id}
-                                                    value={rel.id}
-                                                    selected={rel.id === release.releaseId}
+                                                    value={release.releaseId}
                                                     className='textlabel stackedLabel'
+                                                    selected
                                                 >
-                                                    {rel.version}
+                                                    {release.releaseVersion}
                                                 </option>
-                                            ))
-                                    ) : (
-                                        <option
-                                            value={release.releaseId}
-                                            className='textlabel stackedLabel'
-                                            selected
-                                        >
-                                            {release.releaseVersion}
-                                        </option>
+                                            )}
+                                        </Form.Select>,
                                     )}
-                                </Form.Select>
-                            </td>
-                            <td
-                                style={{
-                                    width: '5%',
-                                }}
-                                className='align-middle text-center'
-                            >
-                                <Tooltip text={t('Load default child releases')}>
-                                    <BsArrowCounterclockwise
-                                        size={20}
-                                        className='cursor-pointer'
-                                        onClick={() => void loadDefaultNetwork(release)}
-                                    />
-                                </Tooltip>
-                            </td>
-                            <td className='align-middle'>
-                                <Form.Select
-                                    onChange={(event) => changeReleaseRelationship(release, event)}
-                                    name='releaseRelationship'
+                                </td>
+                            )}
+                            {columnVisible('reload') && (
+                                <td
+                                    style={{
+                                        width: '5%',
+                                    }}
+                                    className='align-middle text-center'
                                 >
-                                    {Object.values(ReleaseRelationship).map((rel) => {
-                                        let tag = CommonUtils.Capitalize(rel)
-                                        if (rel === ReleaseRelationship.REFERRED) {
-                                            tag = 'Related'
-                                        }
-
-                                        return (
-                                            <option
-                                                key={rel}
-                                                value={rel}
-                                                title={t(
-                                                    `release_relation_${rel ? rel.toLowerCase() : 'contained'}_tooltip`,
-                                                )}
-                                            >
-                                                {tag}
-                                            </option>
-                                        )
-                                    })}
-                                </Form.Select>
-                            </td>
-                            <td className='align-middle'>
-                                <Form.Select
-                                    onChange={(event) => changeMainlineState(release, event)}
-                                    name='mainlineState'
-                                >
-                                    {Object.values(MainlineState).map((state) => (
-                                        <option
-                                            key={state}
-                                            value={state}
-                                            title={t(`mainline_state_${state ? state.toLowerCase() : 'open'}_tooltip`)}
-                                            selected={state === release.mainlineState}
+                                    <Tooltip
+                                        text={getLabel(
+                                            'projects.linked-releases.actions.reload',
+                                            t('Load default child releases'),
+                                        )}
+                                    >
+                                        {columnAction('reload', 'reload', t('Load default child releases'), (label) => (
+                                            <BsArrowCounterclockwise
+                                                aria-label={label}
+                                                size={20}
+                                                className='cursor-pointer'
+                                                onClick={() => void loadDefaultNetwork(release)}
+                                            />
+                                        ))}
+                                    </Tooltip>
+                                </td>
+                            )}
+                            {columnVisible('releaseRelation') && (
+                                <td className='align-middle'>
+                                    {columnField(
+                                        'releaseRelation',
+                                        t('Release Relation'),
+                                        <Form.Select
+                                            onChange={(event) => changeReleaseRelationship(release, event)}
+                                            name='releaseRelationship'
                                         >
-                                            {CommonUtils.Capitalize(state)}
-                                        </option>
-                                    ))}
-                                </Form.Select>
-                            </td>
-                            <td className='align-middle'>
-                                <input
-                                    type='text'
-                                    className='form-control'
-                                    placeholder={t('Enter comment')}
-                                    defaultValue={release.comment}
-                                    onChange={(event) => changeComment(release, event)}
-                                />
-                            </td>
-                            <td className='align-middle text-center'>
-                                <Tooltip text={t('Delete')}>
-                                    <BsFillTrashFill
-                                        size={20}
-                                        className='cursor-pointer'
-                                        onClick={() => removeNode(parentNode, release)}
-                                    />
-                                </Tooltip>
-                            </td>
+                                            {Object.values(ReleaseRelationship).map((rel) => {
+                                                let tag = CommonUtils.Capitalize(rel)
+                                                if (rel === ReleaseRelationship.REFERRED) {
+                                                    tag = 'Related'
+                                                }
+
+                                                return (
+                                                    <option
+                                                        key={rel}
+                                                        value={rel}
+                                                        title={t(
+                                                            `release_relation_${rel ? rel.toLowerCase() : 'contained'}_tooltip`,
+                                                        )}
+                                                    >
+                                                        {tag}
+                                                    </option>
+                                                )
+                                            })}
+                                        </Form.Select>,
+                                    )}
+                                </td>
+                            )}
+                            {columnVisible('mainlineState') && (
+                                <td className='align-middle'>
+                                    {columnField(
+                                        'mainlineState',
+                                        t('Project Mainline State'),
+                                        <Form.Select
+                                            onChange={(event) => changeMainlineState(release, event)}
+                                            name='mainlineState'
+                                        >
+                                            {Object.values(MainlineState).map((state) => (
+                                                <option
+                                                    key={state}
+                                                    value={state}
+                                                    title={t(
+                                                        `mainline_state_${state ? state.toLowerCase() : 'open'}_tooltip`,
+                                                    )}
+                                                    selected={state === release.mainlineState}
+                                                >
+                                                    {CommonUtils.Capitalize(state)}
+                                                </option>
+                                            ))}
+                                        </Form.Select>,
+                                    )}
+                                </td>
+                            )}
+                            {columnVisible('comment') && (
+                                <td className='align-middle'>
+                                    {columnField(
+                                        'comment',
+                                        t('Comments'),
+                                        <input
+                                            type='text'
+                                            className='form-control'
+                                            placeholder={t('Enter comment')}
+                                            defaultValue={release.comment}
+                                            onChange={(event) => changeComment(release, event)}
+                                        />,
+                                    )}
+                                </td>
+                            )}
+                            {columnVisible('actions') && (
+                                <td className='align-middle text-center'>
+                                    <Tooltip
+                                        text={getLabel(
+                                            'projects.linked-releases.actions.add-child',
+                                            'Add child releases',
+                                        )}
+                                        className='me-2'
+                                    >
+                                        {columnAction('actions', 'add-child', 'Add child releases', (label) => (
+                                            <BsPlusLg
+                                                aria-label={label}
+                                                className='cursor-pointer'
+                                                size={20}
+                                                onClick={() => addChildrenNode(release, pathIdToNode)}
+                                            />
+                                        ))}
+                                    </Tooltip>
+                                    <Tooltip text={getLabel('projects.linked-releases.actions.delete', t('Delete'))}>
+                                        {columnAction('actions', 'delete', t('Delete'), (label) => (
+                                            <BsFillTrashFill
+                                                aria-label={label}
+                                                size={20}
+                                                className='cursor-pointer'
+                                                onClick={() => removeNode(parentNode, release)}
+                                            />
+                                        ))}
+                                    </Tooltip>
+                                </td>
+                            )}
                         </tr>
                     )}
                     {renderLinkedReleases(release.releaseLink, release, level + 1, pathIdToNode)}
@@ -686,24 +758,32 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
         <div className='row mb-4'>
             <div className='header'>
                 <h6 className='fw-bold text-uppercase'>
-                    {t('Linked Releases')}
+                    {header ?? t('Linked Releases')}
                     <hr className='my-2 mb-2' />
                 </h6>
-                <Button
-                    variant='outline-success'
-                    className='float-start'
-                    onClick={() => void compareWithDefault()}
+                <LinkedTableAction
+                    table='linked-releases'
+                    action='compare'
+                    label={t('Compare with default network')}
                 >
-                    {t('Compare with default network')}{' '}
-                    <Spinner
-                        ref={compareSpinner}
-                        className='spinner'
-                        size='sm'
-                        style={{
-                            display: 'none',
-                        }}
-                    />
-                </Button>
+                    {(label) => (
+                        <Button
+                            variant='outline-success'
+                            className='float-start'
+                            onClick={() => void compareWithDefault()}
+                        >
+                            {label}{' '}
+                            <Spinner
+                                ref={compareSpinner}
+                                className='spinner'
+                                size='sm'
+                                style={{
+                                    display: 'none',
+                                }}
+                            />
+                        </Button>
+                    )}
+                </LinkedTableAction>
             </div>
             <div className='px-0'>
                 {network ? (
@@ -739,7 +819,18 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
                                 <> {t('Default network is loaded successfully')}</>
                             )}
                         </Alert>
-                        <LinkedReleasesTable>
+                        <LinkedReleasesTable
+                            visibleColumns={visibleColumns}
+                            headers={{
+                                name: columnHeader('name', t('Release name')),
+                                version: columnHeader('version', t('Release version'), true),
+                                reload: columnHeader('reload', t('Reload Info'), true),
+                                releaseRelation: columnHeader('releaseRelation', t('Release Relation'), true),
+                                mainlineState: columnHeader('mainlineState', t('Project Mainline State'), true),
+                                comment: columnHeader('comment', t('Comments'), true),
+                                actions: columnHeader('actions', t('Actions'), true),
+                            }}
+                        >
                             <tbody
                                 style={{
                                     fontSize: '1rem',
@@ -748,13 +839,21 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
                                 {renderLinkedReleases(network)}
                             </tbody>
                         </LinkedReleasesTable>
-                        <Button
-                            variant='secondary'
-                            className='mt-2'
-                            onClick={() => addRootNode()}
+                        <LinkedTableAction
+                            table='linked-releases'
+                            action='add'
+                            label={t('Add Releases')}
                         >
-                            {t('Add Releases')}
-                        </Button>
+                            {(label) => (
+                                <Button
+                                    variant='secondary'
+                                    className='mt-2'
+                                    onClick={() => addRootNode()}
+                                >
+                                    {label}
+                                </Button>
+                            )}
+                        </LinkedTableAction>
                     </>
                 ) : (
                     <div className='col-12 text-center'>
@@ -763,14 +862,21 @@ const EditDependencyNetwork = ({ projectId, projectPayload, setProjectPayload }:
                 )}
                 <SearchReleasesModal
                     projectId={projectId}
-                    show={showReleaseModal}
+                    show={
+                        showReleaseModal &&
+                        actionEnabled(addReleaseMode.current === ADD_RELEASE_MODES.CHILDREN ? 'add-child' : 'add')
+                    }
                     setShow={setShowReleaseModal}
                     onSelect={setSelectedReleases}
                     showSubProjectReleases={true}
                 />
                 <Modal
                     className='modal-danger'
-                    show={showConfirmDelete}
+                    show={
+                        showConfirmDelete &&
+                        actionEnabled('delete') &&
+                        !isHidden('projects.linked-releases.columns.actions')
+                    }
                     setShow={setShowConfirmDelete}
                     restoreFocus={false}
                     backdrop='static'

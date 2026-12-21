@@ -13,12 +13,15 @@ import {
     useSW360BackendConfigContext,
 } from './SW360BackendConfigContext'
 import { UiConfigProvider, useConfigValue, useUiConfigContext } from './UiConfigContext'
+import { UiCustomizationProvider, useUiCustomization } from './UiCustomizationContext'
 
 export {
     SW360BackendConfigProvider,
     UiConfigProvider,
+    UiCustomizationProvider,
     useConfigKeyValue,
     useConfigValue,
     useSW360BackendConfigContext,
     useUiConfigContext,
+    useUiCustomization,
 }

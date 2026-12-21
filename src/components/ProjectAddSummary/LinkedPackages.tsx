@@ -18,6 +18,11 @@ import { BsFillTrashFill } from 'react-icons/bs'
 import DeletePackageLinkConfirmationModal from '@/app/[locale]/projects/components/UnlinkPackageDialog'
 import { SW360Table } from '@/components/sw360'
 import LinkPackagesModal from '@/components/sw360/LinkedPackagesModal/LinkPackagesModal'
+import {
+    LinkedTableAction,
+    useLinkedTableCustomization,
+} from '@/components/sw360/UiCustomization/LinkedTableCustomization'
+import { useUiCustomization } from '@/contexts'
 import { LinkedPackageData } from '@/object-types'
 
 interface HasLinkedPackages {
@@ -25,13 +30,28 @@ interface HasLinkedPackages {
 }
 
 interface Props<T extends HasLinkedPackages> {
+    header?: string
     projectId?: string
     payload: T
     setPayload: React.Dispatch<React.SetStateAction<T>>
 }
 
-export default function LinkedPackages<T extends HasLinkedPackages>({ payload, setPayload }: Props<T>): JSX.Element {
+export default function LinkedPackages<T extends HasLinkedPackages>({
+    payload,
+    setPayload,
+    header,
+}: Props<T>): JSX.Element {
     const t = useTranslations('default')
+    const { customizations, isCustomizing, columnVisible, columnHeader, columnField, columnAction } =
+        useLinkedTableCustomization('linked-packages')
+    const { isHidden, isReadOnly, isLocked } = useUiCustomization()
+    const addRestricted =
+        isHidden('projects.linked-packages.actions.add') || isLocked('projects.linked-packages.actions.add')
+    const deleteRestricted =
+        isHidden('projects.linked-packages.actions.delete') ||
+        isLocked('projects.linked-packages.actions.delete') ||
+        isHidden('projects.linked-packages.columns.actions') ||
+        isReadOnly('projects.linked-packages.columns.actions')
     const [showLinkedPackagesModal, setShowLinkedPackagesModal] = useState(false)
     const [tableData, setTableData] = useState<
         [
@@ -88,7 +108,7 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
         () => [
             {
                 id: 'name',
-                header: t('Name'),
+                header: () => columnHeader('name', t('Name')),
                 cell: ({ row }) => {
                     const { packageId, name } = row.original[1]
                     return (
@@ -103,12 +123,12 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
             },
             {
                 id: 'version',
-                header: t('Version'),
+                header: () => columnHeader('version', t('Version')),
                 cell: ({ row }) => <>{row.original[1].version}</>,
             },
             {
                 id: 'license',
-                header: t('License'),
+                header: () => columnHeader('license', t('License')),
                 cell: ({ row }) => {
                     const licenseIds = row.original[1].licenseIds ?? []
                     return (
@@ -130,49 +150,56 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
             },
             {
                 id: 'packageManager',
-                header: t('Package Manager'),
+                header: () => columnHeader('packageManager', t('Package Manager')),
                 cell: ({ row }) => <>{row.original[1].packageManager}</>,
             },
             {
                 id: 'comment',
-                header: t('Comments'),
-                cell: ({ row }) => (
-                    <div className='col-lg-9'>
-                        <input
-                            type='text'
-                            className='form-control'
-                            value={row.original[1]?.comment ?? ''}
-                            onChange={(event) => {
-                                const updatedComment = event.target.value
-                                handleComments(row.original[0], updatedComment)
-                            }}
-                        />
-                    </div>
-                ),
+                header: () => columnHeader('comment', t('Comments'), true),
+                cell: ({ row }) =>
+                    columnField(
+                        'comment',
+                        t('Comments'),
+                        <div className='col-lg-9'>
+                            <input
+                                type='text'
+                                className='form-control'
+                                value={row.original[1]?.comment ?? ''}
+                                onChange={(event) => {
+                                    const updatedComment = event.target.value
+                                    handleComments(row.original[0], updatedComment)
+                                }}
+                            />
+                        </div>,
+                    ),
             },
             {
-                id: 'deleteLinkedPackage',
-                header: t('Actions'),
-                cell: ({ row }) => (
-                    <OverlayTrigger overlay={<Tooltip>{t('Delete')}</Tooltip>}>
-                        <span className='d-inline-block'>
-                            <BsFillTrashFill
-                                className='btn-icon'
-                                onClick={() => setPackageToBeDeleted(row.original)}
-                                style={{
-                                    color: 'gray',
-                                    fontSize: '18px',
-                                }}
-                                size={20}
-                            />
-                        </span>
-                    </OverlayTrigger>
-                ),
+                id: 'actions',
+                header: () => columnHeader('actions', t('Actions'), true),
+                cell: ({ row }) =>
+                    columnAction('actions', 'delete', t('Delete'), (label) => (
+                        <OverlayTrigger overlay={<Tooltip>{label}</Tooltip>}>
+                            <span className='d-inline-block'>
+                                <BsFillTrashFill
+                                    className='btn-icon'
+                                    aria-label={label}
+                                    onClick={() => setPackageToBeDeleted(row.original)}
+                                    style={{
+                                        color: 'gray',
+                                        fontSize: '18px',
+                                    }}
+                                    size={20}
+                                />
+                            </span>
+                        </OverlayTrigger>
+                    )),
             },
         ],
         [
             t,
             handleComments,
+            customizations,
+            isCustomizing,
         ],
     )
 
@@ -189,9 +216,17 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
             tableData,
         ],
     )
+    const visibleColumns = useMemo(
+        () => columns.filter((column) => columnVisible(column.id ?? '')),
+        [
+            columns,
+            customizations,
+            isCustomizing,
+        ],
+    )
     const table = useReactTable({
         data: memoizedData,
-        columns,
+        columns: visibleColumns,
         getCoreRowModel: getCoreRowModel(),
     })
 
@@ -200,11 +235,12 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
             <LinkPackagesModal
                 payload={payload}
                 setPayload={setPayload}
-                show={showLinkedPackagesModal}
+                show={showLinkedPackagesModal && !addRestricted}
                 setShow={setShowLinkedPackagesModal}
+                allowRemoveExisting={!deleteRestricted}
             />
             <DeletePackageLinkConfirmationModal
-                pkg={packageToBeDeleted}
+                pkg={deleteRestricted ? undefined : packageToBeDeleted}
                 setPackage={setPackageToBeDeleted}
                 setPayload={setPayload}
             />
@@ -217,7 +253,7 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
                             paddingLeft: '0px',
                         }}
                     >
-                        {t('LINKED PACKAGES')}
+                        {header ?? t('LINKED PACKAGES')}
                         <hr
                             className='my-2 mb-2'
                             style={{
@@ -245,13 +281,21 @@ export default function LinkedPackages<T extends HasLinkedPackages>({ payload, s
                     }}
                 >
                     <div className='col-lg-4'>
-                        <button
-                            type='button'
-                            className='btn btn-secondary'
-                            onClick={() => setShowLinkedPackagesModal(true)}
+                        <LinkedTableAction
+                            table='linked-packages'
+                            action='add'
+                            label={t('Add Packages')}
                         >
-                            {t('Add Packages')}
-                        </button>
+                            {(label) => (
+                                <button
+                                    type='button'
+                                    className='btn btn-secondary'
+                                    onClick={() => setShowLinkedPackagesModal(true)}
+                                >
+                                    {label}
+                                </button>
+                            )}
+                        </LinkedTableAction>
                     </div>
                 </div>
             </div>

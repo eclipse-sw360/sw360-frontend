@@ -19,6 +19,7 @@ import { AccessControl } from '@/components/AccessControl/AccessControl'
 import Administration from '@/components/ProjectAddSummary/Administration'
 import LinkedReleasesAndProjects from '@/components/ProjectAddSummary/LinkedReleasesAndProjects'
 import Summary from '@/components/ProjectAddSummary/Summary'
+import { useUiCustomization } from '@/contexts'
 import { useDocumentTitle } from '@/hooks'
 import {
     InputKeyValue,
@@ -46,6 +47,7 @@ type LinkedReleaseMap = Record<string, LinkedReleaseData>
 function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Props): JSX.Element {
     const router = useRouter()
     const t = useTranslations('default')
+    const { filterProjectFields } = useUiCustomization()
     const [vendor, setVendor] = useState<Vendor>({
         id: '',
         fullName: '',
@@ -397,7 +399,7 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
                 ? `projects/network/duplicate/${projectId}`
                 : `projects/duplicate/${projectId}`
         try {
-            const response = await ApiUtils.POST(createProjectUrl, projectPayload)
+            const response = await ApiUtils.POST(createProjectUrl, filterProjectFields(projectPayload))
 
             if (response.status == StatusCodes.CREATED) {
                 const data = (await response.json()) as Project

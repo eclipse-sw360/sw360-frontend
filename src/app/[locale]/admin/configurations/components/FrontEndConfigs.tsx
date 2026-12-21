@@ -11,6 +11,7 @@
 
 import { StatusCodes } from 'http-status-codes'
 
+import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import { PageButtonHeader, PageSpinner, PillsInput } from 'next-sw360'
 import { type JSX, useCallback, useEffect, useState } from 'react'
@@ -22,6 +23,7 @@ import {
     parseRawUiConfig,
     UIConfigKeys,
     UiConfiguration,
+    UserGroupType,
 } from '@/object-types'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
@@ -32,6 +34,8 @@ const FrontEndConfigs = (): JSX.Element => {
     const [currentUiConfig, setCurrentUiConfig] = useState<UiConfiguration | undefined>(undefined)
     const [arrayKeyStates, setArrayKeyStates] = useState<ProcessedUiConfig>({} as ProcessedUiConfig)
     const { refreshConfig } = useUiConfigContext()
+    const { data: session } = useSession()
+    const isSuperAdmin = session?.user?.userGroup === UserGroupType.SUPER_ADMIN
     const apiEndpoint = `configurations/container/${ConfigurationContainers.UI_CONFIGURATION}`
 
     const fetchUiConfig = useCallback(async () => {
@@ -59,10 +63,17 @@ const FrontEndConfigs = (): JSX.Element => {
     const updateConfig = async (event: React.MouseEvent<HTMLElement>) => {
         event.preventDefault()
         if (currentUiConfig === undefined) return
-        const response = await ApiUtils.PATCH(apiEndpoint, currentUiConfig)
+        const configurations = Object.fromEntries(
+            Object.entries(currentUiConfig).filter(
+                ([key]) =>
+                    key !== UIConfigKeys.UI_CUSTOMIZATION &&
+                    (isSuperAdmin || key !== UIConfigKeys.UI_CUSTOMIZATION_LIVE_UPDATES),
+            ),
+        )
+        const response = await ApiUtils.PATCH(apiEndpoint, configurations)
         if (response.status == StatusCodes.OK) {
             MessageService.success(t('Updated frontend configurations successfully'))
-            refreshConfig()
+            refreshConfig(true)
         } else if (response.status == StatusCodes.UNAUTHORIZED) {
             dispatchSessionExpiredEvent()
         } else {
@@ -117,6 +128,25 @@ const FrontEndConfigs = (): JSX.Element => {
                                 </tr>
                             </thead>
                             <tbody>
+                                {isSuperAdmin && (
+                                    <tr id='ui-customization-live-updates'>
+                                        <td className='align-middle fw-bold'>
+                                            {t('Immediate UI customization updates')}
+                                        </td>
+                                        <td>
+                                            <OnOffSwitch
+                                                size={25}
+                                                setCurrentUiConfig={setCurrentUiConfig}
+                                                checked={
+                                                    currentUiConfig[UIConfigKeys.UI_CUSTOMIZATION_LIVE_UPDATES] !==
+                                                    'false'
+                                                }
+                                                propKey={UIConfigKeys.UI_CUSTOMIZATION_LIVE_UPDATES}
+                                            />
+                                        </td>
+                                        <td>{t('ui_customization_live_updates_description')}</td>
+                                    </tr>
+                                )}
                                 <tr id='ui-domains'>
                                     <td className='align-middle fw-bold'>{t('Domains')}</td>
                                     <td>

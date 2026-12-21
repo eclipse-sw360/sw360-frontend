@@ -23,7 +23,7 @@ import LinkedPackages from '@/components/ProjectAddSummary/LinkedPackages'
 import LinkedReleasesAndProjects from '@/components/ProjectAddSummary/LinkedReleasesAndProjects'
 import Summary from '@/components/ProjectAddSummary/Summary'
 import SidebarCountBadge from '@/components/sw360/SidebarCountBadge'
-import { useConfigKeyValue } from '@/contexts'
+import { useConfigKeyValue, useUiCustomization } from '@/contexts'
 import { useDocumentTitle } from '@/hooks'
 import {
     ActionType,
@@ -59,6 +59,7 @@ function EditProject({
 }): JSX.Element {
     const router = useRouter()
     const t = useTranslations('default')
+    const { filterProjectFields } = useUiCustomization()
     const isPackageFeatureEnabled = useConfigKeyValue(ConfigKeys.IS_PACKAGE_PORTLET_ENABLED) === 'true'
     const [vendor, setVendor] = useState<Vendor>({
         id: '',
@@ -558,7 +559,7 @@ function EditProject({
 
     const updateProject = async (payload?: ProjectPayload) => {
         try {
-            const dataToUpdate = payload ?? projectPayload
+            const dataToUpdate = filterProjectFields(payload ?? projectPayload)
             const requests = [
                 ApiUtils.PATCH(
                     isDependencyNetworkFeatureEnabled === true

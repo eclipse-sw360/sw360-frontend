@@ -19,7 +19,8 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { Footer, GlobalMessages, Navbar } from 'next-sw360'
 import { type JSX, ReactNode } from 'react'
-import { SW360BackendConfigProvider, UiConfigProvider } from '@/contexts'
+import { UiNavigationGuard } from '@/components/sw360/UiCustomization/UiCustomization'
+import { SW360BackendConfigProvider, UiConfigProvider, UiCustomizationProvider } from '@/contexts'
 import { Providers } from '../provider'
 
 export const metadata: Metadata = {
@@ -58,15 +59,17 @@ async function RootLayout({ children }: Props): Promise<JSX.Element> {
                     <NextIntlClientProvider messages={messages}>
                         <SW360BackendConfigProvider>
                             <UiConfigProvider>
-                                <div
-                                    id='container'
-                                    className='d-flex flex-column min-vh-100'
-                                >
-                                    <GlobalMessages />
-                                    <Navbar />
-                                    {children}
-                                    <Footer />
-                                </div>
+                                <UiCustomizationProvider>
+                                    <div
+                                        id='container'
+                                        className='d-flex flex-column min-vh-100'
+                                    >
+                                        <GlobalMessages />
+                                        <Navbar />
+                                        <UiNavigationGuard>{children}</UiNavigationGuard>
+                                        <Footer />
+                                    </div>
+                                </UiCustomizationProvider>
                             </UiConfigProvider>
                         </SW360BackendConfigProvider>
                     </NextIntlClientProvider>

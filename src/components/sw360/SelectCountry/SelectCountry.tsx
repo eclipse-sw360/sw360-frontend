@@ -7,13 +7,14 @@
 // SPDX-License-Identifier: EPL-2.0
 // License-Filename: LICENSE
 
-'use-client'
+'use client'
 
 import { getData } from 'country-list'
 import { useTranslations } from 'next-intl'
 import React, { type JSX } from 'react'
 
 interface Props {
+    label?: string
     selectCountry?: React.ChangeEventHandler<HTMLSelectElement>
     value?: string
 }
@@ -31,7 +32,7 @@ function SelectCountry(props: Props): JSX.Element {
                 htmlFor='country'
                 className='form-label fw-bold'
             >
-                {t('Owner Country')}
+                {props.label ?? t('Owner Country')}
             </label>
             <select
                 className='form-select'

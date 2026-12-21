@@ -16,10 +16,16 @@ import { FaTrashAlt } from 'react-icons/fa'
 import DeleteReleseLinkConfirmationModal from '@/app/[locale]/projects/components/UnlinkReleaseDialog'
 import { SW360Table } from '@/components/sw360'
 import SearchReleasesModal from '@/components/sw360/SearchReleasesModal'
+import {
+    LinkedTableAction,
+    useLinkedTableCustomization,
+} from '@/components/sw360/UiCustomization/LinkedTableCustomization'
+import { useUiCustomization } from '@/contexts'
 import { LinkedReleaseData, MainlineState, ProjectPayload, ReleaseDetail, ReleaseRelationship } from '@/object-types'
 import CommonUtils from '@/utils/common.utils'
 
 interface Props {
+    header?: string
     existingReleaseData?: Record<string, LinkedReleaseData>
     projectPayload: ProjectPayload
     setProjectPayload: React.Dispatch<React.SetStateAction<ProjectPayload>>
@@ -27,12 +33,16 @@ interface Props {
 }
 
 export default function LinkedReleases({
+    header,
     existingReleaseData,
     projectPayload,
     setProjectPayload,
     isReleaseLoading = false,
 }: Props): JSX.Element {
     const t = useTranslations('default')
+    const { customizations, isCustomizing, columnVisible, columnHeader, columnField, columnAction } =
+        useLinkedTableCustomization('linked-releases')
+    const { isHidden, isLocked, isReadOnly } = useUiCustomization()
     const [showLinkedReleasesModal, setShowLinkedReleasesModal] = useState(false)
     const [sorting, setSorting] = useState<SortingState>([
         {
@@ -185,88 +195,107 @@ export default function LinkedReleases({
         () => [
             {
                 id: 'name',
-                header: t('Release Name'),
+                header: () => columnHeader('name', t('Release Name')),
                 accessorFn: (row) => row[1].name,
                 cell: ({ row }) => <>{row.original[1].name}</>,
             },
             {
                 id: 'version',
-                header: t('Release Version'),
+                header: () => columnHeader('version', t('Release Version')),
                 cell: ({ row }) => <>{row.original[1].version}</>,
             },
             {
                 id: 'releaseRelation',
-                header: t('Release Relation'),
-                cell: ({ row }) => (
-                    <div className='form-dropdown'>
-                        <select
-                            className='form-select'
-                            value={row.original[1].releaseRelation}
-                            onChange={(event) => {
-                                updateReleaseRelation(row.original[0], event.target.value)
-                            }}
-                            required
-                        >
-                            {Object.values(ReleaseRelationship).map((rel) => {
-                                let tag = CommonUtils.Capitalize(rel)
-                                if (rel === ReleaseRelationship.REFERRED) {
-                                    tag = 'Related'
-                                }
+                header: () => columnHeader('releaseRelation', t('Release Relation'), true),
+                cell: ({ row }) =>
+                    columnField(
+                        'releaseRelation',
+                        t('Release Relation'),
+                        <div className='form-dropdown'>
+                            <select
+                                className='form-select'
+                                value={row.original[1].releaseRelation}
+                                onChange={(event) => {
+                                    updateReleaseRelation(row.original[0], event.target.value)
+                                }}
+                                required
+                            >
+                                {Object.values(ReleaseRelationship).map((rel) => {
+                                    let tag = CommonUtils.Capitalize(rel)
+                                    if (rel === ReleaseRelationship.REFERRED) {
+                                        tag = 'Related'
+                                    }
 
-                                return (
-                                    <option
-                                        key={rel}
-                                        value={rel}
-                                        title={t(`release_relation_${rel ? rel.toLowerCase() : 'contained'}_tooltip`)}
-                                    >
-                                        {tag}
-                                    </option>
-                                )
-                            })}
-                        </select>
-                    </div>
-                ),
+                                    return (
+                                        <option
+                                            key={rel}
+                                            value={rel}
+                                            title={t(
+                                                `release_relation_${rel ? rel.toLowerCase() : 'contained'}_tooltip`,
+                                            )}
+                                        >
+                                            {tag}
+                                        </option>
+                                    )
+                                })}
+                            </select>
+                        </div>,
+                    ),
             },
             {
                 id: 'mainlineState',
-                header: t('Project Mainline State'),
-                cell: ({ row }) => (
-                    <div className='form-dropdown'>
-                        <select
-                            className='form-select'
-                            value={row.original[1].mainlineState}
-                            onChange={(event) => {
-                                updateProjectMainlineState(row.original[0], event.target.value)
-                            }}
-                            required
-                        >
-                            {Object.values(MainlineState).map((state) => (
-                                <option
-                                    key={state}
-                                    value={state}
-                                    title={t(`mainline_state_${state ? state.toLowerCase() : 'open'}_tooltip`)}
-                                >
-                                    {CommonUtils.Capitalize(state)}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                ),
+                header: () => columnHeader('mainlineState', t('Project Mainline State'), true),
+                cell: ({ row }) =>
+                    columnField(
+                        'mainlineState',
+                        t('Project Mainline State'),
+                        <div className='form-dropdown'>
+                            <select
+                                className='form-select'
+                                value={row.original[1].mainlineState}
+                                onChange={(event) => {
+                                    updateProjectMainlineState(row.original[0], event.target.value)
+                                }}
+                                required
+                            >
+                                {Object.values(MainlineState).map((state) => (
+                                    <option
+                                        key={state}
+                                        value={state}
+                                        title={t(`mainline_state_${state ? state.toLowerCase() : 'open'}_tooltip`)}
+                                    >
+                                        {CommonUtils.Capitalize(state)}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>,
+                    ),
             },
             {
                 id: 'comment',
-                header: t('Comments'),
-                cell: ({ row }) => (
-                    <div className='d-flex align-items-center'>
-                        <input
-                            type='text'
-                            className='form-control me-2'
-                            placeholder='Enter Comments'
-                            value={row.original[1].comment ?? ''}
-                            onChange={(event) => {
-                                handleComments(row.original[0], event.target.value)
-                            }}
-                        />
+                header: () => columnHeader('comment', t('Comments'), true),
+                cell: ({ row }) =>
+                    columnField(
+                        'comment',
+                        t('Comments'),
+                        <div className='d-flex align-items-center'>
+                            <input
+                                type='text'
+                                className='form-control me-2'
+                                placeholder='Enter Comments'
+                                value={row.original[1].comment ?? ''}
+                                onChange={(event) => {
+                                    handleComments(row.original[0], event.target.value)
+                                }}
+                            />
+                        </div>,
+                    ),
+            },
+            {
+                id: 'actions',
+                header: () => columnHeader('actions', t('Delete'), true),
+                cell: ({ row }) =>
+                    columnAction('actions', 'delete', t('Delete'), (label) => (
                         <button
                             type='button'
                             className='btn btn-secondary'
@@ -275,13 +304,12 @@ export default function LinkedReleases({
                                 minWidth: 'fit-content',
                             }}
                             onClick={() => setReleaseToBeDeleted(row.original)}
-                            title={t('Delete')}
+                            title={label}
                             aria-label={t('Delete linked release')}
                         >
                             <FaTrashAlt />
                         </button>
-                    </div>
-                ),
+                    )),
             },
         ],
         [
@@ -289,6 +317,8 @@ export default function LinkedReleases({
             updateReleaseRelation,
             updateProjectMainlineState,
             handleComments,
+            customizations,
+            isCustomizing,
         ],
     )
 
@@ -298,12 +328,20 @@ export default function LinkedReleases({
             tableData,
         ],
     )
+    const visibleColumns = useMemo(
+        () => columns.filter((column) => columnVisible(column.id ?? '')),
+        [
+            columns,
+            customizations,
+            isCustomizing,
+        ],
+    )
     const table = useReactTable({
         state: {
             sorting,
         },
         data: memoizedData,
-        columns,
+        columns: visibleColumns,
         getCoreRowModel: getCoreRowModel(),
         onSortingChange: setSorting,
         getSortedRowModel: getSortedRowModel(),
@@ -312,12 +350,23 @@ export default function LinkedReleases({
     return (
         <>
             <SearchReleasesModal
-                show={showLinkedReleasesModal}
+                show={
+                    showLinkedReleasesModal &&
+                    !isHidden('projects.linked-releases.actions.add') &&
+                    !isLocked('projects.linked-releases.actions.add')
+                }
                 setShow={setShowLinkedReleasesModal}
                 onSelect={handleSelectReleases}
             />
             <DeleteReleseLinkConfirmationModal
-                release={releaseToBeDeleted}
+                release={
+                    isHidden('projects.linked-releases.actions.delete') ||
+                    isLocked('projects.linked-releases.actions.delete') ||
+                    isHidden('projects.linked-releases.columns.actions') ||
+                    isReadOnly('projects.linked-releases.columns.actions')
+                        ? undefined
+                        : releaseToBeDeleted
+                }
                 setRelease={setReleaseToBeDeleted}
                 setProjectPayload={setProjectPayload}
             />
@@ -330,7 +379,7 @@ export default function LinkedReleases({
                             paddingLeft: '0px',
                         }}
                     >
-                        {t('LINKED RELEASES')}
+                        {header ?? t('LINKED RELEASES')}
                         <hr
                             className='my-2 mb-2'
                             style={{
@@ -353,13 +402,21 @@ export default function LinkedReleases({
                     }}
                 >
                     <div className='col-lg-4'>
-                        <button
-                            type='button'
-                            className='btn btn-secondary'
-                            onClick={() => setShowLinkedReleasesModal(true)}
+                        <LinkedTableAction
+                            table='linked-releases'
+                            action='add'
+                            label={t('Add Releases')}
                         >
-                            {t('Add Releases')}
-                        </button>
+                            {(label) => (
+                                <button
+                                    type='button'
+                                    className='btn btn-secondary'
+                                    onClick={() => setShowLinkedReleasesModal(true)}
+                                >
+                                    {label}
+                                </button>
+                            )}
+                        </LinkedTableAction>
                     </div>
                 </div>
             </div>

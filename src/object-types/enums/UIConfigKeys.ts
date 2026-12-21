@@ -34,9 +34,11 @@ export enum UIConfigKeys {
     UI_REST_APITOKEN_GENERATOR_ENABLE = 'ui.rest.apitoken.generator.enable',
     UI_REST_API_WRITE_ACCESS_TOKEN_IN_PREFERENCES_ENABLED = 'ui.rest.api.write.access.token.in.preferences.enabled',
     UI_SVM_NOTIFICATION_URL = 'svm.notification.url',
+    UI_CUSTOMIZATION = 'ui.customization',
+    UI_CUSTOMIZATION_LIVE_UPDATES = 'ui.customization.live.updates',
 }
 
-export const ArrayTypeUIConfigKeys: UIConfigKeys[] = [
+export const ArrayTypeUIConfigKeys = [
     UIConfigKeys.UI_DOMAINS,
     UIConfigKeys.UI_PROJECT_TYPE,
     UIConfigKeys.UI_STATE,
@@ -54,8 +56,9 @@ export const ArrayTypeUIConfigKeys: UIConfigKeys[] = [
     UIConfigKeys.UI_PROGRAMMING_LANGUAGES,
     UIConfigKeys.UI_SOFTWARE_PLATFORMS,
     UIConfigKeys.UI_CUSTOMMAP_RELEASE_ROLES,
-]
+] as const
 
-export const StringTypeUIConfigKeys: UIConfigKeys[] = [
+export const StringTypeUIConfigKeys = [
     UIConfigKeys.UI_SVM_NOTIFICATION_URL,
-]
+    UIConfigKeys.UI_CUSTOMIZATION,
+] as const

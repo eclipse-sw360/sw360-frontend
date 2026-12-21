@@ -30,6 +30,7 @@ interface Props<T extends HasLinkedPackages> {
     setPayload: React.Dispatch<React.SetStateAction<T>>
     show: boolean
     setShow: (show: boolean) => void
+    allowRemoveExisting?: boolean
 }
 
 type EmbeddedPackages = Embedded<Package, 'sw360:packages'>
@@ -39,6 +40,7 @@ export default function LinkPackagesModal<T extends HasLinkedPackages>({
     setPayload,
     show,
     setShow,
+    allowRemoveExisting = true,
 }: Props<T>): JSX.Element {
     const t = useTranslations('default')
     const [linkPackages, setLinkPackages] = useState<Map<string, LinkedPackageData>>(new Map())
@@ -64,6 +66,10 @@ export default function LinkPackagesModal<T extends HasLinkedPackages>({
                                 type='checkbox'
                                 value={packageId}
                                 checked={linkPackages.has(packageId)}
+                                disabled={
+                                    !allowRemoveExisting &&
+                                    packageId in (payload.linkedPackages ?? payload.packageIds ?? {})
+                                }
                                 onChange={() => handleCheckboxes(row.original)}
                             />
                         </div>
@@ -130,6 +136,9 @@ export default function LinkPackagesModal<T extends HasLinkedPackages>({
         [
             t,
             linkPackages,
+            allowRemoveExisting,
+            payload.linkedPackages,
+            payload.packageIds,
         ],
     )
 

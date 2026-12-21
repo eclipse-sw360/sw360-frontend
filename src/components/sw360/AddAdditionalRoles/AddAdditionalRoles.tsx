@@ -19,6 +19,7 @@ import { CommonUtils } from '@/utils'
 import DeleteItemWarning from '../DeleteItemWarning/DeleteItemWarning'
 
 interface Props {
+    header?: string
     documentType?: string
     setDataInputList?: RolesType
     setInputList?: (list: InputKeyValue[]) => void
@@ -26,6 +27,7 @@ interface Props {
 }
 
 function AddAdditionalRoles({
+    header,
     documentType,
     setDataInputList,
     inputList: propInputList,
@@ -138,7 +140,7 @@ function AddAdditionalRoles({
                 setDataInputList={setDataInputList}
             />
             <div className='section-header mb-2'>
-                <span className='fw-bold'>{t('Additional Roles')}</span>
+                <span className='fw-bold'>{header ?? t('Additional Roles')}</span>
             </div>
             <div className='row'>
                 {inputListData.map((elem, j) => {

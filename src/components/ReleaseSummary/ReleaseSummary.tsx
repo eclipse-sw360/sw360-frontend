@@ -216,6 +216,7 @@ const ReleaseSummary = ({
         UserGroupType.CLEARING_ADMIN,
         UserGroupType.CLEARING_EXPERT,
         UserGroupType.SW360_ADMIN,
+        UserGroupType.SUPER_ADMIN,
         UserGroupType.ADMIN,
     ]
     const userGroup = userIdentity?.userGroup as UserGroupType | undefined

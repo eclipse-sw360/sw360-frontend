@@ -17,11 +17,13 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useEffect, useState } from 'react'
 import { Button, Dropdown, Nav, Tab } from 'react-bootstrap'
 import { AccessControl } from '@/components/AccessControl/AccessControl'
+import { UiCustomizationTarget } from '@/components/sw360/UiCustomization/UiCustomization'
 import { useConfigKeyValue, useConfigValue } from '@/contexts'
 import {
     ConfigKeys,
     ErrorDetails,
     LicenseClearing as LicenseClearingData,
+    PROJECT_UI_CUSTOMIZATION_IDS,
     Project,
     UIConfigKeys,
     UserGroupType,
@@ -287,24 +289,28 @@ function LicenseClearing({
                                 </Dropdown>
                             </Nav.Item>
                             <Nav.Item className='px-2'>
-                                <Button
-                                    variant='secondary'
-                                    className='me-2 col-auto'
-                                    onClick={
-                                        clearingRequestId && clearingRequestId !== ''
-                                            ? () => setShowViewClearingRequestModal(true)
-                                            : () => (crIsAllowed ? setShowCreateClearingRequestModal(true) : null)
-                                    }
-                                    disabled={disableCrButton}
+                                <UiCustomizationTarget
+                                    id={PROJECT_UI_CUSTOMIZATION_IDS.list.clearingRequestAction}
+                                    defaultLabel={t(
+                                        clearingRequestId ? 'View Clearing Request' : 'Create Clearing Request',
+                                    )}
                                 >
-                                    {
-                                        <>
-                                            {clearingRequestId && clearingRequestId !== ''
-                                                ? t('View Clearing Request')
-                                                : t('Create Clearing Request')}
-                                        </>
-                                    }
-                                </Button>
+                                    {(label) => (
+                                        <Button
+                                            variant='secondary'
+                                            className='me-2 col-auto'
+                                            onClick={
+                                                clearingRequestId && clearingRequestId !== ''
+                                                    ? () => setShowViewClearingRequestModal(true)
+                                                    : () =>
+                                                          crIsAllowed ? setShowCreateClearingRequestModal(true) : null
+                                            }
+                                            disabled={disableCrButton}
+                                        >
+                                            {label}
+                                        </Button>
+                                    )}
+                                </UiCustomizationTarget>
                             </Nav.Item>
                         </Nav>
                     </div>

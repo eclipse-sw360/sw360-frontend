@@ -67,6 +67,7 @@ function NavList(): NavItem[] {
             visibility: [
                 UserGroupType.ADMIN,
                 UserGroupType.SW360_ADMIN,
+                UserGroupType.SUPER_ADMIN,
             ],
             childs: [
                 {

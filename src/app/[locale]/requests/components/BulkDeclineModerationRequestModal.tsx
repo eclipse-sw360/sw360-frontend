@@ -197,7 +197,9 @@ export default function BulkDeclineModerationRequestModal({
                 const currentUser = await getAuthenticatedUserIdentity()
 
                 const isAdminUser =
-                    currentUser.userGroup === UserGroupType.ADMIN || currentUser.userGroup === UserGroupType.SW360_ADMIN
+                    currentUser.userGroup === UserGroupType.ADMIN ||
+                    currentUser.userGroup === UserGroupType.SW360_ADMIN ||
+                    currentUser.userGroup === UserGroupType.SUPER_ADMIN
 
                 if (isAdminUser) {
                     const defaultComment = 'Accepted'
