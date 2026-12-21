@@ -32,25 +32,27 @@ interface Props<T extends DocumentPayloadWithAttachments> {
     setDocumentPayload: React.Dispatch<React.SetStateAction<T>>
 }
 
+interface DeletingAttachment {
+    attachment: Attachment
+    index: number
+}
+
 const DeleteAttachmentModal = ({
     deletingAttachment,
-    attachmentsData,
     setAttachmentsData,
     setDeletingAttachment,
 }: {
-    deletingAttachment: Attachment | undefined
-    attachmentsData: Attachment[]
+    deletingAttachment: DeletingAttachment | undefined
     setAttachmentsData: Dispatch<SetStateAction<Attachment[]>>
-    setDeletingAttachment: Dispatch<SetStateAction<Attachment | undefined>>
+    setDeletingAttachment: Dispatch<SetStateAction<DeletingAttachment | undefined>>
 }) => {
     const t = useTranslations('default')
 
     const handleClickDelete = () => {
         if (CommonUtils.isNullOrUndefined(deletingAttachment)) return
-        const atts = attachmentsData.filter(
-            (att) => att.attachmentContentId !== (deletingAttachment.attachmentContentId ?? ''),
+        setAttachmentsData((previousAttachments) =>
+            previousAttachments.filter((_, index) => index !== deletingAttachment.index),
         )
-        setAttachmentsData(atts)
         setDeletingAttachment(undefined)
     }
 
@@ -61,11 +63,13 @@ const DeleteAttachmentModal = ({
             backdrop='static'
             centered
             size='lg'
-            dialogClassName={deletingAttachment?.checkStatus === 'ACCEPTED' ? 'modal-warning' : 'modal-danger'}
+            dialogClassName={
+                deletingAttachment?.attachment.checkStatus === 'ACCEPTED' ? 'modal-warning' : 'modal-danger'
+            }
         >
             <Modal.Header closeButton>
                 <Modal.Title>
-                    {deletingAttachment?.checkStatus === 'ACCEPTED' ? (
+                    {deletingAttachment?.attachment.checkStatus === 'ACCEPTED' ? (
                         <>
                             <BsExclamationTriangle size={20} />
                             {t('Warning')}
@@ -78,17 +82,18 @@ const DeleteAttachmentModal = ({
                 </Modal.Title>
             </Modal.Header>
             <Modal.Body>
-                {deletingAttachment?.checkStatus === 'ACCEPTED' ? (
+                {deletingAttachment?.attachment.checkStatus === 'ACCEPTED' ? (
                     <p>{t('An attachment cannot be deleted while it is approved')}.</p>
                 ) : (
                     <p className='confirm-delete-message'>
                         {t('Do you really want to delete attachment')}{' '}
-                        <b>{`${deletingAttachment?.filename} (${deletingAttachment?.attachmentContentId})`}</b>?
+                        <b>{`${deletingAttachment?.attachment.filename} (${deletingAttachment?.attachment.attachmentContentId})`}</b>
+                        ?
                     </p>
                 )}
             </Modal.Body>
             <Modal.Footer className='justify-content-end'>
-                {deletingAttachment?.checkStatus === 'ACCEPTED' ? (
+                {deletingAttachment?.attachment.checkStatus === 'ACCEPTED' ? (
                     <>
                         <button
                             type='button'
@@ -144,27 +149,22 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
             setDocumentPayload,
         ],
     )
-    const [deletingAttachment, setDeletingAttachment] = useState<Attachment | undefined>(undefined)
+    const [deletingAttachment, setDeletingAttachment] = useState<DeletingAttachment | undefined>(undefined)
 
     const handleInputChange = useCallback(
-        (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, id: string) => {
-            setAttachmentsData((prev) => {
-                const { name, value } = e.target
-                const newList: Attachment[] = []
-                for (const att of prev) {
-                    if (att.attachmentContentId === id) {
-                        const _att = {
-                            ...att,
-                        }
-                        // @ts-expect-error: value is a valid
-                        _att[name as keyof Attachment] = value
-                        newList.push(_att)
-                    } else {
-                        newList.push(att)
+        (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, index: number) => {
+            setAttachmentsData((previousAttachments) =>
+                previousAttachments.map((attachment, attachmentIndex) => {
+                    if (attachmentIndex !== index) return attachment
+
+                    const updatedAttachment = {
+                        ...attachment,
                     }
-                }
-                return newList
-            })
+                    // @ts-expect-error: value is a valid
+                    updatedAttachment[e.target.name as keyof Attachment] = e.target.value
+                    return updatedAttachment
+                }),
+            )
         },
         [
             setAttachmentsData,
@@ -194,7 +194,7 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                                     name='attachmentType'
                                     className='form-control'
                                     value={row.original.attachmentType ?? ''}
-                                    onChange={(e) => handleInputChange(e, row.original.attachmentContentId ?? '')}
+                                    onChange={(e) => handleInputChange(e, row.index)}
                                 >
                                     {Object.keys(AttachmentTypes).map((type: string) => (
                                         <option
@@ -227,7 +227,7 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                                         value={row.original.createdComment ?? ''}
                                         onClick={() =>
                                             setUpdateCommentModalData({
-                                                id: `createdComment:${row.original.attachmentContentId ?? ''}`,
+                                                id: `createdComment:${row.index}`,
                                                 initialCommentValue: row.original.createdComment ?? '',
                                             })
                                         }
@@ -280,9 +280,7 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                                             name='checkStatus'
                                             className='form-control'
                                             value={row.original.checkStatus}
-                                            onChange={(e) =>
-                                                handleInputChange(e, row.original.attachmentContentId ?? '')
-                                            }
+                                            onChange={(e) => handleInputChange(e, row.index)}
                                         >
                                             <option
                                                 className='textlabel'
@@ -322,7 +320,7 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                                             value={row.original.checkedComment ?? ''}
                                             onClick={() =>
                                                 setUpdateCommentModalData({
-                                                    id: `checkedComment:${row.original.attachmentContentId ?? ''}`,
+                                                    id: `checkedComment:${row.index}`,
                                                     initialCommentValue: row.original.checkedComment ?? '',
                                                 })
                                             }
@@ -369,7 +367,13 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                         cell: ({ row }) => (
                             <span
                                 role='button'
-                                onClick={() => setDeletingAttachment(row.original)}
+                                data-testid={`delete-attachment-${row.index}`}
+                                onClick={() =>
+                                    setDeletingAttachment({
+                                        attachment: row.original,
+                                        index: row.index,
+                                    })
+                                }
                             >
                                 <BsFillTrashFill size={20} />
                             </span>
@@ -398,28 +402,25 @@ function EditAttachments<T extends DocumentPayloadWithAttachments>({
                 setCommentInPayload={(comment: string) => {
                     if (updateCommentModalData) {
                         setAttachmentsData((prev) => {
-                            const [field, id] = updateCommentModalData.id.split(':')
-                            const newList: Attachment[] = []
-                            for (const att of prev) {
-                                if (att.attachmentContentId === id) {
-                                    const _att = {
-                                        ...att,
-                                    }
-                                    // @ts-expect-error: value is a valid
-                                    _att[field as keyof Attachment] = comment
-                                    newList.push(_att)
-                                } else {
-                                    newList.push(att)
+                            const separatorIndex = updateCommentModalData.id.lastIndexOf(':')
+                            const field = updateCommentModalData.id.slice(0, separatorIndex)
+                            const index = Number(updateCommentModalData.id.slice(separatorIndex + 1))
+                            return prev.map((attachment, attachmentIndex) => {
+                                if (attachmentIndex !== index) return attachment
+
+                                const updatedAttachment = {
+                                    ...attachment,
                                 }
-                            }
-                            return newList
+                                // @ts-expect-error: value is a valid
+                                updatedAttachment[field as keyof Attachment] = comment
+                                return updatedAttachment
+                            })
                         })
                     }
                 }}
             />
             <DeleteAttachmentModal
                 deletingAttachment={deletingAttachment}
-                attachmentsData={attachmentsData}
                 setAttachmentsData={setAttachmentsData}
                 setDeletingAttachment={setDeletingAttachment}
             />
