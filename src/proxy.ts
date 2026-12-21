@@ -66,6 +66,9 @@ const roleBasedAccessControl: {
     '/preferences': {
         authRequired: true,
     },
+    '/reports': {
+        authRequired: true,
+    },
 }
 
 const getProtectionConfig = (pathname: string): RouteProtection | null => {
