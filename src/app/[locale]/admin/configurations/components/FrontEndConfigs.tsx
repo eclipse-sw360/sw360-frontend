@@ -187,7 +187,7 @@ const FrontEndConfigs = (): JSX.Element => {
                                         <PillsInput
                                             tags={arrayKeyStates[UIConfigKeys.UI_CUSTOMMAP_PROJECT_ROLES]}
                                             onTagsChange={onArrayStateChangeHandler(
-                                                UIConfigKeys.UI_CUSTOMMAP_RELEASE_ROLES,
+                                                UIConfigKeys.UI_CUSTOMMAP_PROJECT_ROLES,
                                             )}
                                         />
                                     </td>
