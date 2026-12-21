@@ -29,31 +29,16 @@ export default function Search(): ReactNode {
                 header: t('Type'),
                 cell: ({ row }) => {
                     const { type } = row.original
+                    const iconId = type === 'package' ? 'pkg' : type === 'obligation' ? 'oblig' : type
                     return (
                         <div className='text-center'>
-                            {(() => {
-                                if (type === 'package') {
-                                    return (
-                                        <svg
-                                            className='package_icon mb-1'
-                                            height={18}
-                                            width={18}
-                                        >
-                                            <use href={`${icons.src}#project`}></use>
-                                        </svg>
-                                    )
-                                } else {
-                                    return (
-                                        <svg
-                                            className={`${type}_icon mb-1`}
-                                            height={18}
-                                            width={18}
-                                        >
-                                            <use href={`${icons.src}#${type}`}></use>
-                                        </svg>
-                                    )
-                                }
-                            })()}
+                            <svg
+                                className={`${type}_icon mb-1`}
+                                height={18}
+                                width={18}
+                            >
+                                <use href={`${icons.src}#${iconId}`}></use>
+                            </svg>
                         </div>
                     )
                 },
@@ -117,7 +102,7 @@ export default function Search(): ReactNode {
                                 } else if (type === 'obligation') {
                                     return (
                                         <Link
-                                            href={`/obligations/detail/${id}`}
+                                            href={`/admin/obligations/edit/detail?id=${id}`}
                                             className='text-link'
                                         >
                                             {name}
