@@ -10,11 +10,12 @@
 import { expect, test } from '@playwright/test'
 import {
     applyAttachmentToggle,
+    applyReadmeOssDefaults,
     clearExcludedLicenses,
     createStoreFromAttachmentUsages,
+    isLicenseExcluded,
     type License,
     LicenseDetailLoader,
-    isLicenseExcluded,
     payloadFromStore,
     toggleLicenseInStore,
 } from '../../src/app/[locale]/projects/generateLicenseInfo/[id]/components/licenseInfo.utils'
@@ -76,12 +77,13 @@ function attachmentUsages(usages: AttachmentUsage[]): AttachmentUsages {
     }
 }
 
-const storeKey = (projectPath: string, usageType: string = 'licenseInfo', attachmentId = 'attachment'): string => JSON.stringify([
-    attachmentId,
-    'release',
-    projectPath,
-    usageType,
-])
+const storeKey = (projectPath: string, usageType: string = 'licenseInfo', attachmentId = 'attachment'): string =>
+    JSON.stringify([
+        attachmentId,
+        'release',
+        projectPath,
+        usageType,
+    ])
 
 test('creates a path-specific store from attachment usages', () => {
     const usages = attachmentUsages([
@@ -123,24 +125,28 @@ test('creates a path-specific store from attachment usages', () => {
         storeKey('manual-project', 'manuallySet', 'manual-only'),
     ])
     expect(store[storeKey('root:left')]).toEqual(savedUsage('root:left', true))
-    expect(store[storeKey('root:right')]).toEqual(savedUsage('root:right', false, [
-        'Apache-2.0',
-    ]))
-    expect(store[storeKey('source-project', 'sourcePackage', 'source-only')]).toEqual(usages._embedded[
-        'sw360:attachmentUsages'
-    ][2])
-    expect(store[storeKey('manual-project', 'manuallySet', 'manual-only')]).toEqual(usages._embedded[
-        'sw360:attachmentUsages'
-    ][3])
+    expect(store[storeKey('root:right')]).toEqual(
+        savedUsage('root:right', false, [
+            'Apache-2.0',
+        ]),
+    )
+    expect(store[storeKey('source-project', 'sourcePackage', 'source-only')]).toEqual(
+        usages._embedded['sw360:attachmentUsages'][2],
+    )
+    expect(store[storeKey('manual-project', 'manuallySet', 'manual-only')]).toEqual(
+        usages._embedded['sw360:attachmentUsages'][3],
+    )
 })
 
 test('payloadFromStore returns selected attachment usage records', () => {
     const left = savedUsage('root:left', true)
     const right = savedUsage('root:right', false)
-    const store = createStoreFromAttachmentUsages(attachmentUsages([
-        left,
-        right,
-    ]))
+    const store = createStoreFromAttachmentUsages(
+        attachmentUsages([
+            left,
+            right,
+        ]),
+    )
 
     expect(payloadFromStore(store)).toEqual([
         left,
@@ -150,9 +156,11 @@ test('payloadFromStore returns selected attachment usage records', () => {
 
 test('attachment toggle removes an existing usage and creates a fresh usage when reselected', () => {
     const key = storeKey('root:left')
-    const store = createStoreFromAttachmentUsages(attachmentUsages([
-        savedUsage('root:left', true),
-    ]))
+    const store = createStoreFromAttachmentUsages(
+        attachmentUsages([
+            savedUsage('root:left', true),
+        ]),
+    )
 
     expect(applyAttachmentToggle(store, key)).toBe(false)
     expect(store[key]).toBeUndefined()
@@ -179,11 +187,13 @@ test('attachment toggle removes an existing usage and creates a fresh usage when
 
 test('license toggles add and remove exclusions and deselect when every license is excluded', () => {
     const key = storeKey('root:left')
-    const store = createStoreFromAttachmentUsages(attachmentUsages([
-        savedUsage('root:left', true, [
-            'MIT',
+    const store = createStoreFromAttachmentUsages(
+        attachmentUsages([
+            savedUsage('root:left', true, [
+                'MIT',
+            ]),
         ]),
-    ]))
+    )
 
     expect(toggleLicenseInStore(store, key, 'MIT', licenses)).toBe(true)
     expect(store[key].usageData?.licenseInfo?.excludedLicenseIds).toEqual([])
@@ -192,10 +202,7 @@ test('license toggles add and remove exclusions and deselect when every license 
         'Apache-2.0',
     ])
     expect(toggleLicenseInStore(store, key, 'MIT', licenses)).toBe(false)
-    expect(store[key].usageData?.licenseInfo?.excludedLicenseIds).toEqual([
-        'Apache-2.0',
-        'MIT',
-    ])
+    expect(store[key]).toBeUndefined()
 })
 
 test('toggling a license creates a usage with all sibling licenses except the selected one excluded', () => {
@@ -210,9 +217,11 @@ test('toggling a license creates a usage with all sibling licenses except the se
 
 test('excluded-license helpers report and clear exclusions without disturbing other usage fields', () => {
     const key = storeKey('root:left')
-    const store = createStoreFromAttachmentUsages(attachmentUsages([
-        savedUsage('root:left', true),
-    ]))
+    const store = createStoreFromAttachmentUsages(
+        attachmentUsages([
+            savedUsage('root:left', true),
+        ]),
+    )
 
     expect(isLicenseExcluded(store, key, 'MIT')).toBe(true)
     expect(isLicenseExcluded(store, key, 'Apache-2.0')).toBe(false)
@@ -223,6 +232,92 @@ test('excluded-license helpers report and clear exclusions without disturbing ot
         projectPath: 'root:left',
         includeConcludedLicense: true,
     })
+})
+
+test('fresh disclosure selection excludes tagged licenses and allows explicit inclusion', () => {
+    const key = storeKey('root:left')
+    const store: Record<string, AttachmentUsage> = {}
+    applyAttachmentToggle(store, key)
+    const taggedLicenses = [
+        licenses[0],
+        {
+            ...licenses[1],
+            tags: 'CUSTOM_TAG, not_readme_oss',
+        },
+    ]
+
+    applyReadmeOssDefaults(store, key, taggedLicenses)
+
+    expect(isLicenseExcluded(store, key, 'MIT')).toBe(true)
+    expect(isLicenseExcluded(store, key, 'Apache-2.0')).toBe(false)
+    expect(payloadFromStore(store)[0].usageData?.licenseInfo?.excludedLicenseIds).toEqual([
+        'MIT',
+    ])
+
+    toggleLicenseInStore(store, key, 'MIT', taggedLicenses)
+    expect(isLicenseExcluded(store, key, 'MIT')).toBe(false)
+    expect(payloadFromStore(store)[0].usageData?.licenseInfo?.excludedLicenseIds).toEqual([])
+})
+
+test('tag defaults preserve other exclusions and do not match tag substrings', () => {
+    const key = storeKey('root:left')
+    const store = createStoreFromAttachmentUsages(
+        attachmentUsages([
+            savedUsage('root:left', false, [
+                'Apache-2.0',
+            ]),
+        ]),
+    )
+    applyReadmeOssDefaults(store, key, [
+        {
+            ...licenses[1],
+            tags: 'NOT_README_OSS_EXTRA',
+        },
+    ])
+    expect(store[key].usageData?.licenseInfo?.excludedLicenseIds).toEqual([
+        'Apache-2.0',
+    ])
+    applyReadmeOssDefaults(store, key, [
+        {
+            ...licenses[1],
+            tags: 'NOT_README_OSS',
+        },
+    ])
+    applyReadmeOssDefaults(store, key, [
+        {
+            ...licenses[1],
+            tags: 'NOT_README_OSS',
+        },
+    ])
+    expect(store[key].usageData?.licenseInfo?.excludedLicenseIds).toEqual([
+        'Apache-2.0',
+        'MIT',
+    ])
+})
+
+test('collapsed attachment details can initialize exclusions before serializing a download', async () => {
+    const key = storeKey('root:left')
+    const store: Record<string, AttachmentUsage> = {}
+    applyAttachmentToggle(store, key)
+    let requests = 0
+    const loader = new LicenseDetailLoader(() => {
+        requests++
+        return Promise.resolve([
+            {
+                ...licenses[1],
+                tags: 'NOT_README_OSS',
+            },
+        ])
+    })
+
+    applyReadmeOssDefaults(store, key, await loader.load('release', 'attachment'))
+
+    expect(payloadFromStore(store)[0].usageData?.licenseInfo?.excludedLicenseIds).toEqual([
+        'MIT',
+    ])
+    expect((await loader.load('release', 'attachment'))[0].tags).toBe('NOT_README_OSS')
+    expect(requests).toBe(1)
+    loader.dispose()
 })
 
 test('does no eager work, deduplicates requests across paths and retains normalized results', async () => {
