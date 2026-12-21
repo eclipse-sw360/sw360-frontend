@@ -41,6 +41,7 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
     const [isCritical, setIsCritical] = useState(false)
     const [showMessage, setShowMessage] = useState(false)
     const [dialogOpenClearingTeam, setDialogOpenClearingTeam] = useState(false)
+    const [isRequestedDateValid, setIsRequestedDateValid] = useState(false)
     const [clearingTeamData, setClearingTeamData] = useState<ClearingRequestDataMap>({})
     const [createClearingRequestPayload, setCreateClearingRequestPayload] = useState<CreateClearingRequestPayload>({
         requestedClearingDate: '',
@@ -106,6 +107,7 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
     }
 
     const handleSubmit = () => {
+        if (!isRequestedDateValid) return
         createClearingRequest().catch((err) => {
             ApiUtils.reportError(err)
         })
@@ -120,7 +122,7 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
             requestedClearingDate: '',
             clearingTeam: '',
             clearingType: '',
-            priority: '',
+            priority: 'LOW',
             requestingUserComment: '',
         })
         if (reloadPage === true) {
@@ -141,7 +143,6 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
             setCreateClearingRequestPayload({
                 ...createClearingRequestPayload,
                 priority: 'CRITICAL',
-                requestedClearingDate: '',
             })
         } else {
             setCreateClearingRequestPayload({
@@ -287,6 +288,7 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
                                         label={`${t('Preferred Clearing Date')} *`}
                                         placeholder='YYYY-MM-DD'
                                         value={createClearingRequestPayload.requestedClearingDate ?? ''}
+                                        onValidityChange={setIsRequestedDateValid}
                                         onChange={(normalized) => {
                                             setCreateClearingRequestPayload({
                                                 ...createClearingRequestPayload,
@@ -384,9 +386,11 @@ export default function CreateClearingRequestModal({ show, setShow, projectId, p
                         className='login-btn'
                         variant='primary'
                         disabled={
-                            createClearingRequestPayload.clearingTeam === undefined ||
-                            createClearingRequestPayload.clearingType === undefined ||
-                            createClearingRequestPayload.requestedClearingDate === undefined
+                            isDisabled ||
+                            !isRequestedDateValid ||
+                            !createClearingRequestPayload.clearingTeam?.trim() ||
+                            !createClearingRequestPayload.clearingType ||
+                            !createClearingRequestPayload.requestedClearingDate
                         }
                         onClick={() => handleSubmit()}
                         hidden={reloadPage}
