@@ -1069,6 +1069,8 @@
     "Phaseout": "Ausstieg",
     "Platforms": "Plattformen",
     "Please choose exactly one release which is not the release itself": "Bitte wählen Sie genau ein Release aus, das nicht das Release selbst ist!",
+    "Cyclic project link": "Projekte k?nnen nicht verkn?pft werden, da dadurch eine zyklische Verkn?pfung entstehen w?rde: {path}",
+    "Raise project link moderation request": "Klicken Sie <link>hier</link>, um eine Moderationsanfrage zur Aktualisierung des Projekts {name} zu stellen.",
     "Please comment your changes": "Bitte kommentieren Sie Ihre Änderungen",
     "Please enter a token name": "Bitte geben Sie einen Token-Namen ein",
     "Please enter a valid URL": "Bitte geben Sie eine gültige URL ein",

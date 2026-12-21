@@ -1069,6 +1069,8 @@
     "Phaseout": "Suppression progressive",
     "Platforms": "Plateformes",
     "Please choose exactly one release which is not the release itself": "Veuillez choisir exactement une version, qui n'est pas la version elle-même !",
+    "Cyclic project link": "Impossible de lier les projets car cela cr?erait un lien cyclique : {path}",
+    "Raise project link moderation request": "Cliquez <link>ici</link> pour demander la mod?ration de la mise ? jour du projet {name}.",
     "Please comment your changes": "Veuillez commenter vos modifications",
     "Please enter a token name": "Veuillez saisir un nom de jeton",
     "Please enter a valid URL": "Veuillez saisir une URL valide",

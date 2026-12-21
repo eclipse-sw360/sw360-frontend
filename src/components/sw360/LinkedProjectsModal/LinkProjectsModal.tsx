@@ -62,6 +62,9 @@ export default function LinkProjectsModal({
     const [searchText, setSearchText] = useState<string | undefined>(undefined)
     const [byNameOnly, setByNameOnly] = useState(true)
     const [linking, setLinking] = useState(false)
+    const [moderationTarget, setModerationTarget] = useState<string | null>(null)
+    const [moderationComment, setModerationComment] = useState('')
+    const [moderationError, setModerationError] = useState('')
 
     useEffect(() => {
         if (mode === 'SET') {
@@ -92,6 +95,7 @@ export default function LinkProjectsModal({
                             title=''
                             placeholder='Project Id'
                             checked={linkProjects.has(row.original._links.self.href.split('/').at(-1) ?? '')}
+                            disabled={linking}
                             onChange={() => handleCheckboxes(row.original)}
                         />
                     </div>
@@ -199,6 +203,7 @@ export default function LinkProjectsModal({
         [
             t,
             linkProjects,
+            linking,
         ],
     )
     const [pageableQueryParam, setPageableQueryParam] = useState<PageableQueryParam>({
@@ -364,7 +369,9 @@ export default function LinkProjectsModal({
     const handleCheckboxes = (project: Project) => {
         const m = new Map(linkProjects)
         if (linkProjects.has(project._links.self.href.split('/').at(-1) ?? '')) {
-            m.delete(project._links.self.href.split('/').at(-1) ?? '')
+            const id = project._links.self.href.split('/').at(-1) ?? ''
+            m.delete(id)
+            setAlert((previous) => previous?.filter((item) => !(id in item)) ?? [])
         } else {
             m.set(project._links.self.href.split('/').at(-1) ?? '', {
                 enableSvm: project.enableSvm ?? false,
@@ -396,13 +403,47 @@ export default function LinkProjectsModal({
             }),
         )
 
-    const handleLinkProjects = async (projectId: string) => {
+    const setProjectAlert = (id: string, data: AlertData[string]) => {
+        setAlert((previous) => [
+            ...(previous ?? []).filter((item) => !(id in item)),
+            {
+                [id]: data,
+            },
+        ])
+    }
+
+    const getProjectLabel = (name?: string, version?: string): string =>
+        CommonUtils.isNullEmptyOrUndefinedString(version) ? (name ?? '') : `${name ?? ''} (${version})`
+
+    const findLinkedProjectPath = (projects: Project[], targetProjectId: string): string[] | null => {
+        for (const project of projects) {
+            const id = project.id ?? CommonUtils.getIdFromUrl(project._links?.self?.href)
+            const label = getProjectLabel(project.name, project.version)
+            if (id === targetProjectId)
+                return [
+                    label,
+                ]
+            const childPath = findLinkedProjectPath(project._embedded?.['sw360:linkedProjects'] ?? [], targetProjectId)
+            if (childPath)
+                return [
+                    label,
+                    ...childPath,
+                ]
+        }
+        return null
+    }
+
+    const handleLinkProjects = async (projectId: string, targetId?: string, comment?: string): Promise<boolean> => {
         setLinking(true)
+        let succeeded = false
         try {
             const sourceProjectName = projectPayload.name
             const sourceProjectVersion = projectPayload.version
-            const completeAlertData: AlertData[] = []
-            for (const [targetProjectId, targetProjectData] of linkProjects.entries()) {
+            let sourceLinkedProjects: Project[] | null = null
+            const selectedProjects = targetId
+                ? Array.from(linkProjects.entries()).filter(([id]) => id === targetId)
+                : Array.from(linkProjects.entries())
+            for (const [targetProjectId, targetProjectData] of selectedProjects) {
                 let singleAlertData: AlertData = {}
                 const targetProjectResponse = await ApiUtils.GET(`projects/${targetProjectId}`)
                 if (targetProjectResponse.status !== StatusCodes.OK) {
@@ -414,6 +455,102 @@ export default function LinkProjectsModal({
 
                 const targetProject = (await targetProjectResponse.json()) as Project
                 const selectedProjectLinkedProjects = toLinkedProjectsPayload(targetProject)
+                if (selectedProjectLinkedProjects[projectId]) {
+                    setProjectAlert(targetProjectId, {
+                        variant: 'danger',
+                        message: (
+                            <p>
+                                The project{' '}
+                                <span className='fw-bold'>
+                                    {sourceProjectName} ({sourceProjectVersion})
+                                </span>{' '}
+                                is already linked to the target project{' '}
+                                <span className='fw-bold'>
+                                    {targetProjectData.name} ({targetProjectData.version})
+                                </span>
+                                .
+                            </p>
+                        ),
+                    })
+                    if (comment !== undefined) setModerationError(t('Error while processing'))
+                    continue
+                }
+
+                if (sourceLinkedProjects === null) {
+                    const sourceLinkedProjectsResponse = await ApiUtils.GET(
+                        `projects/${projectId}/linkedProjects?transitive=true`,
+                    )
+                    if (sourceLinkedProjectsResponse.status === StatusCodes.OK) {
+                        const data = (await sourceLinkedProjectsResponse.json()) as EmbeddedProjects
+                        sourceLinkedProjects = data._embedded?.['sw360:projects'] ?? []
+                    } else if (sourceLinkedProjectsResponse.status === StatusCodes.NO_CONTENT) {
+                        sourceLinkedProjects = []
+                    } else {
+                        const err = (await sourceLinkedProjectsResponse.json()) as ErrorDetails
+                        throw new ApiError(err.message, {
+                            status: sourceLinkedProjectsResponse.status,
+                        })
+                    }
+                }
+
+                const cyclicPath =
+                    targetProjectId === projectId ? [] : findLinkedProjectPath(sourceLinkedProjects, targetProjectId)
+                if (cyclicPath) {
+                    const targetLabel = getProjectLabel(targetProjectData.name, targetProjectData.version)
+                    const message = t('Cyclic project link', {
+                        path: [
+                            targetLabel,
+                            getProjectLabel(sourceProjectName, sourceProjectVersion),
+                            ...cyclicPath,
+                        ].join(' -> '),
+                    })
+                    setProjectAlert(targetProjectId, {
+                        variant: 'danger',
+                        message: <p>{message}</p>,
+                    })
+                    if (comment !== undefined) setModerationError(message)
+                    continue
+                }
+
+                if (comment === undefined) {
+                    const validationUrl = CommonUtils.createUrlWithParams('moderationrequest/validate', {
+                        entityType: 'PROJECT',
+                        entityId: targetProjectId,
+                    })
+                    const validationResponse = await ApiUtils.POST(validationUrl, {})
+                    if (validationResponse.status === StatusCodes.ACCEPTED) {
+                        setProjectAlert(targetProjectId, {
+                            variant: 'danger',
+                            message: (
+                                <>
+                                    {t.rich('Raise project link moderation request', {
+                                        name: targetProjectData.name,
+                                        link: (chunks) => (
+                                            <Button
+                                                variant='link'
+                                                className='p-0 align-baseline'
+                                                onClick={() => {
+                                                    setModerationComment('')
+                                                    setModerationError('')
+                                                    setModerationTarget(targetProjectId)
+                                                }}
+                                            >
+                                                {chunks}
+                                            </Button>
+                                        ),
+                                    })}
+                                </>
+                            ),
+                        })
+                        continue
+                    }
+                    if (validationResponse.status !== StatusCodes.OK) {
+                        const message = await validationResponse.text()
+                        throw new ApiError(message || t('Error while processing'), {
+                            status: validationResponse.status,
+                        })
+                    }
+                }
 
                 selectedProjectLinkedProjects[projectId] = {
                     enableSvm: false,
@@ -424,9 +561,15 @@ export default function LinkProjectsModal({
 
                 const patchResponse = await ApiUtils.PATCH(`projects/${targetProjectId}`, {
                     linkedProjects: selectedProjectLinkedProjects,
+                    ...(comment !== undefined
+                        ? {
+                              comment,
+                          }
+                        : {}),
                 })
 
                 if (patchResponse.status === StatusCodes.FORBIDDEN) {
+                    if (comment !== undefined) setModerationError(t('Access Denied'))
                     singleAlertData = {
                         [targetProjectId]: {
                             variant: 'danger',
@@ -452,31 +595,20 @@ export default function LinkProjectsModal({
                     }
                 }
                 if (patchResponse.status === StatusCodes.BAD_REQUEST) {
+                    const err = (await patchResponse.json()) as ErrorDetails
+                    if (comment !== undefined) setModerationError(err.message || t('Error while processing'))
                     singleAlertData = {
                         [targetProjectId]: {
                             variant: 'danger',
                             name: targetProjectData.name,
                             id: targetProjectId,
                             version: targetProjectData.version,
-                            message: (
-                                <>
-                                    <p>
-                                        The project
-                                        <span className='fw-bold'>
-                                            {sourceProjectName} ({sourceProjectVersion})
-                                        </span>{' '}
-                                        is already linked to the target project
-                                        <span className='fw-bold'>
-                                            {targetProjectData.name} ({targetProjectData.version})
-                                        </span>
-                                        .
-                                    </p>
-                                </>
-                            ),
+                            message: <p>{err.message || t('Error while processing')}</p>,
                         },
                     }
                 }
                 if (patchResponse.status === StatusCodes.ACCEPTED) {
+                    succeeded = true
                     singleAlertData = {
                         [targetProjectId]: {
                             variant: 'success',
@@ -502,6 +634,7 @@ export default function LinkProjectsModal({
                     }
                 }
                 if (patchResponse.status === StatusCodes.OK) {
+                    succeeded = true
                     singleAlertData = {
                         [targetProjectId]: {
                             variant: 'success',
@@ -536,17 +669,54 @@ export default function LinkProjectsModal({
                         },
                     }
                 }
-                completeAlertData.push(singleAlertData)
+                if (
+                    patchResponse.status !== StatusCodes.OK &&
+                    patchResponse.status !== StatusCodes.ACCEPTED &&
+                    patchResponse.status !== StatusCodes.BAD_REQUEST &&
+                    patchResponse.status !== StatusCodes.FORBIDDEN
+                ) {
+                    const err = (await patchResponse.json()) as ErrorDetails
+                    throw new ApiError(err.message || t('Error while processing'), {
+                        status: patchResponse.status,
+                    })
+                }
+                if (
+                    comment === undefined ||
+                    patchResponse.status === StatusCodes.OK ||
+                    patchResponse.status === StatusCodes.ACCEPTED
+                ) {
+                    setProjectAlert(targetProjectId, singleAlertData[targetProjectId])
+                }
+                if (patchResponse.status === StatusCodes.OK || patchResponse.status === StatusCodes.ACCEPTED) {
+                    setLinkProjects((previous) => {
+                        const next = new Map(previous)
+                        next.delete(targetProjectId)
+                        return next
+                    })
+                }
             }
-
-            setAlert(completeAlertData)
         } catch (error) {
             if (error instanceof ApiError && error.isAborted) {
-                return
+                return false
+            }
+            if (comment !== undefined) {
+                setModerationError(error instanceof Error ? error.message : t('Error while processing'))
             }
             ApiUtils.reportError(error)
         } finally {
             setLinking(false)
+        }
+        return succeeded
+    }
+
+    const submitModerationRequest = async () => {
+        if (!moderationTarget || !moderationComment.trim()) return
+        setModerationError('')
+        const succeeded = await handleLinkProjects(projectPayload.id ?? '', moderationTarget, moderationComment)
+        if (succeeded) {
+            setModerationTarget(null)
+            setModerationComment('')
+            setModerationError('')
         }
     }
 
@@ -568,6 +738,8 @@ export default function LinkProjectsModal({
         })
         setSearchText(undefined)
         setLinkProjects(new Map())
+        setModerationTarget(null)
+        setModerationComment('')
     }
 
     return (
@@ -576,9 +748,9 @@ export default function LinkProjectsModal({
             centered
             show={show}
             onHide={() => {
-                closeModal()
+                if (!linking) closeModal()
             }}
-            aria-labelledby={t('Link Projects')}
+            aria-labelledby='linked-projects-modal'
             scrollable
         >
             <Modal.Header closeButton>
@@ -704,6 +876,7 @@ export default function LinkProjectsModal({
             <Modal.Footer>
                 <Button
                     variant='dark'
+                    disabled={linking}
                     onClick={() => {
                         closeModal()
                     }}
@@ -713,7 +886,7 @@ export default function LinkProjectsModal({
                 <Button
                     variant='primary'
                     onClick={() => {
-                        mode === 'SET' ? projectPayloadSetter() : handleLinkProjects(projectPayload.id ?? '')
+                        mode === 'SET' ? projectPayloadSetter() : void handleLinkProjects(projectPayload.id ?? '')
                         mode === 'SET' && closeModal()
                     }}
                     disabled={linkProjects.size === 0 || linking}
@@ -721,6 +894,48 @@ export default function LinkProjectsModal({
                     {t('Link Projects')}
                 </Button>
             </Modal.Footer>
+            <Modal
+                show={moderationTarget !== null}
+                onHide={() => {
+                    if (!linking) setModerationTarget(null)
+                }}
+                aria-labelledby='link-project-moderation-title'
+                backdrop='static'
+                centered
+                size='lg'
+            >
+                <Modal.Header closeButton>
+                    <Modal.Title id='link-project-moderation-title'>{t('Create moderation request')}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    {moderationError && <Alert variant='danger'>{moderationError}</Alert>}
+                    <Form.Group controlId='link-project-moderation-comment'>
+                        <Form.Label>{t('Please comment your changes')}</Form.Label>
+                        <Form.Control
+                            as='textarea'
+                            value={moderationComment}
+                            placeholder={t('Leave a comment on your moderation request')}
+                            onChange={(event) => setModerationComment(event.target.value)}
+                        />
+                    </Form.Group>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button
+                        variant='light'
+                        disabled={linking}
+                        onClick={() => setModerationTarget(null)}
+                    >
+                        {t('Close')}
+                    </Button>
+                    <Button
+                        variant='primary'
+                        disabled={linking || !moderationComment.trim()}
+                        onClick={() => void submitModerationRequest()}
+                    >
+                        {t('Send moderation request')}
+                    </Button>
+                </Modal.Footer>
+            </Modal>
         </Modal>
     )
 }
