@@ -66,7 +66,7 @@ const SecondaryDepartmentsTable = (): JSX.Element => {
                 cell: ({ row }) => {
                     return (
                         <div className='d-flex align-items-center justify-content-center'>
-                            <Link href={`/admin/departments/edit?name=${row.original[0]}`}>
+                            <Link href={`/admin/departments/edit?${new URLSearchParams({ name: row.original[0] })}`}>
                                 <BsPencil
                                     className='btn-icon'
                                     size={20}
