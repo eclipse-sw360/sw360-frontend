@@ -1,0 +1,2149 @@
+{
+  "id" : "4476287594b334d0ae5c33ba78048043",
+  "name" : ".NET Extensions",
+  "description" : "|| .NET Extensions is an open-source, cross-platform set of APIs for commonly used programming patterns and utilities, such as dependency injection, logging, and app configuration. Most of the API in this project is meant to work on many .NET platforms, such as .NET Core, .NET Framework, Xamarin, and others. While commonly used in ASP.NET Core applications, these APIs are not coupled to the ASP.NET Core application model. They can be used in console apps, WinForms and WPF, and others.",
+  "createdOn" : "2026-08-06",
+  "componentType" : "OSS",
+  "moderators" : [ ],
+  "roles" : { },
+  "visbility" : "EVERYONE",
+  "mainLicenseIds" : [ "Apache-2.0", "A-test", "3D-Slicer-1.0" ],
+  "categories" : [ "Default_Category" ],
+  "languages" : [ ],
+  "softwarePlatforms" : [ ],
+  "operatingSystems" : [ ],
+  "homepage" : "https://github.com/dotnet/extensions",
+  "wiki" : "https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/",
+  "vcs" : "https://github.com/dotnet/extensions",
+  "modifiedOn" : "2026-12-09",
+  "_links" : {
+    "self" : {
+      "href" : "http://localhost:8080/resource/api/components/4476287594b334d0ae5c33ba78048043"
+    }
+  },
+  "_embedded" : {
+    "createdBy" : {
+      "email" : "admin@sw360.org",
+      "wantsMailNotification" : false,
+      "deactivated" : false,
+      "fullName" : "Admin Test",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/users/byid/admin-sw360-user"
+        }
+      }
+    },
+    "sw360:releases" : [ {
+      "id" : "cc87393f4f29f5b2f66b6ede840720b4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-074",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840720b4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840eb3e4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-152",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840eb3e4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8404de89",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-051",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8404de89"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841009c7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-164",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841009c7"
+        }
+      }
+    }, {
+      "id" : "17192d06cd49036a71cce9f1ab002c3a",
+      "name" : ".NET Extensions",
+      "version" : "1.0.1.0",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/17192d06cd49036a71cce9f1ab002c3a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840aec73",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-111",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840aec73"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840853c4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-087",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840853c4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84030606",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-031",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84030606"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840782c6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-078",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840782c6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84091f6e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-093",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84091f6e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841106c4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-176",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841106c4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84010e59",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-011",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84010e59"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401fee3",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-020",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401fee3"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840870f7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-088",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840870f7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407fa90",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-084",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407fa90"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403a612",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-038",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403a612"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8402c084",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-028",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8402c084"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8404cae4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-050",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8404cae4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407ac87",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-080",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407ac87"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403cab2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-040",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403cab2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840fe5b7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-163",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840fe5b7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84044e82",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-045",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84044e82"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84124912",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-188",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84124912"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84057ee0",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-057",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84057ee0"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84035841",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-035",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84035841"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84053fb3",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-055",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84053fb3"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840830e3",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-086",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840830e3"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c185d",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-124",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c185d"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8412dbe7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-195",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8412dbe7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840fa49a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-160",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840fa49a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84135d6b",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-200",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84135d6b"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84064635",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-065",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84064635"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840044d6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-002",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840044d6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840bfb85",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-122",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840bfb85"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840fcbb4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-162",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840fcbb4"
+        }
+      }
+    }, {
+      "id" : "1c680bb1c1c2911ae86c58c39100003c",
+      "name" : ".NET Extensions",
+      "version" : "1.1.0_conflict",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/1c680bb1c1c2911ae86c58c39100003c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84033891",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-033",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84033891"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840fbab7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-161",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840fbab7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84022520",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-022",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84022520"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b29ce",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-114",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b29ce"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8412a537",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-192",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8412a537"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d9b92",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-140",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d9b92"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840dd191",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-142",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840dd191"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84049d17",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-048",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84049d17"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401523a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-014",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401523a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8406654a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-066",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8406654a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d3a91",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-136",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d3a91"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840037b7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-001",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840037b7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840bbb60",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-120",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840bbb60"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840392aa",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-037",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840392aa"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84095f80",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-095",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84095f80"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410a6b1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-171",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410a6b1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84002a75",
+      "name" : ".NET Extensions",
+      "version" : "dev-1",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84002a75"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407e631",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-083",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407e631"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8412cb89",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-194",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8412cb89"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403696c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-036",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403696c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407024e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-072",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407024e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840cfef1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-133",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840cfef1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e5fa2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-148",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e5fa2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e018a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-144",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e018a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d5160",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-137",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d5160"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841020dd",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-165",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841020dd"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410fa6a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-175",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410fa6a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e21e1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-145",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e21e1"
+        }
+      }
+    }, {
+      "id" : "1c680bb1c1c2911ae86c58c3910029dd",
+      "name" : ".NET Extensions",
+      "version" : "1.0.0.0",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/1c680bb1c1c2911ae86c58c3910029dd"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8412fb29",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-196",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8412fb29"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a4218",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-104",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a4218"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c6c08",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-127",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c6c08"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410783a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-169",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410783a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84043473",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-044",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84043473"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8404b951",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-049",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8404b951"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8400b173",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-007",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8400b173"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840125c1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-012",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840125c1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84067689",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-067",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84067689"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84058a4c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-058",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84058a4c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84108936",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-170",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84108936"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a2946",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-103",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a2946"
+        }
+      }
+    }, {
+      "id" : "4476287594b334d0ae5c33ba780492b4",
+      "name" : ".NET Extensions",
+      "version" : "dev",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/4476287594b334d0ae5c33ba780492b4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840ad699",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-110",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840ad699"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8402a924",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-027",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8402a924"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8405b751",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-060",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8405b751"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84017e1a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-016",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84017e1a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84024186",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-023",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84024186"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84050ba1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-053",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84050ba1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8402cd06",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-029",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8402cd06"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a9575",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-107",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a9575"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d17a2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-134",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d17a2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8409bc83",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-099",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8409bc83"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840ed10c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-153",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840ed10c"
+        }
+      }
+    }, {
+      "id" : "4476287594b334d0ae5c33ba78117ce2",
+      "name" : ".NET Extensions",
+      "version" : "1.1.0.0",
+      "clearingState" : "INTERNAL_USE_SCAN_AVAILABLE",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/4476287594b334d0ae5c33ba78117ce2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a5eab",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-105",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a5eab"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841320a3",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-197",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841320a3"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84059d0d",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-059",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84059d0d"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840205d7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-021",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840205d7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b64d7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-116",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b64d7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403ff85",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-042",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403ff85"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84099cc0",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-098",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84099cc0"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407b557",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-081",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407b557"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8406105e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-063",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8406105e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84075244",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-076",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84075244"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401680a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-015",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401680a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840de993",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-143",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840de993"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c319d",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-125",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c319d"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84114380",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-179",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84114380"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840ac1db",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-109",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840ac1db"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d2e67",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-135",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d2e67"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e39ac",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-146",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e39ac"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e847a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-150",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e847a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840628f6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-064",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840628f6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841164e4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-180",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841164e4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84103f7c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-166",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84103f7c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840254b2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-024",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840254b2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b7762",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-117",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b7762"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8406cacd",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-070",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8406cacd"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84009869",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-006",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84009869"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8402f754",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-030",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8402f754"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403be30",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-039",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403be30"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d6aca",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-138",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d6aca"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410c946",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-173",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410c946"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84119a3b",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-182",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84119a3b"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840ee89c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-154",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840ee89c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8405224a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-054",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8405224a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8411adf0",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-183",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8411adf0"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410e44c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-174",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410e44c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8411251c",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-177",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8411251c"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8408fb41",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-092",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8408fb41"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84034b0f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-034",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84034b0f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b1d18",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-113",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b1d18"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840f88de",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-159",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840f88de"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8400654a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-003",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8400654a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c0b50",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-123",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c0b50"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8408952a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-089",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8408952a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401a0c3",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-017",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401a0c3"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8400eab9",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-010",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8400eab9"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8406af56",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-069",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8406af56"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e9c3d",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-151",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e9c3d"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840295f1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-026",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840295f1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840ba464",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-119",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840ba464"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840f5462",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-157",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840f5462"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8411e930",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-185",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8411e930"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84073989",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-075",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84073989"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c8e41",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-128",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c8e41"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84126146",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-189",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84126146"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84133cbc",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-198",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84133cbc"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84071567",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-073",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84071567"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84113753",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-178",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84113753"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840cd6df",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-131",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840cd6df"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84077436",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-077",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84077436"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84046a2a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-046",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84046a2a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840cc550",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-130",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840cc550"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841209ee",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-186",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841209ee"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84126bdb",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-190",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84126bdb"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84118642",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-181",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84118642"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84128d23",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-191",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84128d23"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84041ad5",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-043",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84041ad5"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840f5f96",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-158",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840f5f96"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84093db4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-094",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84093db4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8405d98f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-061",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8405d98f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840d8373",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-139",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840d8373"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8412bc4e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-193",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8412bc4e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840cabfc",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-129",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840cabfc"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8400d76a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-009",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8400d76a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e74b4",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-149",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e74b4"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8404f32f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-052",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8404f32f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841341a6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-199",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841341a6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b8eb1",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-118",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b8eb1"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84013cca",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-013",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84013cca"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a00cb",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-102",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a00cb"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840994ab",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-097",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840994ab"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840f11c2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-155",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840f11c2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84069202",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-068",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84069202"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8406dca9",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-071",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8406dca9"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84105723",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-168",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84105723"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840aa564",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-108",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840aa564"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8400bd5f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-008",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8400bd5f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840db8e0",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-141",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840db8e0"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401d3e2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-019",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401d3e2"
+        }
+      }
+    }, {
+      "id" : "1c680bb1c1c2911ae86c58c391002081",
+      "name" : ".NET Extensions",
+      "version" : "1.0.0.1",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/1c680bb1c1c2911ae86c58c391002081"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840bcdc7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-121",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840bcdc7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8409eb73",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-101",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8409eb73"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8405f1fa",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-062",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8405f1fa"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8402784e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-025",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8402784e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8407d1ab",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-082",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8407d1ab"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8408d13f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-091",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8408d13f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b08bc",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-112",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b08bc"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403e9b2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-041",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403e9b2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840f2ed9",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-156",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840f2ed9"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840812c0",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-085",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840812c0"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84079380",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-079",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84079380"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8403130b",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-032",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8403130b"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84007c0a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-005",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84007c0a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840cef34",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-132",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840cef34"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8401bbe2",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-018",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8401bbe2"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8408b76e",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-090",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8408b76e"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8410bf64",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-172",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8410bf64"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840484b6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-047",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840484b6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840a778a",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-106",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840a778a"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84097581",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-096",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84097581"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840b498b",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-115",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840b498b"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede841047d7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-167",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede841047d7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8409d760",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-100",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8409d760"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84122b47",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-187",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84122b47"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede84007220",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-004",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede84007220"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840c4ca6",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-126",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840c4ca6"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8405560f",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-056",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8405560f"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede8411c3c7",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-184",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede8411c3c7"
+        }
+      }
+    }, {
+      "id" : "cc87393f4f29f5b2f66b6ede840e4e9d",
+      "name" : ".NET Extensions",
+      "version" : "dev-bulk-20261209-147",
+      "clearingState" : "NEW_CLEARING",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/releases/cc87393f4f29f5b2f66b6ede840e4e9d"
+        }
+      }
+    } ],
+    "modifiedBy" : {
+      "email" : "admin@sw360.org",
+      "wantsMailNotification" : false,
+      "deactivated" : false,
+      "fullName" : "Admin Test",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/users/byid/admin-sw360-user"
+        }
+      }
+    },
+    "componentOwner" : {
+      "email" : "",
+      "wantsMailNotification" : false,
+      "deactivated" : false,
+      "fullName" : "",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/users/byid"
+        }
+      }
+    },
+    "sw360:attachments" : [ {
+      "attachmentContentId" : "df66044dbcc85405b5d37032d5000d58",
+      "filename" : "LICENSE.txt",
+      "sha1" : "53fc195c1f053466f506e20ab8d9c7fe860490f0",
+      "attachmentType" : "OTHER",
+      "createdBy" : "admin@sw360.org",
+      "createdTeam" : "DEPARTMENT",
+      "createdComment" : "",
+      "createdOn" : "2026-09-02",
+      "checkedBy" : "admin@sw360.org",
+      "checkedTeam" : "DEPARTMENT",
+      "checkedOn" : "2026-09-03",
+      "checkStatus" : "REJECTED",
+      "_links" : {
+        "self" : {
+          "href" : "http://localhost:8080/resource/api/attachments/df66044dbcc85405b5d37032d5000d58"
+        }
+      }
+    } ]
+  }
+}
