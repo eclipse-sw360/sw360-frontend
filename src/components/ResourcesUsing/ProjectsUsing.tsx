@@ -19,6 +19,7 @@ import { Alert, Spinner } from 'react-bootstrap'
 import { SW360Table } from '@/components/sw360'
 import { Project, RestrictedResource } from '@/object-types'
 import { CommonUtils } from '@/utils'
+import { projectUsageCounts } from './projectUsage'
 
 interface Props {
     projectUsings: Array<Project>
@@ -29,6 +30,7 @@ interface Props {
 
 const ProjectsUsing = ({ projectUsings, documentName, restrictedResource, showProcessing }: Props): JSX.Element => {
     const t = useTranslations('default')
+    const { total } = projectUsageCounts(projectUsings.length, restrictedResource?.projects)
 
     const columns = useMemo<ColumnDef<Project>[]>(
         () => [
@@ -96,7 +98,7 @@ const ProjectsUsing = ({ projectUsings, documentName, restrictedResource, showPr
     return (
         <>
             <Alert variant='primary'>
-                {`${documentName} is used by a total of ${restrictedResource?.projects ?? 0 + projectUsings.length} (${
+                {`${documentName} is used by a total of ${total} (${
                     projectUsings.length
                 } visible / ${restrictedResource?.projects ?? 0} restricted) projects.`}
             </Alert>
