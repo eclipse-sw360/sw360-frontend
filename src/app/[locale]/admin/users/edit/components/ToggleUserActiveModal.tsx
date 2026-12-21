@@ -21,6 +21,7 @@ import { BsQuestionCircle } from 'react-icons/bs'
 import MessageService from '@/services/message.service'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
+import { buildUserEndpoint } from '@/utils/userUrl.utils'
 
 interface Props {
     userId: string
@@ -42,7 +43,7 @@ const ToggleUserActiveModal = ({
 
     const toggleUserAccount = async () => {
         try {
-            const response = await ApiUtils.PATCH(`users/${userId}`, {
+            const response = await ApiUtils.PATCH(buildUserEndpoint(userId), {
                 deactivated: !isUserDeactived,
             })
             if (response.status === StatusCodes.OK) {
