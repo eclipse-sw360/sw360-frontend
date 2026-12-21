@@ -16,7 +16,7 @@ import Link from 'next/link'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
-import { Col, Dropdown, ListGroup, Row, Tab } from 'react-bootstrap'
+import { Alert, Col, Dropdown, ListGroup, Row, Tab } from 'react-bootstrap'
 import Breadcrumb from 'react-bootstrap/Breadcrumb'
 
 import LinkedPackagesTab from '@/app/[locale]/components/releases/detail/[id]/components/LinkedPackagesTab'
@@ -26,6 +26,7 @@ import ChangeLogList from '@/components/ChangeLog/ChangeLogList/ChangeLogList'
 import ComponentVulnerabilities from '@/components/ComponentVulnerabilities/ComponentVulnerabilities'
 import LinkReleaseToProjectModal from '@/components/LinkReleaseToProjectModal/LinkReleaseToProjectModal'
 import { PageButtonHeader } from '@/components/sw360'
+import FlagSwitch from '@/components/sw360/FlagSwitch'
 import { useConfigKeyValue } from '@/contexts'
 import {
     LAST_RELEASE_COMPONENT_ID_KEY,
@@ -37,6 +38,7 @@ import {
     Attachment,
     Changelogs,
     CommonTabIds,
+    Component,
     ConfigKeys,
     DocumentTypes,
     Embedded,
@@ -53,6 +55,7 @@ import {
     VulnerabilitiesVerificationState,
 } from '@/object-types'
 import DownloadService from '@/services/download.service'
+import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
 import { getAuthenticatedUserIdentity } from '@/utils/api/authenticatedUser.util'
@@ -83,6 +86,10 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
     const isPackageFeatureEnabled = useConfigKeyValue(ConfigKeys.IS_PACKAGE_PORTLET_ENABLED) === 'true'
     const showLinkedReleases = isNestedReleaseEnabled !== 'false'
     const [release, setRelease] = useState<ReleaseDetail>()
+    const [associatedComponentName, setAssociatedComponentName] = useState('')
+    const [associatedComponent, setAssociatedComponent] = useState<Component>()
+    const [successorComponent, setSuccessorComponent] = useState<Component>()
+    const [savingNeedsCleanup, setSavingNeedsCleanup] = useState(false)
     const [releaseExists, setReleaseExists] = useState<boolean | null>(null)
     const [releasesSameComponent, setReleasesSameComponent] = useState<Array<ReleaseLink>>([])
     const [embeddedAttachments, setEmbeddedAttachments] = useState<Array<Attachment>>([])
@@ -173,6 +180,9 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
     useEffect(() => {
         const controller = new AbortController()
         const signal = controller.signal
+        setAssociatedComponentName('')
+        setAssociatedComponent(undefined)
+        setSuccessorComponent(undefined)
 
         void (async () => {
             try {
@@ -202,17 +212,25 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
                 const release = (await response.json()) as ReleaseDetail
                 setReleaseExists(true)
                 setRelease(release)
-                window.sessionStorage.setItem(
-                    LAST_RELEASE_COMPONENT_ID_KEY,
-                    release._links['sw360:component'].href.split('/').at(-1) ?? '',
-                )
+                const associatedComponentId = release._links['sw360:component'].href.split('/').at(-1) ?? ''
+                const [associatedComponentResponse, componentReleases, vulnerabilities] = await Promise.all([
+                    ApiUtils.GET(`components/${associatedComponentId}`, signal),
+                    fetchData(`components/${associatedComponentId}/releases`, signal),
+                    fetchData(`releases/${releaseId}/vulnerabilities`, signal),
+                ])
+                if (associatedComponentResponse.status !== StatusCodes.OK) {
+                    const err = (await associatedComponentResponse.json()) as ErrorDetails
+                    throw new ApiError(err.message, {
+                        status: associatedComponentResponse.status,
+                    })
+                }
+                const associatedComponent = (await associatedComponentResponse.json()) as Component
+                setAssociatedComponentName(associatedComponent.name)
+                setAssociatedComponent(associatedComponent)
+                window.sessionStorage.setItem(LAST_RELEASE_COMPONENT_ID_KEY, associatedComponentId)
                 setSubscribers(getSubcribersEmail(release))
                 setEmbeddedAttachments(release._embedded?.['sw360:attachments'] ?? [])
 
-                const componentReleases = await fetchData(
-                    `components/${release._links['sw360:component'].href.split('/').at(-1)}/releases`,
-                    signal,
-                )
                 if (componentReleases) {
                     setReleasesSameComponent(
                         componentReleases['_embedded']['sw360:releaseLinks']
@@ -221,7 +239,6 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
                     )
                 }
 
-                const vulnerabilities = await fetchData(`releases/${releaseId}/vulnerabilities`, signal)
                 if (
                     vulnerabilities &&
                     !CommonUtils.isNullOrUndefined(vulnerabilities['_embedded']) &&
@@ -240,6 +257,34 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
     }, [
         fetchData,
         releaseId,
+    ])
+
+    useEffect(() => {
+        const successorComponentId = associatedComponent?.successorComponentId
+        if (!associatedComponent?.deprecated || !successorComponentId) {
+            setSuccessorComponent(undefined)
+            return
+        }
+
+        const controller = new AbortController()
+        void (async () => {
+            try {
+                const response = await ApiUtils.GET(`components/${successorComponentId}`, controller.signal)
+                if (response.status !== StatusCodes.OK) {
+                    const error = (await response.json()) as ErrorDetails
+                    throw new ApiError(error.message, {
+                        status: response.status,
+                    })
+                }
+                setSuccessorComponent((await response.json()) as Component)
+            } catch (error) {
+                if (!controller.signal.aborted) ApiUtils.reportError(error)
+            }
+        })()
+
+        return () => controller.abort()
+    }, [
+        associatedComponent,
     ])
 
     useEffect(() => {
@@ -366,6 +411,40 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
         )
     }
 
+    const updateNeedsCleanup = async (needsCleanup: boolean) => {
+        setSavingNeedsCleanup(true)
+        try {
+            const response = await ApiUtils.PATCH(`releases/${releaseId}`, {
+                needsCleanup,
+            })
+            if (response.status === StatusCodes.ACCEPTED) {
+                MessageService.info(t('Moderation request is created'))
+                return
+            }
+            if (response.status !== StatusCodes.OK) {
+                throw new ApiError(t('Something went wrong'), {
+                    status: response.status,
+                })
+            }
+            const updatedRelease = (await response.json()) as ReleaseDetail
+            if (updatedRelease.needsCleanup !== needsCleanup) {
+                throw new ApiError(t('Something went wrong'))
+            }
+            setRelease((current) =>
+                current
+                    ? {
+                          ...current,
+                          needsCleanup: updatedRelease.needsCleanup,
+                      }
+                    : current,
+            )
+        } catch (error) {
+            ApiUtils.reportError(error)
+        } finally {
+            setSavingNeedsCleanup(false)
+        }
+    }
+
     const handleSubcriptions = async () => {
         await ApiUtils.POST(`releases/${releaseId}/subscriptions`, {})
         fetchData(`releases/${releaseId}`)
@@ -417,7 +496,7 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
     const param = useParams()
     const locale = (param.locale as string) || 'en'
     const componentsPath = `/${locale}/components`
-    const componentName = release?.name ?? ''
+    const componentName = associatedComponentName
 
     return (
         release && (
@@ -631,6 +710,43 @@ const DetailOverview = ({ releaseId, isSPDXFeatureEnabled }: Props): ReactNode =
                                         </PageButtonHeader>
                                     </Col>
                                 </Row>
+                                {associatedComponent?.deprecated && (
+                                    <Alert
+                                        className='my-3'
+                                        variant='warning'
+                                        role='status'
+                                    >
+                                        <strong>{t('Deprecated')}</strong>
+                                        {associatedComponent.successorComponentId && (
+                                            <>
+                                                {': '}
+                                                {t('Alternative component')}:{' '}
+                                                {successorComponent ? (
+                                                    <Link
+                                                        className='text-link'
+                                                        href={`/${locale}/components/detail/${successorComponent.id}`}
+                                                    >
+                                                        {successorComponent.name}
+                                                    </Link>
+                                                ) : (
+                                                    t('Loading')
+                                                )}
+                                            </>
+                                        )}
+                                    </Alert>
+                                )}
+                                <div className='my-3'>
+                                    <FlagSwitch
+                                        id='release-needs-cleanup'
+                                        label={t('Needs Cleanup')}
+                                        checked={release.needsCleanup ?? false}
+                                        disabled={
+                                            userIdentity?.userGroup !== UserGroupType.CLEARING_ADMIN ||
+                                            savingNeedsCleanup
+                                        }
+                                        onChange={(checked) => void updateNeedsCleanup(checked)}
+                                    />
+                                </div>
                                 <Row>
                                     <Tab.Content>
                                         <Tab.Pane eventKey={CommonTabIds.SUMMARY}>

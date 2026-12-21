@@ -44,6 +44,7 @@ export default interface ReleaseDetail {
     repository?: Repository
     mainlineState?: MainlineState
     clearingState: string
+    needsCleanup?: boolean
     createdBy?: string
     roles?: {
         [k: string]: Array<string>
@@ -85,6 +86,9 @@ export default interface ReleaseDetail {
         ]
     }
     _embedded: {
+        'sw360:component'?: {
+            deprecated: boolean
+        }
         'sw360:modifiedBy'?: User
         'sw360:createdBy'?: User
         'sw360:moderators'?: User[]

@@ -115,15 +115,22 @@ export default function SearchReleasesModal({
                 accessorKey: 'name',
                 cell: ({ row }) => {
                     const componentId = row.original['_links']?.['sw360:component']?.['href']?.split('/').pop()
-                    return componentId ? (
-                        <Link
-                            className='text-link'
-                            href={`/components/detail/${componentId}`}
-                        >
-                            {row.original.name}
-                        </Link>
-                    ) : (
-                        <>{row.original.name}</>
+                    return (
+                        <>
+                            {componentId ? (
+                                <Link
+                                    className='text-link'
+                                    href={`/components/detail/${componentId}`}
+                                >
+                                    {row.original.name}
+                                </Link>
+                            ) : (
+                                row.original.name
+                            )}
+                            {row.original._embedded?.['sw360:component']?.deprecated && (
+                                <span className='badge bg-warning text-dark ms-2'>{t('Deprecated')}</span>
+                            )}
+                        </>
                     )
                 },
                 meta: {
@@ -322,6 +329,7 @@ export default function SearchReleasesModal({
                               }
                             : {}),
                         allDetails: true,
+                        includeComponentDeprecation: true,
                     }).map(([key, value]) => [
                         key,
                         String(value),
