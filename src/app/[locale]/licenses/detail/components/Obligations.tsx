@@ -26,6 +26,7 @@ import { Form, Spinner } from 'react-bootstrap'
 import { ErrorDetails, LicenseDetail, NestedRows, Obligation } from '@/object-types'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseEndpoint } from '@/utils/licenseUrl.utils'
 
 interface Props {
     licenseId?: string
@@ -67,13 +68,15 @@ const Obligations = ({ licenseId, isEditWhitelist, whitelist, setWhitelist }: Pr
     )
 
     useEffect(() => {
+        if (!licenseId || licenseId.trim().length === 0) return
+
         const controller = new AbortController()
         const signal = controller.signal
 
         void (async () => {
             try {
                 setShowProcessing(true)
-                const response = await ApiUtils.GET(`licenses/${licenseId}`, signal)
+                const response = await ApiUtils.GET(buildLicenseEndpoint(licenseId), signal)
                 if (response.status !== StatusCodes.OK) {
                     const err = (await response.json()) as ErrorDetails
                     throw new ApiError(err.message, {

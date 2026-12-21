@@ -25,6 +25,7 @@ import { LicenseDetail, LicensePayload, LicenseTabIds, UserGroupType } from '@/o
 import MessageService from '@/services/message.service'
 import { CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseDetailHref, buildLicenseEndpoint } from '@/utils/licenseUrl.utils'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
 import DeleteLicenseDialog from '../../components/DeleteLicenseDialog'
 import EditLicenseSummary from './EditLicenseSummary'
@@ -73,7 +74,10 @@ function EditLicense({ licenseId }: Props): ReactNode {
 
         void (async () => {
             try {
-                const queryUrl = CommonUtils.createUrlWithParams(`licenses/${licenseId}`, Object.fromEntries(params))
+                const queryUrl = CommonUtils.createUrlWithParams(
+                    buildLicenseEndpoint(licenseId),
+                    Object.fromEntries(params),
+                )
                 const response = await ApiUtils.GET(queryUrl, signal)
                 if (response.status === StatusCodes.UNAUTHORIZED) {
                     return dispatchSessionExpiredEvent()
@@ -102,15 +106,15 @@ function EditLicense({ licenseId }: Props): ReactNode {
             return
         }
         try {
-            const response = await ApiUtils.PATCH(`licenses/${licenseId}`, licensePayload)
+            const response = await ApiUtils.PATCH(buildLicenseEndpoint(licenseId), licensePayload)
 
             if (response.status === StatusCodes.OK) {
                 const data = (await response.json()) as LicensePayload
                 MessageService.success(t('License updated successfully'))
-                router.push(`/licenses/detail?id=${data.shortName}`)
+                router.push(buildLicenseDetailHref(data.shortName || licenseId))
             } else if (response.status === StatusCodes.ACCEPTED) {
                 MessageService.success(t('License update sent for moderation'))
-                router.push(`/licenses/detail?id=${licensePayload.shortName}`)
+                router.push(buildLicenseDetailHref(licensePayload.shortName || licenseId))
             } else {
                 const responseMessage = await response.text()
                 MessageService.error(responseMessage)
@@ -137,7 +141,7 @@ function EditLicense({ licenseId }: Props): ReactNode {
             name: t('Delete License'),
         },
         Cancel: {
-            link: `/licenses/detail?id=${licenseId}`,
+            link: buildLicenseDetailHref(licenseId),
             type: 'light',
             name: t('Cancel'),
         },
@@ -163,7 +167,7 @@ function EditLicense({ licenseId }: Props): ReactNode {
             name: t('Add Obligation'),
         },
         Cancel: {
-            link: `/licenses/detail?id=${licenseId}`,
+            link: buildLicenseDetailHref(licenseId),
             type: 'light',
             name: t('Cancel'),
         },

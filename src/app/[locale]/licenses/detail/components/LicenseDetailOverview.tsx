@@ -34,6 +34,7 @@ import {
 import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseEditHref, buildLicenseEndpoint, buildLicenseWhitelistEndpoint } from '@/utils/licenseUrl.utils'
 import Detail from './Detail'
 import Obligations from './Obligations'
 import Text from './Text'
@@ -68,7 +69,7 @@ const LicenseDetailOverview = ({ licenseId }: Props): ReactNode => {
 
         void (async () => {
             try {
-                const response = await ApiUtils.GET(`licenses/${licenseId}`, signal)
+                const response = await ApiUtils.GET(buildLicenseEndpoint(licenseId), signal)
                 if (response.status !== StatusCodes.OK) {
                     const err = (await response.json()) as ErrorDetails
                     throw new ApiError(err.message, {
@@ -98,7 +99,7 @@ const LicenseDetailOverview = ({ licenseId }: Props): ReactNode => {
     const handleUpdateWhitelist = async () => {
         if (CommonUtils.isNullOrUndefined(whitelist)) return
         const whitelistObj = Object.fromEntries(whitelist)
-        const response = await ApiUtils.PATCH(`licenses/${licenseId}/whitelist`, whitelistObj)
+        const response = await ApiUtils.PATCH(buildLicenseWhitelistEndpoint(licenseId), whitelistObj)
         if (response.status == StatusCodes.OK) {
             MessageService.success(t('License updated successfully'))
             window.location.reload()
@@ -109,7 +110,7 @@ const LicenseDetailOverview = ({ licenseId }: Props): ReactNode => {
 
     const headerButtons = {
         'Edit License': {
-            link: `/licenses/edit?id=${encodeURIComponent(licenseId)}`,
+            link: buildLicenseEditHref(licenseId),
             type: 'primary',
             name: t('Edit License'),
         },
@@ -117,7 +118,7 @@ const LicenseDetailOverview = ({ licenseId }: Props): ReactNode => {
 
     const headerButtonsEditWhitelist = {
         'Edit License': {
-            link: `/licenses/edit?id=${encodeURIComponent(licenseId)}`,
+            link: buildLicenseEditHref(licenseId),
             type: 'primary',
             name: t('Edit License'),
         },
