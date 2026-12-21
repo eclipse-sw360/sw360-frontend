@@ -62,7 +62,7 @@ function GenerateSourceCodeBundle({
     const [loading, setLoading] = useState(false)
     const [hideWithUsage, setHideWithUsage] = useState(false)
     const [expandedState, setExpandedState] = useState<ExpandedState>({})
-    const [isFetchingData, setIsFetchingData] = useState(false)
+    const [isFetchingData, setIsFetchingData] = useState(true)
     const [isBuildingTable, setIsBuildingTable] = useState(false)
     const [project, setProject] = useState<Project>()
     const [linkedProjects, setLinkedProjects] = useState<Project[]>(() => [])
@@ -141,6 +141,7 @@ function GenerateSourceCodeBundle({
         }, timeLimit)
 
         void (async () => {
+            let fetchSucceeded = false
             try {
                 const searchParams = Object.fromEntries(params)
                 if (Object.hasOwn(searchParams, 'withSubProjects') === false) {
@@ -213,6 +214,7 @@ function GenerateSourceCodeBundle({
                     }
                 }
                 setSaveUsagesPayload(saveUsages)
+                fetchSucceeded = true
             } catch (error) {
                 ApiUtils.reportError(error)
             } finally {
@@ -220,7 +222,9 @@ function GenerateSourceCodeBundle({
                 if (!signal.aborted) {
                     setIsFetchingData(false)
                     // keep the overlay up until the table effect rebuilds `data` from the fetched pieces
-                    setIsBuildingTable(true)
+                    if (fetchSucceeded) {
+                        setIsBuildingTable(true)
+                    }
                 }
             }
         })()
@@ -692,15 +696,16 @@ function GenerateSourceCodeBundle({
                             )}
                         </div>
                         <div className='mb-3'>
-                            {table ? (
-                                <SW360Table
-                                    table={table}
-                                    showProcessing={isFetchingData || isBuildingTable}
-                                />
-                            ) : (
+                            {isFetchingData || isBuildingTable ? (
                                 <div className='col-12 mt-1 text-center'>
                                     <Spinner className='spinner' />
                                 </div>
+                            ) : (
+                                <SW360Table
+                                    table={table}
+                                    showProcessing={false}
+                                    noRecordsFoundMessage={t('No Records Found')}
+                                />
                             )}
                         </div>
                     </div>
