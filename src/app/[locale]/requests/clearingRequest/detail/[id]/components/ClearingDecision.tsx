@@ -12,7 +12,9 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ReactNode } from 'react'
+import { ProgressBar } from 'react-bootstrap'
 import { ClearingRequestDetails } from '@/object-types'
+import { CommonUtils } from '@/utils'
 
 interface ClearingRequestDataMap {
     [key: string]: string
@@ -44,6 +46,11 @@ export default function ClearingDecision({ data }: Readonly<Props>): ReactNode |
         HIGH: t('High'),
         CRITICAL: t('Critical'),
     }
+    const clearingProgress = CommonUtils.getClearingProgressPercentage(
+        data?.clearingState,
+        data?._embedded?.totalRelease,
+        data?._embedded?.openRelease,
+    )
 
     return (
         <table className='table summary-table'>
@@ -98,43 +105,22 @@ export default function ClearingDecision({ data }: Readonly<Props>): ReactNode |
                 >
                     <td>{t('Clearing Progress')}:</td>
                     <td>
-                        <>
-                            {data?._embedded?.totalRelease !== undefined && data?._embedded?.openRelease !== undefined
-                                ? (() => {
-                                      const percentage =
-                                          data._embedded.totalRelease > 0
-                                              ? ((data._embedded.totalRelease - data._embedded.openRelease) /
-                                                    data._embedded.totalRelease) *
-                                                100
-                                              : 0
-
-                                      return (
-                                          <div className='progress position-relative'>
-                                              <div
-                                                  className='progress-bar progress-bar-striped progress-bar-animated bg-warning'
-                                                  role='progressbar'
-                                                  aria-valuenow={percentage}
-                                                  aria-valuemin={0}
-                                                  aria-valuemax={100}
-                                                  style={{
-                                                      width: `${percentage}%`,
-                                                  }}
-                                              ></div>
-                                              <span
-                                                  className='position-absolute w-100 text-center'
-                                                  style={{
-                                                      color: 'black',
-                                                      fontWeight: 'bold',
-                                                      left: 0,
-                                                  }}
-                                              >
-                                                  {percentage.toFixed(2)}%
-                                              </span>
-                                          </div>
-                                      )
-                                  })()
-                                : t('Not Available')}
-                        </>
+                        {clearingProgress === undefined ? (
+                            t('Not Available')
+                        ) : (
+                            <div className='position-relative'>
+                                <ProgressBar
+                                    animated
+                                    striped
+                                    variant='warning'
+                                    now={clearingProgress}
+                                    aria-label={t('Clearing Progress')}
+                                />
+                                <span className='position-absolute top-0 start-0 w-100 text-center text-dark fw-bold'>
+                                    {clearingProgress.toFixed(2)}%
+                                </span>
+                            </div>
+                        )}
                     </td>
                 </tr>
             </tbody>

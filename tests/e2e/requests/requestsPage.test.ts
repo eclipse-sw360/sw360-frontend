@@ -8,9 +8,34 @@
 // License-Filename: LICENSE
 
 import { test, expect } from '@playwright/test'
+import CommonUtils from '../../../src/utils/common.utils'
 import { selectors } from './selectors'
 import { fixtures } from './fixtures'
 import { navigateToRequests } from './utils'
+
+test.describe('Clearing progress percentage', () => {
+    test('starts at zero while a clearing request is new', () => {
+        expect(CommonUtils.getClearingProgressPercentage('NEW', 4, 0)).toBe(0)
+    })
+
+    test('calculates completed releases for a request in progress', () => {
+        expect(CommonUtils.getClearingProgressPercentage('IN_PROGRESS', 4, 1)).toBe(75)
+    })
+
+    test('reports complete progress when every release is cleared', () => {
+        expect(CommonUtils.getClearingProgressPercentage('IN_PROGRESS', 4, 0)).toBe(100)
+    })
+
+    test('reports zero progress when all releases are open or none exist', () => {
+        expect(CommonUtils.getClearingProgressPercentage('IN_PROGRESS', 4, 4)).toBe(0)
+        expect(CommonUtils.getClearingProgressPercentage('IN_PROGRESS', 0, 0)).toBe(0)
+    })
+
+    test('keeps missing release counts unavailable', () => {
+        expect(CommonUtils.getClearingProgressPercentage('NEW', undefined, 0)).toBeUndefined()
+        expect(CommonUtils.getClearingProgressPercentage('IN_PROGRESS', 4, undefined)).toBeUndefined()
+    })
+})
 
 test.describe('Requests Page Layout', () => {
     test.beforeEach(async ({ page }) => {

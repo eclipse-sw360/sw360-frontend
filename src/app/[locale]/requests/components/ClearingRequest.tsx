@@ -254,17 +254,12 @@ function ClearingRequestComponent({ requestType }: { requestType: RequestType })
                     if (!Object.hasOwn(row.original, 'projectId')) {
                         return <>{t('Not Available')}</>
                     } else {
-                        const openRelease = row.original._embedded?.openRelease
-                        const totalRelease = row.original._embedded?.totalRelease
-                        return (
-                            <>
-                                {openRelease && totalRelease
-                                    ? totalRelease > 0
-                                        ? (((totalRelease - openRelease) / totalRelease) * 100).toFixed(2) + '%'
-                                        : '0%'
-                                    : t('Not Available')}
-                            </>
+                        const percentage = CommonUtils.getClearingProgressPercentage(
+                            row.original.clearingState,
+                            row.original._embedded?.totalRelease,
+                            row.original._embedded?.openRelease,
                         )
+                        return <>{percentage === undefined ? t('Not Available') : `${percentage.toFixed(2)}%`}</>
                     }
                 },
             },
@@ -349,7 +344,7 @@ function ClearingRequestComponent({ requestType }: { requestType: RequestType })
             clearingRequestData,
         ],
     )
-    const [showProcessing, setShowProcessing] = useState(false)
+    const [showProcessing, setShowProcessing] = useState(true)
 
     useEffect(() => {
         const controller = new AbortController()
