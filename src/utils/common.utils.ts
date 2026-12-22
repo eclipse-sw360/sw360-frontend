@@ -438,6 +438,22 @@ const preserveScrollPosition = (action: () => void) => {
  */
 const collapseSpaces = (text: string): string => text.trim().replace(/\s+/g, ' ')
 
+const getClearingProgressPercentage = (
+    clearingState: string | undefined,
+    totalRelease: number | undefined,
+    openRelease: number | undefined,
+): number | undefined => {
+    if (totalRelease === undefined || openRelease === undefined) {
+        return undefined
+    }
+
+    if (clearingState === 'NEW' || totalRelease === 0) {
+        return 0
+    }
+
+    return Math.max(0, Math.min(100, ((totalRelease - openRelease) / totalRelease) * 100))
+}
+
 const CommonUtils = {
     preserveScrollPosition,
     isNullOrUndefined,
@@ -461,6 +477,7 @@ const CommonUtils = {
     formatObligationText,
     formatDocumentTitle,
     collapseSpaces,
+    getClearingProgressPercentage,
 }
 
 export default CommonUtils
