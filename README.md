@@ -19,7 +19,7 @@ For instructions on running SW360 Frontend with Docker or Podman, see
 ## SW360 Frontend — Playwright UI Tests
 
 End-to-end UI tests for the SW360 Frontend, powered by [Playwright](https://playwright.dev/).
-Tests live in [`tests/e2e/`](./e2e) and are organized by application module.
+Tests live in [`tests/e2e/`](./tests/e2e/) and are organized by application module.
 
 ---
 
@@ -47,7 +47,7 @@ npx playwright install chromium
 
 ### Running tests
 
-All commands use the `test:pw*` scripts defined in [`package.json`](../package.json),
+All commands use the `test:pw*` scripts defined in [`package.json`](./package.json),
 which wrap `npx playwright test`.
 
 #### Run everything (headless)
