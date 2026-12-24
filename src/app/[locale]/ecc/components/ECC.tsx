@@ -40,7 +40,7 @@ function ECC(): ReactNode {
                 id: 'status',
                 header: t('Status'),
                 accessorFn: (row) => row.eccInformation?.eccStatus ?? '',
-                cell: ({ row }) => <>{CommonUtils.Capitalize(row.original.eccInformation.eccStatus)}</>,
+                cell: ({ row }) => <>{CommonUtils.Capitalize(row.original.eccInformation?.eccStatus ?? '')}</>,
                 meta: {
                     width: '10%',
                 },
@@ -79,7 +79,7 @@ function ECC(): ReactNode {
                 id: 'creatorGroup',
                 header: t('Creator Group'),
                 accessorFn: (row) => row.eccInformation?.creatorGroup ?? '',
-                cell: ({ row }) => <>{row.original.eccInformation.creatorGroup}</>,
+                cell: ({ row }) => <>{row.original.eccInformation?.creatorGroup ?? ''}</>,
                 meta: {
                     width: '10%',
                 },
@@ -88,7 +88,7 @@ function ECC(): ReactNode {
                 id: 'eccAssessor',
                 header: t('ECC Assessor'),
                 accessorFn: (row) => row.eccInformation?.assessorContactPerson ?? '',
-                cell: ({ row }) => <>{row.original.eccInformation.assessorContactPerson}</>,
+                cell: ({ row }) => <>{row.original.eccInformation?.assessorContactPerson ?? ''}</>,
                 meta: {
                     width: '12%',
                 },
@@ -97,7 +97,7 @@ function ECC(): ReactNode {
                 id: 'eccAssessorGroup',
                 header: t('ECC Assessor Group'),
                 accessorFn: (row) => row.eccInformation?.assessorDepartment ?? '',
-                cell: ({ row }) => <>{row.original.eccInformation.assessorDepartment}</>,
+                cell: ({ row }) => <>{row.original.eccInformation?.assessorDepartment ?? ''}</>,
                 meta: {
                     width: '18%',
                 },
@@ -106,7 +106,7 @@ function ECC(): ReactNode {
                 id: 'ecc.eccAssessmentDate',
                 header: t('ECC Assessment Date'),
                 accessorFn: (row) => row.eccInformation?.assessmentDate ?? '',
-                cell: ({ row }) => <>{row.original.eccInformation.assessmentDate}</>,
+                cell: ({ row }) => <>{row.original.eccInformation?.assessmentDate ?? ''}</>,
                 meta: {
                     width: '16%',
                 },
@@ -174,9 +174,9 @@ function ECC(): ReactNode {
                 const data = (await response.json()) as EmbeddedECC
                 setPaginationMeta(data.page)
                 setEccData(
-                    CommonUtils.isNullOrUndefined(data['_embedded']['sw360:releases'])
+                    CommonUtils.isNullOrUndefined(data._embedded?.['sw360:releases'])
                         ? []
-                        : data['_embedded']['sw360:releases'],
+                        : data._embedded['sw360:releases'],
                 )
             } catch (error) {
                 ApiUtils.reportError(error)
