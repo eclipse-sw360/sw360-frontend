@@ -136,8 +136,8 @@ importers:
         specifier: ^5.7.0
         version: 5.7.0(react@19.3.1)
       systeminformation:
-        specifier: ^5.33.32
-        version: 5.33.32
+        specifier: ^6.2.1
+        version: 6.2.1
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@swc/core@1.16.13(@swc/helpers@0.5.23))(@types/node@26.6.11)(typescript@7.0.2)
@@ -2365,6 +2365,12 @@ packages:
   systeminformation@5.33.32:
     resolution: {integrity: sha512-TNTTTJ7tXTdxtXxmOieiZgQ7wzrSkgBLNNWhVcckNSQ3wqKP58Nq7xBAi3LBAXkonYkY/av8690i8QVO7GYWcw==}
     engines: {node: '>=10.0.0'}
+    os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
+    hasBin: true
+
+  systeminformation@6.2.1:
+    resolution: {integrity: sha512-2b1LPYzgMP01gjqmvqfNLi9KCd0Ch7cEr+nBa5ECVUgKYaHWCCadsn+fGdBXuoDehqJ7RZxrJ/3fNsgVAUpuCA==}
+    engines: {node: '>=20.0.0'}
     os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
     hasBin: true
 
@@ -4617,6 +4623,8 @@ snapshots:
       has-flag: 4.0.0
 
   systeminformation@5.33.32: {}
+
+  systeminformation@6.2.1: {}
 
   tabbable@6.4.0: {}
 
