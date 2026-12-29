@@ -250,4 +250,30 @@ test.describe('Projects - Detail Page', () => {
             await expect(linkBtn).toBeEnabled()
         }
     })
+
+    // ─── TC72: Verification column visibility ────────────────────────────────
+    test('TC72: Verification column shown on PROJECT tab, hidden on SUMMARY tab', async ({ page }) => {
+        // Navigate to a project with linked projects to see both tab types
+        await clickDetailTab(page, 'Vulnerabilities')
+        await page.waitForLoadState('networkidle')
+
+        // Wait for table to render
+        await expect(page.getByRole('table')).toBeVisible({ timeout: 15000 })
+
+        // On PROJECT tab (linked project), verification column should be present
+        const projectTableHeaders = page.locator('th').filter({ hasText: 'Verification' })
+        await expect(projectTableHeaders.first()).toBeVisible({ timeout: 10000 })
+
+        // Find and click a specific project to see its Summary tab
+        const firstProjectLink = page.locator('a').filter({ hasText: /\./ }).first()
+        if (await firstProjectLink.isVisible().catch(() => false)) {
+            await firstProjectLink.click()
+            await page.waitForLoadState('networkidle')
+            await expect(page.getByRole('table')).toBeVisible({ timeout: 15000 })
+
+            // On SUMMARY tab of the project, verification column should NOT be present
+            const summaryTableHeaders = page.locator('th').filter({ hasText: 'Verification' })
+            await expect(summaryTableHeaders.first()).not.toBeVisible({ timeout: 5000 })
+        }
+    })
 })
