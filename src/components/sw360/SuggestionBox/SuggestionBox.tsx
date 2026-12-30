@@ -46,12 +46,10 @@ function SuggestionBox({
         initialValue,
     ])
 
-    // Whenever input changes, call the user provided value change function
-    useEffect(() => {
-        onValueChange(inputValue)
-    }, [
-        inputValue,
-    ])
+    const updateInputValue = (value: string) => {
+        setInputValue(value)
+        onValueChange(value)
+    }
 
     useEffect(() => {
         if (focusedIndex < 0) {
@@ -83,7 +81,7 @@ function SuggestionBox({
                       ]
                     : []
         }
-        setInputValue(value)
+        updateInputValue(value)
         setFocusedIndex(-1)
         if (values.length > 0) {
             const lastInput = values.at(-1) ?? ''
@@ -114,7 +112,7 @@ function SuggestionBox({
 
     // User clicked on a suggestion, add it to the inputValue at the end and clear suggestions
     const handleSuggestionClick = (value: string) => {
-        setInputValue(addToCsvEnd(inputValue, value))
+        updateInputValue(addToCsvEnd(inputValue, value))
         setSuggestions([])
         setFocusedIndex(-1)
     }
