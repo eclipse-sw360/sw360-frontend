@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl'
 import { ReactNode, useState } from 'react'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { BsClipboard } from 'react-icons/bs'
+import SafeExternalLink from '@/components/SafeExternalLink/SafeExternalLink'
 import { Package } from '@/object-types'
 import { CommonUtils } from '@/utils'
 
@@ -107,12 +108,12 @@ export default function Summary({ summaryData }: { summaryData: Package }): Reac
                         <td>{`VCS (${t('Version Control System')})`}:</td>
                         <td>
                             {(summaryData.vcs ?? '') && (
-                                <Link
+                                <SafeExternalLink
                                     className={`text-link`}
                                     href={summaryData.vcs ?? ''}
                                 >
                                     {summaryData.vcs}
-                                </Link>
+                                </SafeExternalLink>
                             )}
                         </td>
                     </tr>
@@ -120,12 +121,12 @@ export default function Summary({ summaryData }: { summaryData: Package }): Reac
                         <td>{t('Homepage URL')}:</td>
                         <td>
                             {(summaryData.homepageUrl ?? '') && (
-                                <Link
+                                <SafeExternalLink
                                     className={`text-link`}
                                     href={summaryData.homepageUrl ?? ''}
                                 >
                                     {summaryData.homepageUrl}
-                                </Link>
+                                </SafeExternalLink>
                             )}
                         </td>
                     </tr>
