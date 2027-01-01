@@ -14,6 +14,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { JSX, useMemo, useState } from 'react'
 import { Changes } from '../../object-types/Changelogs'
+import { findKeyToLinkMappings, splitDiffWithKeyLinks } from './changeCard.utils'
 
 function CreateChangesCards({ changes }: { changes: Changes[] | undefined | null }): JSX.Element {
     return (
@@ -28,57 +29,26 @@ function CreateChangesCards({ changes }: { changes: Changes[] | undefined | null
     )
 }
 
-const findKeyToLinkMappings = (fieldValue: unknown, fieldName: string): Record<string, string> => {
-    if (!fieldValue || typeof fieldValue !== 'object') return {}
-    const obj = fieldValue as Record<string, Record<string, string>>
-    const keys = Object.keys(obj)
-    const res: Record<string, string> = {}
-
-    for (const key of keys) {
-        let href: string | null = null
-
-        if (fieldName.toLowerCase().includes('project')) {
-            href = `/projects/detail/${key}`
-        } else if (fieldName.toLowerCase().includes('component')) {
-            href = `/components/detail/${key}`
-        } else if (fieldName.toLowerCase().includes('release')) {
-            href = `/components/releases/detail/${key}`
-        } else if (fieldName.toLowerCase().includes('package')) {
-            href = `/packages/detail/${key}`
-        }
-
-        if (href !== null) res[key] = href
-    }
-    return res
-}
-
 const replaceKeysWithLinks = (diffString: string, mappings: Record<string, string>): JSX.Element => {
-    const delimiters = Object.keys(mappings)
-
-    if (delimiters.length === 0) return <span>{diffString}</span>
-
-    const regex = new RegExp(`(${delimiters.join('|')})`)
-
-    const result = diffString.split(regex)
+    const tokens = splitDiffWithKeyLinks(diffString, mappings)
 
     return (
         <>
-            {result.map((str: string, index: number) => {
-                if (mappings[str]) {
-                    return (
-                        <Link
-                            className='text-link'
-                            href={mappings[str]}
-                            target='_blank'
-                            key={index}
-                        >
-                            {str}
-                        </Link>
-                    )
-                } else {
-                    return <span key={index}>{str}</span>
-                }
-            })}
+            {tokens.map((token, index) =>
+                token.href !== null ? (
+                    <Link
+                        className='text-link'
+                        href={token.href}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        key={index}
+                    >
+                        {token.text}
+                    </Link>
+                ) : (
+                    <span key={index}>{token.text}</span>
+                ),
+            )}
         </>
     )
 }
@@ -96,6 +66,20 @@ const ChangeCard = ({ c }: { c: Changes }): JSX.Element => {
             jsonStrNew,
         ],
     )
+    const oldMappings = useMemo(
+        () => findKeyToLinkMappings(c.fieldValueOld, c.fieldName ?? ''),
+        [
+            c.fieldValueOld,
+            c.fieldName,
+        ],
+    )
+    const newMappings = useMemo(
+        () => findKeyToLinkMappings(c.fieldValueNew, c.fieldName ?? ''),
+        [
+            c.fieldValueNew,
+            c.fieldName,
+        ],
+    )
     return (
         <table className='table fst-italic table-fixed'>
             <thead onClick={() => toggleCollapse()}>
@@ -108,20 +92,19 @@ const ChangeCard = ({ c }: { c: Changes }): JSX.Element => {
                     <td className='old-val-change text-justify align-top w-50 p-3 font-italic'>
                         <pre className='change-text'>
                             {diffParts.map((part, index) => {
-                                const mappings = findKeyToLinkMappings(c.fieldValueOld, c.fieldName ?? '')
                                 if (part.removed) {
                                     return (
                                         <span
                                             key={index}
                                             className='text-dark old-val-change-highlight'
                                         >
-                                            {replaceKeysWithLinks(part.value, mappings)}
+                                            {replaceKeysWithLinks(part.value, oldMappings)}
                                         </span>
                                     )
                                 } else if (part.added) {
                                     return <span key={index}></span>
                                 } else {
-                                    return <span key={index}>{replaceKeysWithLinks(part.value, mappings)}</span>
+                                    return <span key={index}>{replaceKeysWithLinks(part.value, oldMappings)}</span>
                                 }
                             })}
                         </pre>
@@ -129,7 +112,6 @@ const ChangeCard = ({ c }: { c: Changes }): JSX.Element => {
                     <td className='new-val-change text-justify align-top w-50 p-3 font-italic'>
                         <pre className='change-text'>
                             {diffParts.map((part, index) => {
-                                const mappings = findKeyToLinkMappings(c.fieldValueNew, c.fieldName ?? '')
                                 if (part.removed) {
                                     return <span key={index}></span>
                                 } else if (part.added) {
@@ -138,11 +120,11 @@ const ChangeCard = ({ c }: { c: Changes }): JSX.Element => {
                                             key={index}
                                             className='text-dark new-val-change-highlight'
                                         >
-                                            {replaceKeysWithLinks(part.value, mappings)}
+                                            {replaceKeysWithLinks(part.value, newMappings)}
                                         </span>
                                     )
                                 } else {
-                                    return <span key={index}>{replaceKeysWithLinks(part.value, mappings)}</span>
+                                    return <span key={index}>{replaceKeysWithLinks(part.value, newMappings)}</span>
                                 }
                             })}
                         </pre>
