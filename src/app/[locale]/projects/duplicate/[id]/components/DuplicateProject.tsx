@@ -35,6 +35,7 @@ import {
 import MessageService from '@/services/message.service'
 import { CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildUserEndpoint } from '@/utils/userUrl.utils'
 
 interface Props {
     projectId: string
@@ -156,10 +157,10 @@ function DuplicateProject({ projectId, isDependencyNetworkFeatureEnabled }: Prop
     }
 
     const fetchUserData = useCallback(async (email: string | undefined | null) => {
-        if (!email) {
+        if (!email || email.trim().length === 0) {
             return undefined
         }
-        const url = `users/${email}`
+        const url = buildUserEndpoint(email)
         const response = await ApiUtils.GET(url)
         if (response.status === StatusCodes.OK) {
             return (await response.json()) as User
