@@ -20,6 +20,7 @@ import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap'
 import { BsQuestionCircle } from 'react-icons/bs'
 import { LicensePayload } from '@/object-types'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { buildLicenseEndpoint } from '@/utils/licenseUrl.utils'
 import { dispatchSessionExpiredEvent } from '@/utils/sessionExpiry.utils'
 
 interface Props {
@@ -49,9 +50,13 @@ const DeleteLicenseDialog = ({ licensePayload, show, setShow }: Props): ReactNod
     }, [])
 
     const deleteLicense = async () => {
+        if (!licensePayload.shortName || licensePayload.shortName.trim().length === 0) {
+            handleError()
+            return
+        }
         setLoading(true)
-        const response = await ApiUtils.DELETE(`licenses/${licensePayload.shortName}`)
         try {
+            const response = await ApiUtils.DELETE(buildLicenseEndpoint(licensePayload.shortName))
             if (response.status == StatusCodes.OK) {
                 displayMessage('success', t('Delete license successful'))
                 router.push('/licenses?delete=success')
