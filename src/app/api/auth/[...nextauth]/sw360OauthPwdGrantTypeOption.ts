@@ -16,6 +16,7 @@ import { CREDENTIAL_PROVIDER } from '@/constants'
 import { User as AppUser, UserCredentialInfo } from '@/object-types'
 import AuthService from '@/services/auth.service'
 import { ApiUtils } from '@/utils'
+import { buildUserLookupEndpoint } from './authUser.utils'
 
 const sw360OauthPwdGrantTypeOption: NextAuthOptions = {
     providers: [
@@ -37,7 +38,7 @@ const sw360OauthPwdGrantTypeOption: NextAuthOptions = {
 
                     if (authToken === null) throw new Error('Error while fetching Auth Token')
 
-                    const response = await ApiUtils.GET(`users/${username}`, authToken.access_token)
+                    const response = await ApiUtils.GET(buildUserLookupEndpoint(username), authToken.access_token)
                     if (response.status !== StatusCodes.OK) {
                         throw new Error('Error while fetching User Group')
                     }

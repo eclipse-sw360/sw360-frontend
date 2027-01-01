@@ -14,6 +14,7 @@ import { CREDENTIAL_PROVIDER } from '@/constants'
 import { User as AppUser, UserCredentialInfo } from '@/object-types'
 import AuthService from '@/services/auth.service'
 import { ApiUtils } from '@/utils'
+import { buildUserLookupEndpoint } from './authUser.utils'
 
 const basicAuthOption: NextAuthOptions = {
     providers: [
@@ -34,7 +35,7 @@ const basicAuthOption: NextAuthOptions = {
 
                     const authToken = AuthService.generateBasicToken(userCredential)
 
-                    const response = await ApiUtils.GET(`users/${username}`, authToken)
+                    const response = await ApiUtils.GET(buildUserLookupEndpoint(username), authToken)
                     if (response.status !== StatusCodes.OK) {
                         throw new Error('Error while fetching User Group')
                     }
