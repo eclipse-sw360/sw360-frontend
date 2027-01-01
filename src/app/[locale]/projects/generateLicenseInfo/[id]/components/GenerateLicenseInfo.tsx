@@ -1323,7 +1323,7 @@ function GenerateLicenseInfo({
                                 </div>
                                 <div className='subscriptionBox-wide my-2'>
                                     {(CommonUtils.isNullOrUndefined(attachmentUsages) ||
-                                        Object.keys(attachmentUsages).length === 0) ??
+                                        Object.keys(attachmentUsages).length === 0) &&
                                         `${t('No previous selection found')}.`}
                                     {t(
                                         'If you have writing permissions to this project your selection will be stored automatically when downloading',
