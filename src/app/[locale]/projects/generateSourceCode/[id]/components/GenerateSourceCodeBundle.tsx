@@ -15,7 +15,7 @@ import Link from 'next/link'
 import { notFound, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { PaddedCell, SW360Table } from 'next-sw360'
-import { Dispatch, ReactNode, SetStateAction, useEffect, useMemo, useState } from 'react'
+import { Dispatch, ReactNode, SetStateAction, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Spinner } from 'react-bootstrap'
 import { AccessControl } from '@/components/AccessControl/AccessControl'
 import { useDocumentTitle } from '@/hooks'
@@ -28,7 +28,6 @@ import {
     NestedRows,
     Project,
     Release,
-    SaveUsagesPayload,
     TypedEntity,
     UserGroupType,
 } from '@/object-types'
@@ -36,6 +35,7 @@ import DownloadService from '@/services/download.service'
 import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { setSourceUsageSelected } from './sourceUsage.utils'
 
 type LinkedProjects = Embedded<Project, 'sw360:projects'>
 
@@ -45,6 +45,13 @@ type TypedRelease = TypedEntity<Release, 'release'>
 
 type TypedAttachment = TypedEntity<Attachment, 'attachment'>
 
+const sourceUsageKey = (releaseId: string, projectId: string, attachmentContentId: string): string =>
+    JSON.stringify([
+        releaseId,
+        projectId,
+        attachmentContentId,
+    ])
+
 function GenerateSourceCodeBundle({
     projectId,
 }: Readonly<{
@@ -52,15 +59,12 @@ function GenerateSourceCodeBundle({
 }>): ReactNode {
     const t = useTranslations('default')
     const params = useSearchParams()
-    const [saveUsagesPayload, setSaveUsagesPayload] = useState<SaveUsagesPayload>({
-        selected: [],
-        deselected: [],
-        selectedConcludedUsages: [],
-        deselectedConcludedUsages: [],
-        ignoredLicenses: {},
-    })
+    const usageStoreRef = useRef<AttachmentUsage[]>([])
+    const usageIndexRef = useRef<Set<string>>(new Set())
+    const inputRefs = useRef(new Map<string, Set<HTMLInputElement>>())
     const [loading, setLoading] = useState(false)
     const [hideWithUsage, setHideWithUsage] = useState(false)
+    const [filterRefresh, setFilterRefresh] = useState(0)
     const [expandedState, setExpandedState] = useState<ExpandedState>({})
     const [isFetchingData, setIsFetchingData] = useState(false)
     const [isBuildingTable, setIsBuildingTable] = useState(false)
@@ -91,9 +95,13 @@ function GenerateSourceCodeBundle({
 
         const releaseId = release._links?.self.href.split('/').at(-1) ?? ''
 
-        // Check if ANY source attachment has source package usage set
-        return sourceAttachments.some((att) =>
-            saveUsagesPayload.selected.includes(`${releaseId}_sourcePackage_${att.attachmentContentId}`),
+        return sourceAttachments.some((attachment) =>
+            usageStoreRef.current.some(
+                (usage) =>
+                    usage.owner?.releaseId === releaseId &&
+                    usage.attachmentContentId === attachment.attachmentContentId &&
+                    usage.usageData?.sourcePackage !== undefined,
+            ),
         )
     }
 
@@ -104,8 +112,8 @@ function GenerateSourceCodeBundle({
             if (Object.hasOwn(searchParams, 'withSubProjects') === false) {
                 return
             }
-            const response = await ApiUtils.POST(`projects/${projectId}/saveAttachmentUsages`, saveUsagesPayload)
-            if (response.status === StatusCodes.CREATED || response.status === StatusCodes.OK) {
+            const response = await ApiUtils.PUT(`projects/${projectId}/attachmentUsage`, usageStoreRef.current)
+            if (response.status === StatusCodes.OK || response.status === StatusCodes.NO_CONTENT) {
                 const currentDate = new Date().toISOString().split('T')[0]
                 DownloadService.download(
                     `reports?withlinkedreleases=false&projectId=${projectId}&module=licenseResourceBundle&excludeReleaseVersion=false&withSubProject=${searchParams.withSubProjects}`,
@@ -132,6 +140,8 @@ function GenerateSourceCodeBundle({
     useDocumentTitle(project?.name ? CommonUtils.formatDocumentTitle(project.name, project.version) : undefined)
 
     useEffect(() => {
+        usageStoreRef.current = []
+        usageIndexRef.current.clear()
         const controller = new AbortController()
         const signal = controller.signal
 
@@ -179,6 +189,19 @@ function GenerateSourceCodeBundle({
                 setProject(proj)
 
                 const attachmentUsages = (await responses[1].json()) as AttachmentUsages
+                usageStoreRef.current = [
+                    ...attachmentUsages._embedded['sw360:attachmentUsages'],
+                ]
+                usageIndexRef.current = new Set(
+                    usageStoreRef.current.flatMap((usage) => {
+                        const releaseId = usage.owner?.releaseId
+                        const usedByProjectId = usage.usedBy?.projectId
+                        if (!releaseId || !usedByProjectId || !usage.usageData?.sourcePackage) return []
+                        return [
+                            sourceUsageKey(releaseId, usedByProjectId, usage.attachmentContentId),
+                        ]
+                    }),
+                )
                 setAttachmentUsages(attachmentUsages)
 
                 const linkedProjects =
@@ -186,33 +209,6 @@ function GenerateSourceCodeBundle({
                         ? ((await responses[2].json()) as LinkedProjects)['_embedded']['sw360:projects']
                         : ([] as Project[])
                 setLinkedProjects(linkedProjects)
-
-                const saveUsages: SaveUsagesPayload = {
-                    selected: [],
-                    deselected: [],
-                    selectedConcludedUsages: [],
-                    deselectedConcludedUsages: [],
-                    ignoredLicenses: {},
-                }
-
-                for (const r of attachmentUsages['_embedded']['sw360:release']) {
-                    for (const att of r.attachments ?? []) {
-                        const usages = attachmentUsages['_embedded']['sw360:attachmentUsages'].filter(
-                            (elem: AttachmentUsage) => elem.attachmentContentId === att.attachmentContentId,
-                        )
-                        for (const u of usages) {
-                            if (u.usageData && u.usageData.sourcePackage) {
-                                saveUsages.selected = [
-                                    ...new Set<string>([
-                                        ...saveUsages.selected,
-                                        `${r._links?.self.href.split('/').at(-1) ?? ''}_sourcePackage_${att.attachmentContentId}`,
-                                    ]),
-                                ]
-                            }
-                        }
-                    }
-                }
-                setSaveUsagesPayload(saveUsages)
             } catch (error) {
                 ApiUtils.reportError(error)
             } finally {
@@ -242,7 +238,7 @@ function GenerateSourceCodeBundle({
         memoizedLinkedProjects,
         memoizedAttachmentUsages,
         hideWithUsage,
-        saveUsagesPayload,
+        filterRefresh,
     ])
 
     // function to add attachments to a release
@@ -367,7 +363,10 @@ function GenerateSourceCodeBundle({
                 cell: ({ row }) => {
                     if (row.original.node.type === 'attachment') {
                         const { attachmentContentId } = row.original.node.entity
+                        if (!attachmentContentId) return null
                         const r = row.getParentRow()?.original.node.entity as Release
+                        const releaseId = r._links?.self.href.split('/').at(-1) ?? ''
+                        const selectedKey = sourceUsageKey(releaseId, projectId, attachmentContentId)
                         return (
                             <div
                                 className={
@@ -379,32 +378,34 @@ function GenerateSourceCodeBundle({
                                 <input
                                     type='checkbox'
                                     className='form-check-input'
-                                    checked={
-                                        saveUsagesPayload.selected.indexOf(
-                                            `${r._links?.self.href.split('/').at(-1) ?? ''}_sourcePackage_${attachmentContentId}`,
-                                        ) !== -1
-                                    }
-                                    onChange={() => {
-                                        const val = `${r._links?.self.href.split('/').at(-1) ?? ''}_sourcePackage_${attachmentContentId}`
-                                        if (saveUsagesPayload.selected.indexOf(val) === -1) {
-                                            setSaveUsagesPayload({
-                                                ...saveUsagesPayload,
-                                                selected: [
-                                                    ...saveUsagesPayload.selected,
-                                                    val,
-                                                ],
-                                                deselected: saveUsagesPayload.deselected.filter((item) => item !== val),
-                                            })
-                                        } else {
-                                            setSaveUsagesPayload({
-                                                ...saveUsagesPayload,
-                                                selected: saveUsagesPayload.selected.filter((item) => item !== val),
-                                                deselected: [
-                                                    ...saveUsagesPayload.deselected,
-                                                    val,
-                                                ],
-                                            })
+                                    defaultChecked={usageIndexRef.current.has(selectedKey)}
+                                    ref={(input) => {
+                                        if (!input) return
+                                        const inputs = inputRefs.current.get(selectedKey) ?? new Set<HTMLInputElement>()
+                                        inputs.add(input)
+                                        inputRefs.current.set(selectedKey, inputs)
+                                        return () => {
+                                            inputs.delete(input)
+                                            if (inputs.size === 0) inputRefs.current.delete(selectedKey)
                                         }
+                                    }}
+                                    onChange={(event) => {
+                                        const selected = event.currentTarget.checked
+                                        usageStoreRef.current = setSourceUsageSelected(
+                                            usageStoreRef.current,
+                                            {
+                                                releaseId,
+                                                projectId,
+                                                attachmentContentId,
+                                            },
+                                            selected,
+                                        )
+                                        if (selected) usageIndexRef.current.add(selectedKey)
+                                        else usageIndexRef.current.delete(selectedKey)
+                                        for (const input of inputRefs.current.get(selectedKey) ?? []) {
+                                            input.checked = selected
+                                        }
+                                        if (hideWithUsage) setFilterRefresh((refresh) => refresh + 1)
                                     }}
                                 />
                             </div>
@@ -621,7 +622,8 @@ function GenerateSourceCodeBundle({
         ],
         [
             t,
-            saveUsagesPayload,
+            hideWithUsage,
+            projectId,
         ],
     )
 
