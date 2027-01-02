@@ -36,6 +36,7 @@ import DownloadService from '@/services/download.service'
 import MessageService from '@/services/message.service'
 import { ApiError, CommonUtils } from '@/utils'
 import ApiUtils from '@/utils/api/authenticatedApi.util'
+import { includeSubProjects } from './sourceBundleScope'
 
 type LinkedProjects = Embedded<Project, 'sw360:projects'>
 
@@ -52,6 +53,7 @@ function GenerateSourceCodeBundle({
 }>): ReactNode {
     const t = useTranslations('default')
     const params = useSearchParams()
+    const withSubProjects = includeSubProjects(params.get('withSubProjects'))
     const [saveUsagesPayload, setSaveUsagesPayload] = useState<SaveUsagesPayload>({
         selected: [],
         deselected: [],
@@ -100,22 +102,18 @@ function GenerateSourceCodeBundle({
     const handleDownloadSourceCodeBundle = async (projectId: string) => {
         try {
             setLoading(true)
-            const searchParams = Object.fromEntries(params)
-            if (Object.hasOwn(searchParams, 'withSubProjects') === false) {
-                return
-            }
             const response = await ApiUtils.POST(`projects/${projectId}/saveAttachmentUsages`, saveUsagesPayload)
             if (response.status === StatusCodes.CREATED || response.status === StatusCodes.OK) {
                 const currentDate = new Date().toISOString().split('T')[0]
                 DownloadService.download(
-                    `reports?withlinkedreleases=false&projectId=${projectId}&module=licenseResourceBundle&excludeReleaseVersion=false&withSubProject=${searchParams.withSubProjects}`,
+                    `reports?withlinkedreleases=false&projectId=${projectId}&module=licenseResourceBundle&excludeReleaseVersion=false&withSubProject=${withSubProjects}`,
                     `SourceCodeBundle-${currentDate}.zip`,
                 )
             } else if (response.status === StatusCodes.FORBIDDEN) {
                 MessageService.warn(t('Could not save the attachment usages'))
                 const currentDate = new Date().toISOString().split('T')[0]
                 DownloadService.download(
-                    `reports?withlinkedreleases=false&projectId=${projectId}&module=licenseResourceBundle&excludeReleaseVersion=false&withSubProject=${searchParams.withSubProjects}`,
+                    `reports?withlinkedreleases=false&projectId=${projectId}&module=licenseResourceBundle&excludeReleaseVersion=false&withSubProject=${withSubProjects}`,
                     `SourceCodeBundle-${currentDate}.zip`,
                 )
             } else {
@@ -142,14 +140,10 @@ function GenerateSourceCodeBundle({
 
         void (async () => {
             try {
-                const searchParams = Object.fromEntries(params)
-                if (Object.hasOwn(searchParams, 'withSubProjects') === false) {
-                    return
-                }
                 const requests = [
                     ApiUtils.GET(`projects/${projectId}`, signal),
                 ]
-                if (searchParams.withSubProjects === 'true') {
+                if (withSubProjects) {
                     requests.push(
                         ApiUtils.GET(
                             `projects/${projectId}/attachmentUsage?transitive=true&filter=withSourceAttachment`,
@@ -181,10 +175,9 @@ function GenerateSourceCodeBundle({
                 const attachmentUsages = (await responses[1].json()) as AttachmentUsages
                 setAttachmentUsages(attachmentUsages)
 
-                const linkedProjects =
-                    searchParams.withSubProjects === 'true'
-                        ? ((await responses[2].json()) as LinkedProjects)['_embedded']['sw360:projects']
-                        : ([] as Project[])
+                const linkedProjects = withSubProjects
+                    ? ((await responses[2].json()) as LinkedProjects)['_embedded']['sw360:projects']
+                    : ([] as Project[])
                 setLinkedProjects(linkedProjects)
 
                 const saveUsages: SaveUsagesPayload = {
@@ -230,7 +223,7 @@ function GenerateSourceCodeBundle({
         }
     }, [
         projectId,
-        params,
+        withSubProjects,
     ])
 
     useEffect(() => {
