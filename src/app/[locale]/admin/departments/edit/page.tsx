@@ -48,7 +48,7 @@ const EditDepartmentPage = (): JSX.Element => {
             return
         }
         const response = await ApiUtils.PATCH(
-            `departments/members?departmentName=${secondaryDepartmentName}`,
+            `departments/members?departmentName=${encodeURIComponent(secondaryDepartmentName)}`,
             memberEmails,
         )
         if (response.status === StatusCodes.UNAUTHORIZED) {
