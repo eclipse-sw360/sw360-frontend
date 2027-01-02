@@ -35,7 +35,9 @@ const DeleteObligationDialog = ({
     const handleSubmit = () => {
         const id = obligation?._links?.self.href.split('/').at(-1) ?? ''
 
-        const ids = licensePayload.obligationDatabaseIds ?? []
+        const ids = [
+            ...(licensePayload.obligationDatabaseIds ?? []),
+        ]
         const index = ids.indexOf(id)
         if (index !== -1) {
             ids.splice(index, 1)
@@ -46,7 +48,7 @@ const DeleteObligationDialog = ({
         ]
         const obIndex = obs.findIndex((ob) => ob._links?.self.href.split('/').at(-1) === id)
         if (obIndex !== -1) {
-            obs.splice(index, 1)
+            obs.splice(obIndex, 1)
         }
         setLicensePayload({
             ...licensePayload,
